@@ -37,7 +37,7 @@ Set the environment variable:
 AUTH_PROVIDERS_SOURCE=db
 ```
 
-Restart your application.
+Restart your application to register the new setting. After that, changes to database-backed OIDC providers take effect after the provider cache refreshes — no further restart is needed. Google, GitHub, and SAML strategies are registered at startup, so restart again after adding or renaming one of those providers.
 
 ### Step 2: Create OAuth credentials in your IdP
 
