@@ -1299,7 +1299,15 @@ docker compose -f compose.ai.yml --profile external-assistant up -d
 
 **Connection resilience:** When Sure cannot reach the external agent before any response has started streaming, it retries the request up to 2 times with exponential backoff (1 second, then 2 seconds) on transient network errors: connection timeouts, read timeouts, refused connections, reset connections, unreachable hosts, and DNS failures. If the agent starts streaming a response and then the connection drops, Sure does not retry — it raises an interruption error immediately so the partial response is not silently discarded.
 
-See the `docs/hosting/ai.md` file in the Sure repository for full configuration details including agent model selection, session keys, and email allowlisting.
+**Restricting access to the external assistant:** By default, all users on a family that uses the external assistant can access it. To limit access to specific users, set `EXTERNAL_ASSISTANT_ALLOWED_EMAILS` to a comma-separated list of email addresses:
+
+```txt
+EXTERNAL_ASSISTANT_ALLOWED_EMAILS=alice@example.com,bob@example.com
+```
+
+Matching is case-insensitive. Users whose email is not on the list see the same "assistant won't run" notice as users on a household where AI is unavailable. When the variable is unset or empty, all users have access.
+
+See the `docs/hosting/ai.md` file in the Sure repository for full configuration details including agent model selection and session keys.
 
 ### Pipelock security proxy
 
