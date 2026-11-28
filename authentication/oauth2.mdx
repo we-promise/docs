@@ -338,6 +338,12 @@ OAuth2 access tokens are used to authenticate API requests to the provider. The 
 
 Some providers issue refresh tokens for long-lived access. Configure the `offline_access` or equivalent scope to request refresh tokens.
 
+### Refresh token retirement
+
+Sure implements refresh token rotation with immediate retirement. When a client presents an access token that was issued by a refresh, Sure retires the refresh token it replaced at that moment — including at the `/mcp` endpoint and all API endpoints. Attempting to use a retired refresh token returns `invalid_grant`.
+
+This means a leaked predecessor refresh token cannot be redeemed once the client uses the successor access token, regardless of which endpoint the client calls.
+
 ### Token expiration
 
 Access tokens typically expire after a short period (1 hour to 24 hours). The application handles token refresh automatically when refresh tokens are available.
