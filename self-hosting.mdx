@@ -148,15 +148,25 @@ docker compose exec worker bin/rails runner 'p ActionMailer::Base.smtp_settings.
 docker compose exec worker printenv EMAIL_SENDER APP_DOMAIN
 ```
 
-### Create an environment file
+### Configure your environment (required)
 
-Create a `.env` file where Docker will read environment variables:
+`compose.yml` requires a `SECRET_KEY_BASE` you provide yourself. There is no built-in default. `SECRET_KEY_BASE` seeds the automatic generation of your Active Record encryption keys when you don't set `ACTIVE_RECORD_ENCRYPTION_*` explicitly. A shared or guessable value means session cookies can be forged and your encryption keys can be computed by anyone.
+
+<Warning>
+Upgrading an existing install? Keep the `SECRET_KEY_BASE` it already runs with. Generating a new one makes already-encrypted data unreadable. See [Upgrading an install that is already running](#upgrading-an-install-that-is-already-running-keep-your-secret_key_base).
+</Warning>
+
+#### Create an environment file
+
+Download the example environment file as a starting point. The command does nothing if `.env` already exists, and creates it readable only by you:
 
 ```bash
-touch .env
+[ -e .env ] || (umask 077 && curl --fail --location --silent --show-error --output .env https://raw.githubusercontent.com/we-promise/sure/main/.env.example)
 ```
 
-### Generate a secret key
+An existing `.env` keeps its permissions; run `chmod 600 .env` to restrict it. If you are upgrading an install that is already running, do not download `.env.example`. See [Upgrading an install that is already running](#upgrading-an-install-that-is-already-running-keep-your-secret_key_base).
+
+#### Generate a secret key
 
 Generate a secret key using one of these methods:
 
@@ -172,16 +182,14 @@ head -c 64 /dev/urandom | od -An -tx1 | tr -d ' \n' && echo
 
 Save the generated key for the next step.
 
-### Configure environment variables
+#### Fill in your environment file
 
-Open the `.env` file in your text editor and add:
+Open the `.env` file in your text editor and set these required variables:
 
 ```txt
-SECRET_KEY_BASE="your-generated-secret-key-here"
-POSTGRES_PASSWORD="your-database-password-here"
+SECRET_KEY_BASE="replacemewiththegeneratedstringfromthepriorstep"
+POSTGRES_PASSWORD="replacemewithyourdesireddatabasepassword"
 ```
-
-Replace the placeholder values with your generated secret key and a secure database password.
 
 ### Optional: expose Sure with Cloudflare Tunnel
 
@@ -625,6 +633,51 @@ docker compose ls
 ```
 
 Your app is now accessible at `http://localhost:3000`.
+
+### Upgrading an install that is already running: keep your `SECRET_KEY_BASE`
+
+Older example compose files shipped a built-in `SECRET_KEY_BASE` default. Current ones don't, so after refreshing `compose.yml` from the example, `docker compose up` stops with "Set SECRET_KEY_BASE in your .env file". Do not generate a new value for an existing install. Put the value your install already runs with into `.env` first.
+
+These values are public, so treat an install that runs on one of them as compromised:
+
+- the old built-in default: `a7523c3d0ae56415046ad8abae168d71074a79534a7062258f8d1d51ac2f76d3c3bc86d86b6b0b307df30d9a6a90a2066a3fa9e67c5e6f374dbd7dd4e0778e13`
+- `secret-value`, set by earlier copies of `.env.example`
+- the literal text `$(openssl rand -hex 64)`, if you pasted that line from an earlier version of the Hetzner guide (Compose does not run commands in `.env`)
+- a placeholder left unchanged from a hosting guide, such as `replacemewiththegeneratedstringfromthepriorstep`
+
+If yours is one of them, still put exactly that value into `.env` for now — your data may be encrypted with keys derived from it. Then move off it using the encryption key rotation steps below.
+
+Do not download `.env.example` onto an existing install. Its `POSTGRES_USER` and `POSTGRES_PASSWORD` differ from the compose defaults your database was created with. If the install has no `.env` yet, create an empty one: `(umask 077 && touch .env)`.
+
+Unless `ACTIVE_RECORD_ENCRYPTION_*` are set explicitly, encryption keys are derived from `SECRET_KEY_BASE`. Changing it makes everything already encrypted under the old keys — provider tokens, API keys, user emails — impossible to decrypt, which breaks logins and syncs.
+
+If your `.env` already sets `ACTIVE_RECORD_ENCRYPTION_PRIMARY_KEY`, `ACTIVE_RECORD_ENCRYPTION_DETERMINISTIC_KEY`, and `ACTIVE_RECORD_ENCRYPTION_KEY_DERIVATION_SALT`, your data is encrypted with those keys, not with keys derived from `SECRET_KEY_BASE`. In that case you can change `SECRET_KEY_BASE` after re-encrypting settings (see below). Otherwise, move your data to new encryption keys first, with a backup taken and the app stopped:
+
+1. Generate new keys with `docker compose run --rm web bin/rails db:encryption:init` and put the three values into `.env` as `ACTIVE_RECORD_ENCRYPTION_PRIMARY_KEY`, `ACTIVE_RECORD_ENCRYPTION_DETERMINISTIC_KEY`, and `ACTIVE_RECORD_ENCRYPTION_KEY_DERIVATION_SALT`. Keep `SECRET_KEY_BASE` unchanged for now.
+2. Stop the app and re-encrypt everything under the new keys:
+
+```bash
+docker compose stop web worker
+read -rs ACTIVE_RECORD_ENCRYPTION_PREVIOUS_SECRET_KEY_BASE && export ACTIVE_RECORD_ENCRYPTION_PREVIOUS_SECRET_KEY_BASE
+docker compose run --rm -e ACTIVE_RECORD_ENCRYPTION_PREVIOUS_SECRET_KEY_BASE web bin/rails "security:backfill_encryption[100,1]"  # dry run
+```
+
+Continue only if the dry run shows `"failed_count":0`. Then write the changes:
+
+```bash
+docker compose run --rm -e ACTIVE_RECORD_ENCRYPTION_PREVIOUS_SECRET_KEY_BASE web bin/rails "security:backfill_encryption[100,0]"  # writes
+unset ACTIVE_RECORD_ENCRYPTION_PREVIOUS_SECRET_KEY_BASE
+docker compose up -d
+```
+
+Changing `SECRET_KEY_BASE` also affects settings. API keys and tokens saved on the self-hosting settings page are encrypted with a key derived from `SECRET_KEY_BASE` itself. Re-encrypt them once with the old value:
+
+```bash
+read -rs OLD_SECRET_KEY_BASE && export OLD_SECRET_KEY_BASE
+docker compose run --rm -e OLD_SECRET_KEY_BASE web bin/rails "security:rotate_setting_secrets[1]"  # dry run
+docker compose run --rm -e OLD_SECRET_KEY_BASE web bin/rails "security:rotate_setting_secrets[0]"  # writes
+unset OLD_SECRET_KEY_BASE
+```
 
 ## Updating
 
