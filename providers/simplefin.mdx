@@ -149,6 +149,14 @@ SimpleFIN reports one record per lot, so a single position can arrive as several
 
 Sure combines these lots into a single position per security before storing the holding. Quantity and market value are summed across all lots. Cost basis is stored per share, so lots are combined into a share-weighted average — but only when every lot reported a basis. If any lot omits its cost basis, the entire position's cost basis is left unknown rather than averaging over partial data, which would invent cost and produce incorrect gain/loss figures.
 
+### Zero market value positions
+
+When SimpleFIN reports an explicit `market_value` of `0` for a holding — such as a delisted or worthless position — Sure stores that value as-is. It does not fall back to `purchase_price`.
+
+This distinction matters for balance history. The balance history derives cash as `balance minus holdings`, so storing a worthless position at its purchase price would overstate holdings and understate cash across every historical day.
+
+Sure only falls back to `purchase_price` when `market_value` is missing, blank, or cannot be parsed as a number. A reported value of `0` is treated as real.
+
 If your investment account shows a total value that matches your institution's balance but individual holdings appear at less than their full value, a manual sync from **Settings → Providers → SimpleFIN** will re-import the combined positions correctly.
 
 ### Holdings history
