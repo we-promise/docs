@@ -200,6 +200,25 @@ Because the free tier has no historical endpoint, NGX holdings sync with today's
 
 See the [Mansa API provider page](/providers/mansa) for full setup instructions.
 
+## Exchange rate notices
+
+Sure shows notices on the dashboard, transactions, and reports pages when exchange rates are missing or stale for currencies your accounts use. Two kinds of notice can appear:
+
+- **Missing exchange rate** — a currency used by your accounts has no rate available to convert to your family currency.
+- **Stale exchange rate** — the newest rate for a currency is too old to use for today's balances and holdings.
+
+### When notices update
+
+The currency lists behind these notices are cached per family. The cache refreshes when:
+
+- A sync starts, completes, or fails (including partial or errored syncs).
+- An account is added, edited, or disabled.
+- A new rate is stored for a currency already in use — the rate lookups themselves are always live, so a newly available rate clears a missing-rate notice on the next page load.
+
+Cached lists expire after 24 hours even without sync activity. Members who can see different sets of accounts each get their own cached list.
+
+If a notice appears after you configure a new exchange rate provider and sync, that sync has updated the cached list and Sure found the rate. If a notice does not clear immediately after a sync completes, reload the page — the cache refreshes when the sync activity timestamp moves, which happens at sync start, not only at completion.
+
 ## Price sync scope
 
 Sure only fetches prices for the date range each account actually needs for a given security. The range starts with the earliest trade or positive holding for that security. For provider-synced holdings, it can extend back to the account start date. Its end depends on whether you still hold the position:
