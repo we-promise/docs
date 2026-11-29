@@ -93,6 +93,24 @@ Sure uses [Lookbook](https://lookbook.build/) to render component previews. Afte
 
 The preview routes are only available outside of production. If a preview returns an error, confirm you are running in development mode.
 
+### CI security checks
+
+Every pull request runs two automated security checks as part of CI.
+
+**Brakeman** (`bin/brakeman --no-pager`) scans your application code for security vulnerabilities. Run it locally before opening a PR:
+
+```bash
+bin/brakeman --no-pager
+```
+
+**bundler-audit** (`bundle exec bundler-audit check --update`) checks your locked gem versions against ruby-advisory-db, refreshing the advisory database on each run. The CI job fails on any advisory match or database-refresh failure. If a match is found, upgrade the affected dependency rather than adding an ignore entry — a version match still requires application-specific triage before you can confirm the advisory doesn't apply.
+
+You can run the dependency audit locally to catch issues before CI does:
+
+```bash
+bundle exec bundler-audit check --update
+```
+
 ### Form action buttons
 
 Use these conventions when adding action buttons to forms built with Sure’s `styled_form_with` helper:
