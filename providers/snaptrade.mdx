@@ -109,6 +109,15 @@ When SnapTrade supplies an `option_symbol` object with a ticker, Sure prefers th
 
 **Cash activities**: DIVIDEND, DIV, CONTRIBUTION, WITHDRAWAL, TRANSFER, TRANSFER_IN/OUT, INTERNAL_CASH_TRANSFER_IN/OUT, INTEREST, FEE, TAX, CASH, REBATE, RETURN_OF_CAPITAL, DISTRIBUTION, SUBSTITUTE_DIVIDEND, JOURNAL, OTHER.
 
+SnapTrade documents the `amount` field as signed from the account's perspective: amounts that increase the account balance (dividends, deposits, fee rebates) are positive, and amounts that decrease it (fees, withdrawals, margin interest charged) are negative. Income, fee, and tax activity types keep that sign rather than forcing a fixed direction, so reversals and charges net correctly against their label in reports.
+
+| Activity types | Sign behavior |
+|---|---|
+| `DIVIDEND`, `DIV`, `SUBSTITUTE_DIVIDEND`, `DISTRIBUTION`, `RETURN_OF_CAPITAL`, `INTEREST`, `FEE`, `TAX` | Keeps SnapTrade's signed amount. A dividend reversal imports as an expense; a fee rebate imports as income. |
+| `CONTRIBUTION`, `WITHDRAWAL`, `TRANSFER_IN`, `TRANSFER_OUT`, `INTERNAL_CASH_TRANSFER_IN`, `INTERNAL_CASH_TRANSFER_OUT`, `CASH`, `REBATE` | Fixed direction — amount is treated as unsigned. These types describe a direction by name, so the sign cannot flip. |
+
+If the connected brokerage sends an unsigned amount for a type in the first group, the sign behavior will follow that value. Existing synced rows are corrected automatically on the next sync using the stored raw payload.
+
 ### Security row disambiguation
 
 A ticker can have more than one security row in Sure's database when it trades on multiple exchanges. Sure selects a security row in a fixed, deterministic order:
