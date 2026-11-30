@@ -37,7 +37,7 @@ The current `Assistant.function_classes` registry exposes the following tools. T
 | `get_accounts` | List accounts with current and historical balances and account metadata |
 | `get_holdings` | Search Investment and Crypto account holdings, including portfolio, performance, and cost-basis data; results are paginated |
 | `get_balance_sheet` | Retrieve balance-sheet and net-worth data with historical information |
-| `get_income_statement` | Retrieve income and expenses by category for a date range |
+| `get_income_statement` | Retrieve income and expenses by category for a date range. The `insights` block includes `median_monthly_income`, `median_monthly_expenses`, and `avg_monthly_expenses`, each computed from the months within the requested period. A month is excluded only when none of its transactions convert to the family currency; a month that totals zero is included. `net_income` and `savings_rate` are always period-scoped. |
 | `get_budget` | Compare a monthly budget with spending by category, with an optional prior-month trend comparison |
 | `get_merchants` | List merchants with the IDs that `update_transaction` accepts and the exact names that `get_transactions` filters on |
 | `get_tags` | List family tags alphabetically |
