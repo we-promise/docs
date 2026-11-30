@@ -1183,6 +1183,26 @@ Sure caches AI-generated results to avoid redundant API calls and costs. Once a 
 
 </AccordionGroup>
 
+## Scrolling is slow on pages with many menus or popovers
+
+On pages that render a large number of menus or popovers — such as the accounts page — scrolling could feel sluggish or laggy. The more menus and popovers on the page, the worse the effect.
+
+<AccordionGroup>
+  <Accordion title="What caused this issue?">
+    The `DS::Popover` and `DS::Menu` components used Floating UI's `autoUpdate` to keep open panels attached to their trigger buttons while the page scrolled or resized. In earlier versions, both components started `autoUpdate` in `connect()` — when the component attached to the page — rather than when the panel opened. Every closed popover and menu therefore kept a scroll and resize listener running at all times. On the accounts page, with roughly 143 popovers and 13 menus, that produced about 179 window scroll listeners firing on every scroll event.
+  </Accordion>
+
+  <Accordion title="How was it fixed?">
+    Both components now start `autoUpdate` only when a panel opens — in `toggle()`, after the first position update — and stop it in `close()`. This matches the existing behavior of `DS::Tooltip`. A popover that Turbo restores already open (via browser Back) starts `autoUpdate` in `connect()` as before.
+
+    `disconnect()` still stops `autoUpdate`, so cleanup on Turbo navigation is unchanged.
+
+    After the fix, a fresh load of the accounts page produces a single scroll listener instead of 179. Opening a panel adds a listener; closing it removes it. Panels continue to track their trigger buttons while scrolling with one open, and mobile full-width placement is unaffected.
+
+    Upgrade to a build containing [Sure PR #5863](https://github.com/we-promise/sure/pull/5863). No configuration change is required.
+  </Accordion>
+</AccordionGroup>
+
 ## Drawer close button missing on mobile, or two Customize buttons visible on the dashboard
 
 On mobile, certain drawers (transactions, trades, transfers, holdings, and valuations) showed no close button because the responsive close button was configured to appear only at large screen widths. On the dashboard, the desktop Customize button appeared alongside the mobile button because `hidden` was not overriding the component's `inline-flex` display.
