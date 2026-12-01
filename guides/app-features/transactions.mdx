@@ -435,6 +435,56 @@ Rules run automatically during account syncs. You can also apply rules manually 
 
 When you re-apply a single rule, Sure first runs all active rules above it in order before applying the selected rule. This means the result matches what the rule would produce during a full run — for example, a rename applied by a higher rule is visible to a categorization rule below it.
 
+## Transactions index API
+
+The `GET /api/v1/transactions` endpoint accepts the following query parameters.
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `page` | integer | Page number (default: 1) |
+| `per_page` | integer | Items per page (default: 25, max: 100; values above 100 are capped at 100) |
+| `account_id` | uuid | Filter by a single account ID |
+| `account_ids[]` | uuid[] | Filter by multiple account IDs |
+| `category_id` | uuid | Filter by a single category ID (subcategories are not included) |
+| `category_ids[]` | uuid[] | Filter by multiple category IDs |
+| `merchant_id` | uuid | Filter by a single merchant ID |
+| `merchant_ids[]` | uuid[] | Filter by multiple merchant IDs |
+| `tag_ids[]` | uuid[] | Transactions carrying any of these tags |
+| `start_date` | date | Filter transactions from this date (inclusive), `YYYY-MM-DD` |
+| `end_date` | date | Filter transactions until this date (inclusive), `YYYY-MM-DD` |
+| `min_amount` | number | Minimum signed amount, inclusive (inflows are negative) |
+| `max_amount` | number | Maximum signed amount, inclusive |
+| `type` | string | `income` (negative amounts) or `expense` (positive amounts), transfers included |
+| `search` | string | Search by name, notes, or merchant name; surrounding spaces are ignored |
+| `budget_id` | uuid | Only transactions the budget's category drill-down lists (see below) |
+| `exclude_split_parents` | boolean | `true` leaves out transactions that have been split; their split children are still listed |
+| `excluded` | boolean | `false` lists entries not flagged excluded, `true` lists only flagged ones. Without `budget_id`, omit to list both |
+
+Filters combine: `budget_id` can be narrowed further with `category_id`, `account_id`, a date range, and so on. A single id and its list (`account_id` and `account_ids[]`, and likewise for categories and merchants) match the ids in both.
+
+**Validation rules:** A parameter that is present must be valid, or the request returns `422 validation_failed`:
+
+- Dates must be `YYYY-MM-DD`. Other formats and empty values return 422.
+- Booleans (`exclude_split_parents`, `excluded`) accept `true`, `false`, `1`, or `0` (case and surrounding spaces aside). `null` or a bare `?key` counts as absent. Any other value returns 422.
+- UUIDs must be written with hyphens. Malformed UUIDs, 32-digit hex strings without hyphens, and empty values return 422.
+- `type` must be `income` or `expense` (case aside). Unknown values return 422.
+- Amounts accept plain or scientific numbers up to 20 digits. Non-numeric values return 422.
+- An empty value is invalid for all filters except `search`, where an empty value turns the search off.
+
+Leave a parameter out entirely, or send it without `=` (for example `?excluded` or `?tag_ids[]`), to turn its filter off.
+
+### Budget drill-down filter
+
+When `budget_id` is provided, the response includes only the transactions the budget's category drill-down would show on the web:
+
+- Transactions in the budget period, on the accounts the budget's income statement uses.
+- Posted, non-future, non-excluded rows; tax-advantaged accounts and internal investment movements are omitted.
+- Further restricted to accounts the caller can access. A viewer with partial account access may see a smaller set than the owner's budget total.
+
+The budget must be one `GET /api/v1/budgets/{id}` would return to the caller. Any other ID returns `404`.
+
+To reconcile rows with a budget line's actual spending, convert each row to the family currency at the rate on its date, then take the line's expenses minus its refunds, floored at zero.
+
 ## Transaction splits API
 
 The API exposes a nested resource for managing transaction splits programmatically:
