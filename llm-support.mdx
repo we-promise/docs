@@ -229,15 +229,16 @@ OPENAI_MODEL=your-model-name
 
 You can connect to Gemini directly via Google AI Studio's OpenAI-compatible endpoint, or via OpenRouter.
 
-Sure also recognizes `gemini-4-argon` in its usage-cost estimates.
-
 **Recommended Gemini models:**
 
+- `gemini-4-argon` - Latest generation; $4.00/MTok prompt, $20.00/MTok completion
 - `gemini-3.8-flash` - Best all-around choice; fast, strong reasoning, and reliable tool calling for chat and finance tools
 - `gemini-3.5-flash-lite` - Ultra-low cost and fast; ideal for background categorization and merchant detection
 - `gemini-3.1-pro-preview` - Best for complex financial analysis, portfolio queries, and multi-year trends
 - `gemini-2.5-flash` - Previous-generation option for users with existing access
 - `gemini-2.5-pro` - Previous-generation reasoning model for users with existing access
+
+Sure tracks usage-cost estimates for `gemini-4-argon` at $4.00/MTok prompt and $20.00/MTok completion. These rates are visible on the LLM usage screen.
 
 Google limits direct Gemini 2.5 API access to users who actively used those models previously. For new projects, use `gemini-3.5-flash-lite` or `gemini-3.8-flash`; see [Google's model availability guidance](https://ai.google.dev/gemini-api/docs/models).
 
