@@ -53,7 +53,7 @@ Family sharing respects privacy boundaries:
 
 - **Scoped views**: Each family member only sees accounts shared with them
 - **Reports**: Financial reports are scoped to only include accounts the user has access to
-- **Budgets**: The household budget includes shared accounts. Personal budgets (when enabled) are scoped to each member's own accounts independently.
+- **Budgets**: The household budget includes shared accounts. Budget totals are computed per viewer: a shared account only counts for members who have it included in their finances, so two members can see different spending totals for the same period. Personal budgets (when enabled) are scoped to each member's own accounts independently.
 - **Totals**: Net worth and other totals reflect only accessible accounts
 - **Sparklines**: Sidebar group sparklines count the same accounts as the group total: accounts accessible to the current user, included in their finances, and not excluded from reports. Each member sees a sparkline that matches the balance figure shown for that group.
 - **Providers**: Third-party provider connections are scoped per family. When a sync completes, the browser refreshes through its own authenticated request, so account visibility is checked for that member. Automatic refresh can be deferred while a form or dialog is in use; provider-card HTML is not broadcast to the whole family.

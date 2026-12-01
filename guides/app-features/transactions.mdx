@@ -435,6 +435,53 @@ Rules run automatically during account syncs. You can also apply rules manually 
 
 When you re-apply a single rule, Sure first runs all active rules above it in order before applying the selected rule. This means the result matches what the rule would produce during a full run — for example, a rename applied by a higher rule is visible to a categorization rule below it.
 
+## Transactions API
+
+The `GET /api/v1/transactions` endpoint supports filtering and pagination. Filters combine — you can apply multiple filters in a single request. Refer to the [API reference](/openapi.yaml) for full request and response schemas.
+
+### Pagination
+
+| Parameter | Default | Maximum |
+| --- | --- | --- |
+| `page` | 1 | — |
+| `per_page` | 25 | 100 (larger values are capped at 100) |
+
+### Filter parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `account_id` | UUID | Filter by a single account |
+| `account_ids[]` | UUID[] | Filter by multiple accounts |
+| `category_id` | UUID | Filter by a single category |
+| `category_ids[]` | UUID[] | Filter by multiple categories |
+| `merchant_id` | UUID | Filter by a single merchant |
+| `merchant_ids[]` | UUID[] | Filter by multiple merchants |
+| `tag_ids[]` | UUID[] | Transactions carrying any of these tags |
+| `start_date` | date | From this date, inclusive (`YYYY-MM-DD`) |
+| `end_date` | date | Until this date, inclusive (`YYYY-MM-DD`) |
+| `min_amount` | number | Minimum signed amount (inflows are negative) |
+| `max_amount` | number | Maximum signed amount |
+| `type` | string | `income` or `expense` |
+| `search` | string | Search by name, notes, or merchant name |
+| `budget_id` | UUID | Only transactions the budget's category drill-down lists |
+| `exclude_split_parents` | boolean | `true` leaves out transactions that have been split |
+| `excluded` | boolean | Filter on the excluded flag: `false` lists non-excluded entries, `true` lists only excluded ones |
+
+### Filter validation
+
+A filter that is present must be valid or the request returns `422 validation_failed`:
+
+- UUIDs must use hyphenated format; 32 hex digits without hyphens are rejected
+- Dates must be `YYYY-MM-DD`; other formats such as timestamps or `Jan 5 2024` are rejected
+- Booleans accept only `true`, `false`, `1`, or `0` (any case); values like `yes` are rejected
+- An empty filter value is invalid (except `search`, where an empty string turns the search off)
+- Unknown enum values for `type` are rejected
+- Bare list keys without a value (`?tag_ids[]`) are treated as absent, not empty
+
+### Budget drill-down filter
+
+`budget_id` returns the transactions shown in the web budget category drawer for that budget — transactions dated within the budget period, on the accounts the budget's spending is computed from, excluding transfer kinds that budgets ignore. The budget must be one the caller can access; any other ID returns `404`.
+
 ## Transaction splits API
 
 The API exposes a nested resource for managing transaction splits programmatically:
