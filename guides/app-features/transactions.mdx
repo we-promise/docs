@@ -435,6 +435,16 @@ Rules run automatically during account syncs. You can also apply rules manually 
 
 When you re-apply a single rule, Sure first runs all active rules above it in order before applying the selected rule. This means the result matches what the rule would produce during a full run — for example, a rename applied by a higher rule is visible to a categorization rule below it.
 
+## Transaction list API filters
+
+The `GET /api/v1/transactions` endpoint supports additional filters for budget drill-downs and entry visibility:
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `budget_id` | UUID | Lists the reportable transactions for the specified budget using its income-statement period, account IDs, and row conditions. Pending, future-dated, excluded, tax-advantaged, and internal investment-movement entries are omitted. Results are further restricted to accounts the caller can access — a budget share does not grant access to the underlying accounts. Returns 404 when the budget is not found or not visible to the caller, 422 when the value is not a valid UUID. |
+| `exclude_split_parents` | boolean | When `true`, omits split-parent transactions from the results. Accepts `true`, `false`, `1`, or `0`. Returns 422 for any other value. |
+| `excluded` | boolean | Filter by the transaction's excluded flag. Pass `true` for excluded-only, `false` for non-excluded-only. Omit to return both. Accepts `true`, `false`, `1`, or `0`. Returns 422 for any other value. Budget lists already omit excluded entries, so this filter has no effect when `budget_id` is set. |
+
 ## Transaction splits API
 
 The API exposes a nested resource for managing transaction splits programmatically:
