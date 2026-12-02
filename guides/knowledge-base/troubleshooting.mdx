@@ -1183,6 +1183,22 @@ Sure caches AI-generated results to avoid redundant API calls and costs. Once a 
 
 </AccordionGroup>
 
+## Dashboard cards overlap after a page refresh on the 2-column layout
+
+On wide screens with the 2-column dashboard layout enabled, dashboard cards could collapse into overlapping rows after a background page refresh (triggered by the "New data available" toast or its **Refresh** button). The overlap persisted until a full page reload or a window resize.
+
+<AccordionGroup>
+  <Accordion title="What caused this issue?">
+    The dashboard uses a masonry grid controller to calculate and apply a `grid-row-end` span to each card. When the page refreshed using Turbo morph, the browser reset every card's attributes back to the server-rendered version, which does not include any span values. The grid element itself survived the morph, so the controller did not reconnect; and because no card changed size, the ResizeObserver did not fire either. With `grid-auto-rows: 1px` and no spans applied, every card sat in a single 1px row and the cards overlapped.
+  </Accordion>
+
+  <Accordion title="How was it fixed?">
+    The masonry controller now listens for `turbo:morph` events. When a morph occurs, it re-observes the current set of cards (a morph can add or replace them) and immediately schedules a layout pass to re-apply every span.
+
+    Upgrade to a build containing [Sure PR #6051](https://github.com/we-promise/sure/pull/6051). No configuration change is required.
+  </Accordion>
+</AccordionGroup>
+
 ## Drawer close button missing on mobile, or two Customize buttons visible on the dashboard
 
 On mobile, certain drawers (transactions, trades, transfers, holdings, and valuations) showed no close button because the responsive close button was configured to appear only at large screen widths. On the dashboard, the desktop Customize button appeared alongside the mobile button because `hidden` was not overriding the component's `inline-flex` display.
