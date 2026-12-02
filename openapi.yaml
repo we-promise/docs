@@ -4729,7 +4729,7 @@ paths:
       - name: per_page
         in: query
         required: false
-        description: 'Items per page (default: 25, max: 100)'
+        description: 'Items per page (default: 25, max: 100; larger values are capped at 100)'
         schema:
           type: integer
       - name: include_disabled
@@ -5390,7 +5390,7 @@ paths:
       - name: per_page
         in: query
         required: false
-        description: 'Items per page (default: 25, max: 100)'
+        description: 'Items per page (default: 25, max: 100; larger values are capped at 100)'
         schema:
           type: integer
       - name: account_id
@@ -5502,7 +5502,7 @@ paths:
       - name: per_page
         in: query
         required: false
-        description: 'Items per page (default: 25, max: 100)'
+        description: 'Items per page (default: 25, max: 100; larger values are capped at 100)'
         schema:
           type: integer
       - name: budget_id
@@ -5617,7 +5617,7 @@ paths:
       - name: per_page
         in: query
         required: false
-        description: 'Items per page (default: 25, max: 100)'
+        description: 'Items per page (default: 25, max: 100; larger values are capped at 100)'
         schema:
           type: integer
       - name: start_date
@@ -5856,7 +5856,7 @@ paths:
       - name: per_page
         in: query
         required: false
-        description: 'Items per page (default: 25, max: 100)'
+        description: 'Items per page (default: 25, max: 100; larger values are capped at 100)'
         schema:
           type: integer
       - name: roots_only
@@ -6179,7 +6179,7 @@ paths:
       - name: per_page
         in: query
         required: false
-        description: 'Items per page (default: 25, max: 100)'
+        description: 'Items per page (default: 25, max: 100; larger values are capped at 100)'
         schema:
           type: integer
       responses:
@@ -7300,7 +7300,7 @@ paths:
       - name: per_page
         in: query
         required: false
-        description: 'Items per page (default: 25, max: 100)'
+        description: 'Items per page (default: 25, max: 100; larger values are capped at 100)'
         schema:
           type: integer
       - name: account_id
@@ -7674,7 +7674,7 @@ paths:
       - name: per_page
         in: query
         required: false
-        description: 'Items per page (default: 25, max: 100)'
+        description: 'Items per page (default: 25, max: 100; larger values are capped at 100)'
         schema:
           type: integer
       - name: status
@@ -8033,7 +8033,7 @@ paths:
       - name: per_page
         in: query
         required: false
-        description: 'Items per page (default: 25, max: 100)'
+        description: 'Items per page (default: 25, max: 100; larger values are capped at 100)'
         schema:
           type: integer
       responses:
@@ -8548,7 +8548,7 @@ paths:
       - name: per_page
         in: query
         required: false
-        description: 'Items per page (default: 25, max: 100)'
+        description: 'Items per page (default: 25, max: 100; larger values are capped at 100)'
         schema:
           type: integer
       - name: status
@@ -8857,7 +8857,7 @@ paths:
       - name: per_page
         in: query
         required: false
-        description: 'Items per page (default: 25, max: 100)'
+        description: 'Items per page (default: 25, max: 100; larger values are capped at 100)'
         schema:
           type: integer
       - name: account_id
@@ -8963,7 +8963,7 @@ paths:
       - name: per_page
         in: query
         required: false
-        description: 'Items per page (default: 25, max: 100)'
+        description: 'Items per page (default: 25, max: 100; larger values are capped at 100)'
         schema:
           type: integer
       - name: rule_id
@@ -9089,7 +9089,7 @@ paths:
       - name: per_page
         in: query
         required: false
-        description: 'Items per page (default: 25, max: 100)'
+        description: 'Items per page (default: 25, max: 100; larger values are capped at 100)'
         schema:
           type: integer
       - name: resource_type
@@ -9187,7 +9187,7 @@ paths:
       - name: per_page
         in: query
         required: false
-        description: 'Items per page (default: 25, max: 100)'
+        description: 'Items per page (default: 25, max: 100; larger values are capped at 100)'
         schema:
           type: integer
       - name: ticker
@@ -9299,7 +9299,7 @@ paths:
       - name: per_page
         in: query
         required: false
-        description: 'Items per page (default: 25, max: 100)'
+        description: 'Items per page (default: 25, max: 100; larger values are capped at 100)'
         schema:
           type: integer
       - name: security_id
@@ -9504,7 +9504,7 @@ paths:
       - name: per_page
         in: query
         required: false
-        description: 'Items per page (default: 25, max: 100)'
+        description: 'Items per page (default: 25, max: 100; larger values are capped at 100)'
         schema:
           type: integer
       responses:
@@ -9744,7 +9744,7 @@ paths:
       - name: per_page
         in: query
         required: false
-        description: 'Items per page (default: 25, max: 100)'
+        description: 'Items per page (default: 25, max: 100; larger values are capped at 100)'
         schema:
           type: integer
       - name: account_id
@@ -10069,7 +10069,8 @@ paths:
       - name: per_page
         in: query
         required: false
-        description: 'Items per page (default: 25, max: 100)'
+        description: 'Items per page (default: 25, max: 100; larger values are capped
+          at 100)'
         schema:
           type: integer
       - name: account_id
@@ -10163,6 +10164,35 @@ paths:
           type: array
           items:
             type: string
+      - name: budget_id
+        in: query
+        required: false
+        description: 'Only rows the budget''s category drill-down on the web lists:
+          transactions in the budget period, on the accounts its spending is computed
+          from (the owner''s report accounts for a personal budget, the caller''s
+          for the household budget), using the totals'' rules for posted, non-future,
+          non-excluded transactions, tax-advantaged accounts and internal investment
+          movements, and limited to accounts the caller can access. Must be a budget
+          the caller can see; returns 404 otherwise.'
+        schema:
+          type: string
+          format: uuid
+      - name: exclude_split_parents
+        in: query
+        required: false
+        description: When true, leave out transactions that have been split (their
+          split children are still listed).
+        schema:
+          type: boolean
+      - name: excluded
+        in: query
+        required: false
+        description: Filters on the entry excluded flag only. false lists entries
+          not flagged excluded; true lists only flagged ones, split parents included.
+          Without budget_id, omit to list both. With budget_id, reporting rules already
+          exclude flagged entries.
+        schema:
+          type: boolean
       responses:
         '200':
           description: transactions filtered by date range
@@ -10170,6 +10200,19 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/TransactionCollection"
+        '404':
+          description: budget not found or not visible to the caller
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
+        '422':
+          description: 'invalid filter: a date that is not YYYY-MM-DD, an id that
+            is not a UUID, or an invalid boolean value'
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
     post:
       summary: Create transaction
       tags:
@@ -10403,7 +10446,7 @@ paths:
       - name: per_page
         in: query
         required: false
-        description: 'Items per page (default: 25, max: 100)'
+        description: 'Items per page (default: 25, max: 100; larger values are capped at 100)'
         schema:
           type: integer
       - name: status
@@ -10609,7 +10652,7 @@ paths:
       - name: per_page
         in: query
         required: false
-        description: 'Items per page (default: 25, max: 100)'
+        description: 'Items per page (default: 25, max: 100; larger values are capped at 100)'
         schema:
           type: integer
       - name: account_id
