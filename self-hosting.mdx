@@ -150,11 +150,13 @@ docker compose exec worker printenv EMAIL_SENDER APP_DOMAIN
 
 ### Create an environment file
 
-Create a `.env` file where Docker will read environment variables:
+Create a `.env` file where Docker will read environment variables. The command below does nothing if `.env` already exists, and creates it readable only by you:
 
 ```bash
-touch .env
+[ -e .env ] || (umask 077 && touch .env)
 ```
+
+Upgrading an install that is already running? Don't download `.env.example` — see [Upgrading an install that is already running](#upgrading-an-install-that-is-already-running-keep-your-secret-key-base) first.
 
 ### Generate a secret key
 
@@ -670,6 +672,39 @@ Then pull and restart:
 docker compose pull web worker
 docker compose up -d
 ```
+
+### Upgrading an install that is already running: keep your `SECRET_KEY_BASE`
+
+Older example compose files shipped a built-in `SECRET_KEY_BASE` default. Current ones don't, so after refreshing `compose.yml` from the example, `docker compose up` stops with "Set SECRET_KEY_BASE in your .env file". **Do not generate a new value for an existing install.** Put the value your install already runs with into `.env` first (if you never set one, it is the old built-in default shown below).
+
+To find your current value, run this in your Sure directory (works while the container is running or stopped, and after downloading the new `compose.yml`):
+
+```bash
+WEB_CONTAINER=$(SECRET_KEY_BASE=unused docker compose ps -aq web | head -n 1)
+if [ -n "$WEB_CONTAINER" ]; then
+  docker inspect --format '{{range .Config.Env}}{{println .}}{{end}}' "$WEB_CONTAINER" | grep '^SECRET_KEY_BASE='
+else
+  echo "No web container found for this Compose project"
+fi
+```
+
+These values are public, so treat an install that runs on one of them as compromised:
+
+- the old built-in default of the example compose files:
+
+  ```txt
+  SECRET_KEY_BASE="a7523c3d0ae56415046ad8abae168d71074a79534a7062258f8d1d51ac2f76d3c3bc86d86b6b0b307df30d9a6a90a2066a3fa9e67c5e6f374dbd7dd4e0778e13"
+  ```
+
+- `secret-value`, set by earlier copies of `.env.example`
+- the literal text `$(openssl rand -hex 64)`, if you pasted that line from an earlier version of the Hetzner guide into `.env` (Compose does not run it)
+- a placeholder left unchanged from a hosting guide, such as `replacemewiththegeneratedstringfromthepriorstep`
+
+If yours is one of them, still put exactly that value into `.env` for now, because your data may be encrypted with keys derived from it. Then move off it as described in the [Turning on Active Record encryption](#turning-on-active-record-encryption-after-first-boot) section below. The compose files accept any non-empty value, so a successful start does not mean your key is private.
+
+Don't download `.env.example` onto an existing install: its `POSTGRES_USER` and `POSTGRES_PASSWORD` (`postgres`) differ from the compose defaults (`sure_user` and `sure_password`) your database was created with.
+
+Changing `SECRET_KEY_BASE` makes everything already encrypted under the old keys (provider tokens, API keys in settings, user emails and other encrypted fields) impossible to decrypt, which breaks logins and syncs. Releases that recognize a known-public value log a `[SECURITY]` warning at boot; older releases may not.
 
 ## Backups, upgrades, and rollbacks
 
@@ -1247,6 +1282,9 @@ Sure ships a separate compose file for AI-related features: `compose.example.ai.
 curl --fail --location --silent --show-error --output compose.yml https://raw.githubusercontent.com/we-promise/sure/main/compose.example.yml
 curl --fail --location --silent --show-error --output compose.ai.yml https://raw.githubusercontent.com/we-promise/sure/main/compose.example.ai.yml
 curl --fail --location --silent --show-error --output pipelock.example.yaml https://raw.githubusercontent.com/we-promise/sure/main/pipelock.example.yaml
+
+# Set SECRET_KEY_BASE in .env first (new install: see Step 3 above;
+# existing install: keep the key it runs with — see "Upgrading an install that is already running")
 
 # Run with Pipelock (no local LLM)
 docker compose -f compose.ai.yml up -d
