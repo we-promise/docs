@@ -1183,6 +1183,24 @@ Sure caches AI-generated results to avoid redundant API calls and costs. Once a 
 
 </AccordionGroup>
 
+## Mobile category picker and transaction filter only show the first 100 categories
+
+On mobile, the category picker (used when categorizing a transaction) and the transaction filter only displayed the first 100 categories. Families with more than 100 categories could not see or select any category beyond that limit from the mobile app.
+
+<AccordionGroup>
+  <Accordion title="What caused this issue?">
+    `CategoriesProvider.fetchCategories` requested categories with `per_page: 100` and ignored the `pagination` object returned by the API. The `GET /api/v1/categories` endpoint caps each page at 100 results and reports `total_pages` in the pagination metadata. Because the provider never read `total_pages` or requested subsequent pages, any categories beyond the first page were silently dropped.
+  </Accordion>
+
+  <Accordion title="How was it fixed?">
+    A new `CategoriesService.getAllCategories` method follows `pagination.total_pages`, fetching up to 100 pages of 100 categories each (a limit of 10,000 categories). Both `CategoriesProvider` and the cash-flow subcategory lookup now use this method.
+
+    If any page fails, the method returns that failure immediately and returns no categories — the app never keeps a partial list. Families whose categories fit on a single page still make only one request.
+
+    Upgrade to a build containing [Sure PR #6036](https://github.com/we-promise/sure/pull/6036). As of December 3, 2026, the fix is on `main`. No configuration change is required.
+  </Accordion>
+</AccordionGroup>
+
 ## Drawer close button missing on mobile, or two Customize buttons visible on the dashboard
 
 On mobile, certain drawers (transactions, trades, transfers, holdings, and valuations) showed no close button because the responsive close button was configured to appear only at large screen widths. On the dashboard, the desktop Customize button appeared alongside the mobile button because `hidden` was not overriding the component's `inline-flex` display.
