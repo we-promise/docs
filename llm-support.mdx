@@ -486,7 +486,7 @@ No extra configuration is needed. If you have `OPENAI_ACCESS_TOKEN` set for the 
 Use PostgreSQL's pgvector extension for fully local document search. All data stays on your infrastructure.
 
 **Requirements:**
-- Use the `pgvector/pgvector:pg16-trixie` Docker image instead of `postgres:16`
+- Use the `pgvector/pgvector:pg18-trixie` Docker image instead of `postgres:18`
 - An embedding model served via an OpenAI-compatible `/v1/embeddings` endpoint (for example, Ollama with `mxbai-embed-large`)
 - Run migrations with `VECTOR_STORE_PROVIDER=pgvector` set to create the `vector_store_chunks` table
 
