@@ -441,6 +441,24 @@ Sure uses WebSockets for certain pages. If some pages fail to render correctly o
 
 </AccordionGroup>
 
+## Applying a transaction filter resets the account or inactive-accounts filter
+
+When you arrive at the Transactions page from a dashboard drill-down link — such as the Income, Expense, or cash-flow donut links — the URL carries an `account_ids` filter that scopes the list to specific accounts. If you then open the filter menu and click **Apply**, that account filter was dropped and the list widened to every account. Similarly, navigating to a filtered list with `active_accounts_only=false` (to include inactive accounts) and applying the filter menu reset that setting to its default of `true`, hiding the inactive account's transactions.
+
+<AccordionGroup>
+  <Accordion title="What caused this issue?">
+    The transaction filter menu had no hidden fields for `account_ids` or `active_accounts_only`. Both are permitted search attributes, but because the menu form did not carry them forward, submitting the menu discarded them. The `account_ids` parameter is what dashboard drill-down links (Money In / Out, cash-flow donut, Insights) use to scope the transaction list to a specific account; `active_accounts_only=false` is what keeps inactive accounts' transactions visible.
+  </Accordion>
+
+  <Accordion title="How was it fixed?">
+    The filter menu now reads both values from the current search and renders them as hidden fields before the visible filter controls. Each `account_ids` value gets its own hidden input, and `active_accounts_only` is included when it is present in the current search. Submitting the menu preserves both parameters exactly.
+
+    Merchant and account activity pages are unaffected: their search parameters do not permit either key, so no extra fields are rendered there.
+
+    Upgrade to a build containing [Sure PR #5937](https://github.com/we-promise/sure/pull/5937). No configuration change is required.
+  </Accordion>
+</AccordionGroup>
+
 ## Money In / Out links return 500 errors behind a forward-auth proxy
 
 Self-hosted setups using a forward-auth proxy (Authelia, Authentik, Traefik forward-auth, etc.) may see 500 errors when clicking the **Income** or **Expense** drill-down links on the dashboard's Money In / Out widget. The links work fine when accessed directly.
