@@ -1,0 +1,46 @@
+---
+title: 'Content Security Policy'
+description: 'How Sure uses Content-Security-Policy headers to protect against injected scripts, and what to do when the policy blocks something.'
+keywords: ['CSP', 'content security policy', 'nonce', 'script-src', 'CSP_REPORT_ONLY', 'self-hosting']
+---
+
+Sure sends a `Content-Security-Policy` header with every page. The browser runs only the scripts that Sure itself renders, so injected markup cannot execute JavaScript. The policy lives in `config/initializers/content_security_policy.rb`.
+
+## What the policy allows
+
+- Scripts, styles, fonts, and connections from Sure's own origin.
+- Plaid Link, so bank connections keep working.
+- PostHog, but only when analytics or the feedback survey are turned on. If `POSTHOG_HOST` contains a path (for example a reverse proxy at `https://example.com/ingest`), only its origin is allowed, so every path on that host works.
+- Images from any `https:` URL. If you use `generic_s3` storage with a plain `http://` `GENERIC_S3_ENDPOINT` (for example a local MinIO), that endpoint's origin is allowed too. Without `GENERIC_S3_FORCE_PATH_STYLE=true`, the bucket subdomain of that endpoint is allowed as well.
+
+## How nonces work
+
+Every `<script>` element Sure renders carries a nonce — a per-session random hex string — which is also declared in the `script-src` directive. The browser runs only scripts whose nonce matches.
+
+Nonce behavior depends on request type:
+
+- **HTML requests** (including Turbo Stream and requests with no `Accept` header): the nonce is stored in the session and stays the same across Turbo visits for the life of the session. A request that arrives without the `_sure_session` cookie generates a fresh random nonce, which the session then keeps.
+- **Non-HTML requests** (JSON API calls and other formats): each response gets a one-off nonce. The session is not read or written, so no `_sure_session` cookie is set.
+- **Unparseable `Accept` header**: treated as non-HTML. The request still gets a response and a nonce; it does not 406.
+
+Sessions created before this nonce strategy was introduced keep their previous session ID as the nonce, so pages open at deploy do not block scripts on the next Turbo visit.
+
+## When something breaks
+
+Some proxies and CDNs inject their own scripts into every page. Sure's policy blocks those scripts because they do not carry its nonce. Known examples are Cloudflare Web Analytics, Rocket Loader, and the email obfuscation in Scrape Shield. Turn those features off for your Sure host if you can.
+
+If you cannot, or you need time to find out what is blocked, set:
+
+```bash
+CSP_REPORT_ONLY=true
+```
+
+Sure then sends the policy as `Content-Security-Policy-Report-Only`. The browser blocks nothing and lists each violation in its developer console. Restart the app after changing the variable.
+
+<Warning>
+`CSP_REPORT_ONLY=true` is a temporary escape hatch. While it is set, the policy no longer protects against injected scripts.
+</Warning>
+
+## Permissions Policy
+
+Sure also disables browser features it never uses: camera, microphone, geolocation, USB, payment, and fullscreen. It sends this list as both `Permissions-Policy` and the older `Feature-Policy` header. The list lives in `config/initializers/permissions_policy.rb`.
