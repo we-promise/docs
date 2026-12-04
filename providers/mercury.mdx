@@ -38,6 +38,16 @@ Sure begins syncing your accounts automatically after saving the connection.
 
 After the first sync, Mercury accounts appear in the setup queue. Click **Set up accounts** in the connection panel to assign each account an account type (checking, savings, and so on) and a transaction history start date before they appear in your account list. You can sync up to three years of transaction history.
 
+## Sync status
+
+The Mercury connection card shows the current state of each connection:
+
+- **Synced N accounts** — all linked accounts are active and up to date.
+- **N synced, M need setup** — some imported accounts have not been assigned a type yet. Go to **Set up accounts** to complete setup.
+- **Never synced** — no sync has run yet for this connection.
+- **Accounts need setup** — newly imported accounts are waiting to be configured before they appear in your account list.
+- **Error** — the last sync encountered a problem. The error tooltip shows details.
+
 ## Multiple accounts
 
 Use a separate named connection for each Mercury login or API token you want to sync. Each connection is independent and syncs only the accounts accessible to its token.

@@ -127,6 +127,12 @@ The Uncategorized filter, the uncategorized badge count, and the Quick Categoriz
 
 Loan payment and investment contribution transfers are categorizable. For a matched transfer, assign the category, merchant, and tags on its outflow transaction. The inflow shows the outflow category read-only. An unmatched imported transfer leg remains editable.
 
+### Category provenance
+
+When auto-categorization assigns a category to a transaction, Sure records which source assigned it and when. You can see this provenance in the transaction detail drawer: a tooltip shows which classifier (AI or the local Bayes classifier) assigned the category and how long ago the assignment was made.
+
+If the category was changed after the original assignment — by a rule, a manual edit, an import, or a clear — the tooltip notes that the category was modified afterwards. The original assignment record is preserved so you can always see what was automatically suggested even if you later overrode it.
+
 ### Filter by AI categorization status
 
 The search popover on the Transactions page includes an **AI** filter group with two independent checkboxes:
@@ -137,6 +143,10 @@ The search popover on the Transactions page includes an **AI** filter group with
 Checking both options together returns any transaction that was ever automatically categorized, regardless of whether the category was later changed. Leaving both unchecked applies no AI-status filter.
 
 These filters let you audit how auto-categorization has behaved across your transaction history — for example, to find transactions where the AI assignment was overridden, or to confirm which transactions still carry their original AI-assigned category.
+
+### Filter by budget
+
+The search filter on the Transactions page includes a **Budget** option. When you filter by a budget, an active filter badge labeled with the budget name appears below the search field. Remove the badge to clear the budget filter.
 
 ### Filter by attachment
 
@@ -221,6 +231,15 @@ This means a bulk edit applied to a mixed selection may update different fields 
 When a transaction is split into multiple entries, Sure can display the child entries grouped under their parent row with an indented layout. This applies to both the Transactions page and the Activity tab on individual account pages.
 
 To enable or disable this behavior, go to **Settings → Appearance** and toggle **Group split transactions**. When the toggle is on, split children appear indented under their parent in both views. When the toggle is off, split children appear as individual rows in the same position they would occupy by date.
+
+### Splits and transfers
+
+If one part of a split transaction has been matched as a transfer, Sure prevents editing or deleting that split until the transfer is removed first. This applies to:
+
+- Deleting the split transaction (or deleting split children via the account activity feed)
+- Editing or modifying the split
+
+Remove the transfer link from the affected split entry before making changes.
 
 ### Duplicate a transaction
 
