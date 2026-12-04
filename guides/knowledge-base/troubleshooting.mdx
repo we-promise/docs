@@ -1183,6 +1183,24 @@ Sure caches AI-generated results to avoid redundant API calls and costs. Once a 
 
 </AccordionGroup>
 
+## Transaction filter menu drops account filter when applied from a dashboard drill-down
+
+When you open the transactions page from a dashboard drill-down link (such as the Money In / Out or cashflow donut widget) filtered to a specific account, then apply the filter menu, the account restriction was lost and the list widened to all accounts. Similarly, if the URL carried `active_accounts_only=false` to show inactive accounts, applying the filter menu reset that flag to its default (`true`) and hid the inactive account's transactions.
+
+<AccordionGroup>
+  <Accordion title="What caused this issue?">
+    Dashboard drill-down links include `q[account_ids][]` query parameters. The filter menu form had no hidden fields for `account_ids` or `active_accounts_only`, so submitting it discarded both values. The search widened to every account, and inactive-account transactions disappeared.
+  </Accordion>
+
+  <Accordion title="How was it fixed?">
+    The filter menu now carries both parameters as hidden fields when they are present, so applying any filter preserves the account scope and the active-accounts setting.
+
+    The account activity feed and merchant pages are unaffected: their search parameters do not permit these keys, so no extra fields are added there.
+
+    Upgrade to a build containing [Sure PR #5937](https://github.com/we-promise/sure/pull/5937). No configuration change is required.
+  </Accordion>
+</AccordionGroup>
+
 ## Drawer close button missing on mobile, or two Customize buttons visible on the dashboard
 
 On mobile, certain drawers (transactions, trades, transfers, holdings, and valuations) showed no close button because the responsive close button was configured to appear only at large screen widths. On the dashboard, the desktop Customize button appeared alongside the mobile button because `hidden` was not overriding the component's `inline-flex` display.
