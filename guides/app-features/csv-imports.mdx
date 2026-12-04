@@ -229,6 +229,65 @@ QIF `!Type:Invst` sections are imported as investment activity. Trade actions (B
 
 Securities are resolved by matching the QIF security name to the ticker defined in the file's `!Type:Security` sections.
 
+## Importing trades
+
+Trade imports let you add investment activity to a brokerage or investment account from a CSV file.
+
+### CSV format
+
+| Column | Required | Description |
+|--------|----------|-------------|
+| date | Yes | Trade date |
+| ticker | Yes | Security ticker symbol (e.g. `AAPL`) |
+| qty | Yes | Number of shares (required column; may be left blank for Dividend, Interest, and Fee rows) |
+| price | Yes | Price per share (required column; may be left blank for Dividend, Interest, and Fee rows) |
+| exchange_operating_mic | No | Operating MIC code for the exchange (e.g. `XNAS`) |
+| currency | No | Currency code — defaults to the account's currency |
+| amount | No | Cash amount for Dividend, Interest, and Fee rows |
+| type (Activity type) | No | Activity label: `Buy`, `Sell`, `Dividend`, `Interest`, or `Fee` |
+| account | No | Account name — required when no account is selected before the Configure step |
+| name | No | Description for the trade |
+
+### Activity labels and income rows
+
+The optional **Activity type** column lets you record dividends, interest, and fees alongside your buy and sell trades in the same file.
+
+| Activity value | How it imports |
+|---|---|
+| `Buy` | Sets direction to Buy; quantity is treated as positive. |
+| `Sell` | Sets direction to Sell; quantity is treated as negative. |
+| `Dividend` | Imports as an income trade. `qty` and `price` are set to 0 regardless of what the file contains. The **amount** column value is recorded as a cash inflow. |
+| `Interest` | Same as Dividend — imports as income with the amount as an inflow. |
+| `Fee` | Imports as a cash outflow. `qty` and `price` are set to 0. The **amount** column value is recorded as an outflow. |
+| *(blank)* | Direction is inferred from the sign of `qty` (positive = Buy, negative = Sell). |
+
+For Dividend, Interest, and Fee rows, Sure uses the absolute value of the amount and applies the correct sign from the label — so it does not matter whether your broker exports fees as positive or negative numbers.
+
+For Buy and Sell rows, the amount column is ignored. The trade amount is calculated from `price × qty`.
+
+The **Signage convention** setting (buys are positive vs. buys are negative) applies only to rows without an activity label.
+
+### Required columns for income rows
+
+The `qty` and `price` columns must still be mapped during configuration, but their cell values may be left blank for Dividend, Interest, and Fee rows. `ticker` and `date` remain required for every row.
+
+A Dividend, Interest, or Fee row that has no `amount` value is flagged as invalid in the Clean step and blocks the import from publishing.
+
+### Example CSV
+
+```csv
+date*,ticker*,exchange_operating_mic,currency,qty*,price*,account,name,amount,type
+2024-05-15,AAPL,XNAS,USD,10,150.00,Trading Account,Apple Inc. Purchase,,Buy
+2024-05-16,GOOGL,XNAS,USD,-5,2500.00,Investment Account,Alphabet Inc. Sale,,Sell
+2024-05-20,AAPL,XNAS,USD,0,0,Trading Account,Apple dividend,12.34,Dividend
+2024-05-21,AAPL,XNAS,USD,0,0,Trading Account,Interest payment,5.00,Interest
+2024-05-22,AAPL,XNAS,USD,0,0,Trading Account,Account fee,2.50,Fee
+```
+
+<Note>
+Columns marked `*` are required. When a single account is selected before the Configure step, the `account` column can be omitted.
+</Note>
+
 ## Importing rules
 
 Rule imports let you create or update transaction rules in bulk from a CSV file.
