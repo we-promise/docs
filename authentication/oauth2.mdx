@@ -325,6 +325,12 @@ Examples:
 - `https://app.example.com/auth/gitlab/callback`
 - `https://app.example.com/auth/slack/callback`
 
+## Cross-origin redirect behavior
+
+The OAuth2 library blocks cross-origin redirects by default. If your identity provider returns a redirect to a different origin during the token exchange — for example, to send credentials across domains — the request will be rejected.
+
+Configure your provider to send the final endpoint URL directly rather than relying on credential-bearing redirects. Update the token URL and user info URL in the admin UI to point at the actual endpoint, not an intermediate redirect target.
+
 ## Token handling
 
 ### Access tokens
