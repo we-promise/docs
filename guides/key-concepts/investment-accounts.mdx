@@ -346,6 +346,13 @@ Activity labels help you classify investment transactions. They appear as badges
 
 The quick-edit activity badge, its label picker, and the transaction detail select use the translated activity label, falling back to the stored label when no translation exists. The trade detail header uses its own translations: when it has wording for the recorded activity, it displays that translated name. When the label is absent or has no header wording, it falls back to "Buy" for a positive entry amount and "Sell" otherwise.
 
+### Clearing a label
+
+Choosing **None** from the activity badge clears the label. The badge resets to "Activity Type", the field is locked, and the entry is marked as user-modified so it is not overwritten by a later sync. This behaves the same as picking any other label from the badge.
+
+> [!NOTE]
+> For accounts synced through a provider, a cleared label may not persist after the next sync. Providers such as Plaid and Interactive Brokers write the activity label when they re-import a trade, and they do not check whether you have cleared it. On-chain wallet accounts also re-apply the Transfer label on each sync. If your label keeps coming back after clearing it, it is being reset by the provider.
+
 ## Recording Dividends and Interest
 
 Dividends and interest are recorded as **trades** with zero quantity and zero price. This approach maintains data integrity while properly tracking investment income:
