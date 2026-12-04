@@ -110,6 +110,23 @@ Date,Amount,Name,Account,Category,Notes
 01/20/2024,2500.00,Paycheck,Main Checking,Income,Bi-weekly salary
 ```
 
+### Accounting notation
+
+Some bank and accounting exports write negative amounts with parentheses instead of a minus sign. Sure reads these as negative values:
+
+| CSV value | Interpreted as |
+|-----------|----------------|
+| `(1,234.56)` | `-1234.56` |
+| `($1,234.56)` | `-1234.56` |
+| `(€1.234,56)` | `-1234.56` |
+| `(1 234,56 kr)` | `-1234.56` |
+| `(0.00)` | `0.00` (unsigned) |
+| `(-5.00)` | `-5.00` (unchanged) |
+
+Parenthesized values work with all supported number formats. Zero stays unsigned and a value that already carries a minus sign inside the parentheses is not negated a second time. Unbalanced parentheses are treated as plain text and may produce a parse error on the Clean step.
+
+This applies to signed amount columns (`signed_amount` strategy). If your CSV uses a custom inflow/outflow column (`custom_column` strategy), parenthesized values are treated as unsigned magnitudes and the inflow/outflow column controls the sign.
+
 ## Importing merchants
 
 Merchant imports create new merchant records in bulk. Sure creates every row as a family-owned merchant, so the `color` column applies and a hex value is accepted. Provider-detected merchants (created automatically during bank sync or AI enrichment) are managed by Sure and do not support a color.
@@ -313,6 +330,12 @@ On iOS (Safari and Chrome for iOS), tapping the file picker to upload a Sure exp
 The affected Sure upload forms used native form submission. They now submit through Turbo using `requestSubmit()`, allowing Turbo to send the selected file in its fetch request.
 
 If you are on an older version and see a "We didn't receive your file. Please try uploading it again." alert on iOS, upgrade to the latest release and retry the upload.
+
+### Imported amounts have the wrong sign
+
+If your CSV uses accounting notation — amounts written as `(1,234.56)` instead of `-1,234.56` — older versions of Sure dropped the parentheses and imported the value as a positive number. This left the balance and transactions with the wrong sign.
+
+Sure now reads parenthesized amounts as negative. If you imported a file before this fix and ended up with incorrect signs, revert the import from **Settings → Imports** and re-import the same file. The amounts will be read correctly on the second run.
 
 ### Import fails with date errors
 
