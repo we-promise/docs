@@ -161,7 +161,9 @@ The activity feed on each account's detail page supports date, amount, category,
 - **Type** — income, expense, or transfer
 - **Status** — Confirmed or Pending
 
-When a type filter is active, Sure excludes non-transaction entries (valuations and trades) from the activity list because those entry types do not have transaction types. The account selector is omitted because the feed is already scoped to one account. The AI-categorization filter is also not shown here.
+When a type filter is active, Sure excludes non-transaction entries (valuations and trades) from the activity list because those entry types do not have transaction types. The account selector and the attachment filter are omitted because the feed is already scoped to one account and the account activity search does not apply attachment filtering. The AI-categorization filter is also not shown here.
+
+The filter menu loads when you open the popover. Any active filters you have set are preserved as hidden inputs in the search form while the menu loads, so a search typed before opening the popover keeps those filters in place.
 
 Active filters appear as removable badges below the search field. Removing a badge clears only that filter and leaves all other active filters in place.
 
