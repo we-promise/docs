@@ -36,7 +36,11 @@ Sure begins syncing your accounts automatically after saving the connection.
 
 ### Step 3: Set up accounts
 
-After the first sync, Mercury accounts appear in the setup queue. Click **Set up accounts** in the connection panel to assign each account an account type (checking, savings, and so on) and a transaction history start date before they appear in your account list. You can sync up to three years of transaction history.
+After the first sync, Mercury accounts appear in the setup queue. Click **Set up accounts** in the connection panel to assign each account an account type and a transaction history start date before they appear in your account list. You can sync up to three years of transaction history.
+
+Sure fetches both depository accounts (via `GET /accounts`) and credit card accounts (via `GET /credit`). When setting up an account, the type selector only shows options compatible with that account: depository slots offer checking, savings, and similar types; credit slots offer credit card. Accounts returned by `GET /credit` without a name are labeled **Mercury Credit** by default.
+
+Credit card balances from Mercury are stored as positive liability balances in Sure, matching how credit card debt appears elsewhere in the app.
 
 ## Multiple accounts
 
@@ -58,7 +62,13 @@ The token must have **Read Only** access. Tokens created with write access or no
 
 ### Expired credentials
 
-Mercury tokens can be revoked from the developer settings. When Mercury rejects the token with a 401 or 403, Sure marks the connection as requiring an update and the sync fails — the connection card shows a **Reconnect** prompt instead of a green "Connected" status. Generate a new token and update the connection in **Settings → Providers → Mercury**.
+Mercury tokens can be revoked from the developer settings. When Mercury rejects the token with a 401, Sure marks the connection as requiring an update and the sync fails — the connection card shows a **Reconnect** prompt instead of a green "Connected" status. Generate a new token and update the connection in **Settings → Providers → Mercury**.
+
+### Credit card accounts not appearing
+
+If your Mercury API token does not have permission to access `GET /credit` (403) or the endpoint does not exist for your account (404), Sure skips credit account fetching automatically and continues syncing your depository accounts without error. If credit accounts are temporarily unavailable during setup, a message prompts you to try again.
+
+Tokens that return a 401 on `GET /credit` cause the full sync to fail, the same as a 401 on depository accounts.
 
 ### Connection fails with a network error
 
