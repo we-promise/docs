@@ -366,6 +366,7 @@ components:
             type: string
             format: date-time
             nullable: true
+            description: Timestamp of the most recent message in the chat. Null if the chat has no messages.
     ChatDetail:
       allOf:
       - "$ref": "#/components/schemas/ChatResource"
