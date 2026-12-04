@@ -1202,3 +1202,39 @@ On mobile, certain drawers (transactions, trades, transfers, holdings, and valua
     Upgrade to a build containing [Sure PR #4342](https://github.com/we-promise/sure/pull/4342). As of October 21, 2026, the fix is on `main` but is not in the latest stable release, `v0.7.5-hotfix.2`. No configuration change is required.
   </Accordion>
 </AccordionGroup>
+
+## Mobile transactions disappear or fail to sync after a server goes offline
+
+If the mobile app creates or deletes a transaction while the server is unreachable, and that transaction never appears or stays deleted after the server comes back online, the cause in older builds was that a failed write moved to a generic `failed` state and was dropped from the pending queue. Subsequent syncs only read the pending queue, so the failed transaction was never retried.
+
+<AccordionGroup>
+  <Accordion title="What caused this issue?">
+    When the mobile app writes a transaction (create or delete) and the server is offline, the write is queued locally. If the HTTP request was attempted and failed, older builds marked the row `failed` and left it out of the queue that the sync service replays. The transaction could therefore disappear from the phone after the next sync, with no server copy and no pending retry.
+
+    Three related gaps made this worse:
+
+    - A create that received no response (because the server went down after accepting the POST but before the phone got the reply) had no way to reconcile with the copy the server already held.
+    - A pending delete was not preserved when a full download refreshed the local cache, so it could be overwritten by the server's current state before the delete was retried.
+    - A retried DELETE had no way to treat a `404 not_found` response as success, even though it meant the transaction was already gone.
+  </Accordion>
+
+  <Accordion title="How was it fixed?">
+    Creates and deletes now stay in their original queues (`pending` and `pending_delete`) when a write fails, so the sync service retries them on the next run.
+
+    Three additional behaviors were updated to make retries safe:
+
+    - **Idempotent creates**: The app generates a stable `localId` for each transaction the first time it enters the queue and reuses it as the idempotency key (`external_id` + `source: mobile`) on every retry. If the POST succeeded but the response was lost, the server reconciles the local row with the copy it already has rather than creating a duplicate.
+    - **Preserved pending deletes**: A full server download no longer overwrites a row that is queued for deletion. The local `pending_delete` status is preserved through the refresh.
+    - **404 treated as success on delete**: A retried DELETE that receives a `404 not_found` response from the server is treated as a successful deletion. The transaction is removed from local storage.
+
+    The SQLite schema was also migrated to version 5. The migration requeues any existing `failed` rows that have no server ID (meaning the original POST never reached the server) back to `pending`. Failed rows that already have a server ID are left untouched because their original operation cannot be determined from status alone, and issuing a DELETE against an acknowledged transaction would be unsafe.
+
+    Upgrade to a build containing [Sure PR #6147](https://github.com/we-promise/sure/pull/6147). No configuration change is required. The schema migration runs automatically on the next app launch.
+  </Accordion>
+
+  <Accordion title="What should I do if transactions are still missing after upgrading?">
+    After upgrading the mobile app, perform a manual sync from the app. The schema migration requeues eligible failed rows, so a sync immediately after upgrade will retry any creates that were previously stuck.
+
+    Transactions whose `failed` row already had a server ID are not automatically requeued. If you believe a specific transaction was lost in that state, check whether it exists on the server through the web app. If it does, it will appear after the next download sync. If it does not exist on the server, you will need to re-enter it manually.
+  </Accordion>
+</AccordionGroup>
