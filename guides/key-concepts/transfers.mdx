@@ -178,6 +178,8 @@ When a direct rate exists, Sure uses it. The derived rate is only used when no d
 
 Exact same-currency matches (where amounts are equal and no FX math is involved) are always ranked ahead of FX-tolerance guesses, so a coincidental cross-currency candidate cannot claim a transaction that has a real exact-amount counterpart.
 
+If a pending cross-currency suggestion already exists when an exact same-currency pair turns up in a later sync, Sure replaces the guess with the exact pair. The original suggestion is removed without recording a rejection — no rejected-transfer entry is created, because you never judged it. Only suggestions that are genuinely replaceable are affected: the guess must be pending, both legs must still be unmodified (standard kind, no fee, no notes attached), and the exact pair must pass the same category compatibility check the original guess did. Confirmed transfers and suggestions you have already edited are left untouched.
+
 ### Automatic matching and manual accounts
 
 During a sync, Sure uses a tolerance band around the exchange rate to find cross-currency transfer pairs automatically. This automatic path only considers accounts that have a live provider connection (Plaid, SimpleFIN, or another connected provider). Manual accounts — those with no institution behind them — are excluded from automatic cross-currency matching because a coincidental pair of round-number transactions in different currencies could fall inside the tolerance band and be silently linked as a transfer.
@@ -304,6 +306,8 @@ If a transfer is rejected or deleted after creation, the idempotency key is clea
 ### Transfer matching stops mid-sync
 
 When two account syncs run at the same time, each transfer candidate is matched in its own isolated savepoint. A conflict on one pair no longer affects the others, so all remaining candidates continue to be processed.
+
+Only one automatic matching run per family executes at a time. If a sync triggers matching while another run is already in progress, the new run is skipped and a fresh family-wide matching pass is queued to run about one minute later. This ensures no candidates are permanently missed when syncs overlap.
 
 ### Unmatched Transfers
 
