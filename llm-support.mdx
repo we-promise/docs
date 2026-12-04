@@ -171,6 +171,7 @@ Recommended models:
 
 - `gpt-4.1` - Default, best balance of speed and quality
 - `gpt-5` - Highest quality
+- `gpt-5.6-sol` / `gpt-5.6` - GPT-5.6 Sol; `gpt-5.6` is an alias OpenAI routes to Sol. Standard pricing: $5 / $30 per million tokens ($10 / $45 above 272,000 input tokens), verified December 4, 2026.
 - `gpt-6-sol` - GPT-6 Sol, vision and PDF capable
 - `gpt-6.1-sol` - GPT-6.1 Sol, vision and PDF capable
 - `gpt-4o-mini` - Cheaper, good quality
@@ -356,6 +357,7 @@ Environment variables take precedence over the settings UI.
 | --- | --- | --- | --- |
 | Ollama / small local models | `2048` (default) | `512` (default) | `25` (default) |
 | Cloud OpenAI (gpt-4.1, gpt-5) | `16384` or higher | `4096` | `50` |
+| Cloud OpenAI (gpt-5.6-sol, gpt-5.6) | `32768` or higher | `4096` | `50` |
 | Cloud OpenAI (gpt-6-sol, gpt-6.1-sol) | `131072` or higher | `8192` | `50` |
 | Large-context local models | `8192` | `2048` | `50` |
 
