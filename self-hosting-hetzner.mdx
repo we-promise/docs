@@ -1,0 +1,227 @@
+---
+title: Self-hosting on Hetzner Cloud
+description: Deploy Sure on a Hetzner Cloud VPS with Docker Compose, Nginx, and Let's Encrypt
+keywords: ['hetzner', 'self-hosting', 'vps', 'docker', 'deployment']
+---
+
+This guide walks you through deploying Sure on a [Hetzner Cloud](https://www.hetzner.com/cloud) VPS.
+
+## Prerequisites
+
+- A Hetzner Cloud account
+- A domain name pointed at your server's public IP
+- Basic familiarity with Linux and the command line
+
+## Step 1: Server setup and security
+
+Create a CX21 (2 vCPU, 4 GB RAM) or larger server in the Hetzner Cloud console running Ubuntu 24.04. SSH in as root, then run the initial security setup:
+
+```bash
+# Create a non-root user
+adduser sure
+usermod -aG sudo sure
+
+# Configure firewall — only SSH, HTTP, and HTTPS
+ufw allow OpenSSH
+ufw allow 80/tcp
+ufw allow 443/tcp
+ufw enable
+
+# Install Fail2ban
+apt install -y fail2ban
+systemctl enable fail2ban
+systemctl start fail2ban
+```
+
+## Step 2: Install Docker
+
+```bash
+apt update
+apt install -y ca-certificates curl gnupg
+install -m 0755 -d /etc/apt/keyrings
+curl -fsSL https://download.docker.com/linux/ubuntu/gpg | gpg --dearmor -o /etc/apt/keyrings/docker.gpg
+chmod a+r /etc/apt/keyrings/docker.gpg
+
+echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.gpg] https://download.docker.com/linux/ubuntu $(lsb_release -cs) stable" | tee /etc/apt/sources.list.d/docker.list > /dev/null
+
+apt update
+apt install -y docker-ce docker-ce-cli containerd.io docker-compose-plugin
+usermod -aG docker sure
+```
+
+Log out and back in as `sure` for the group change to take effect.
+
+## Step 3: Create the application directory
+
+```bash
+mkdir -p /opt/sure
+cd /opt/sure
+
+curl --fail --location --silent --show-error --output compose.yml \
+  https://raw.githubusercontent.com/we-promise/sure/main/compose.example.yml
+```
+
+## Step 4: Configure environment variables
+
+Create the `.env` file:
+
+```bash
+touch /opt/sure/.env
+chmod 600 /opt/sure/.env
+```
+
+Generate a secret key and add it to `.env`:
+
+```bash
+openssl rand -hex 64
+```
+
+Add to `.env`:
+
+```txt
+SECRET_KEY_BASE="your-generated-secret-key-here"
+POSTGRES_PASSWORD="your-database-password-here"
+APP_DOMAIN="sure.example.com"
+SURE_IMAGE_TAG=stable
+```
+
+See the [Docker Compose self-hosting guide](/self-hosting) for the full list of environment variables including SMTP, encryption keys, and optional providers.
+
+## Step 5: Set up Nginx and SSL
+
+Install Certbot and Nginx:
+
+```bash
+apt install -y nginx certbot python3-certbot-nginx
+```
+
+Obtain a certificate:
+
+```bash
+certbot --nginx -d sure.example.com
+```
+
+Create `/etc/nginx/sites-available/sure`:
+
+```nginx
+server {
+    listen 80;
+    server_name sure.example.com;
+    return 301 https://$host$request_uri;
+}
+
+server {
+    listen 443 ssl;
+    server_name sure.example.com;
+
+    ssl_certificate /etc/letsencrypt/live/sure.example.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/sure.example.com/privkey.pem;
+
+    location / {
+        proxy_pass http://localhost:3000;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+}
+```
+
+Enable the site and reload Nginx:
+
+```bash
+ln -s /etc/nginx/sites-available/sure /etc/nginx/sites-enabled/
+nginx -t
+systemctl reload nginx
+```
+
+## Step 6: Start the application
+
+```bash
+cd /opt/sure
+docker compose up -d
+```
+
+Verify the containers are running:
+
+```bash
+docker compose ps
+docker compose logs -f web
+```
+
+Open `https://sure.example.com` and create your first account. The first user to register becomes the super admin.
+
+After setup, you can restrict future registrations from **Settings > Self-Hosting > Onboarding**.
+
+## Step 7: Set up automated backups
+
+The `compose.yml` includes a backup service. Start it to take a daily backup:
+
+```bash
+cd /opt/sure
+docker compose --profile backup up -d backup
+```
+
+Take a backup manually at any time:
+
+```bash
+docker compose run --rm backup create
+docker compose run --rm backup list
+```
+
+See [Backups, upgrades, and rollbacks](/self-hosting#backups-upgrades-and-rollbacks) for off-site copies and restoration.
+
+## Maintenance
+
+### Update the application
+
+```bash
+cd /opt/sure
+docker compose run --rm backup create
+docker compose pull web worker
+docker compose up -d
+```
+
+### View logs
+
+```bash
+docker compose logs -f           # all services
+docker compose logs -f web       # web only
+docker compose logs -f worker    # worker only
+```
+
+### Restart services
+
+```bash
+docker compose restart
+```
+
+### Check disk usage
+
+```bash
+df -h
+docker system df
+```
+
+## Troubleshooting
+
+If the app is unresponsive, check whether the worker is running:
+
+```bash
+docker compose ps
+docker compose logs worker
+```
+
+If Nginx returns 502, check that the web container is up and listening on port 3000:
+
+```bash
+docker compose ps web
+docker compose logs web
+```
+
+For SSL certificate issues:
+
+```bash
+certbot renew --dry-run
+certbot certificates
+```

@@ -845,6 +845,70 @@ gunzip -c backup_<timestamp>.sql.gz | docker compose exec -T db psql -U <POSTGRE
 ```
 
 
+
+## PostgreSQL major version upgrades
+
+`compose.example.yml` runs PostgreSQL 18. Earlier versions of it ran PostgreSQL 16, and PostgreSQL 18 cannot read a PostgreSQL 16 data directory. Nothing changes for you until you change the `db` service in your own `compose.yml`:
+
+- **Keep running PostgreSQL 16:** leave your `db` service as it is. Updating Sure (`docker compose pull`) does not touch it, and backups keep working.
+- **Move to PostgreSQL 18:** change the `db` service as described below, then run the upgrade command.
+
+Before you change it:
+
+- **Update Sure first, still on PostgreSQL 16.** The upgrade needs a Sure release whose image ships the PostgreSQL 18 tools. Run `docker compose run --rm --no-deps --entrypoint pg_dump web --version` to verify — it should print 18 or newer. Set `SURE_IMAGE_TAG` to that release (or `docker compose pull` if you follow `stable`) and run `docker compose up -d` once with your PostgreSQL 16 setup, so Sure migrates the database and records its version. Coming from 0.7.5 or older this step is required; the command stops and tells you if it was skipped.
+- **Check the free disk space.** The upgrade keeps the old data until you remove it, writes a backup, and restores a second copy. It needs about 1.2 times the database's size free in the volume, plus room for the backup (about half the database plus your uploaded files) in `backups/` (or `BACKUP_DIR`). It checks this before it stops Sure. Use `--skip-space-check` to bypass the check if you know the upgrade fits.
+
+The image and the volume mount of the `db` service change, and a `db-version-check` service is new. Copy them from the current [`compose.example.yml`](https://github.com/we-promise/sure/blob/main/compose.example.yml), or re-download the file. The image is set once near the top and used by both services:
+
+```yaml
+x-db-image: &db_image postgres:18               # was postgres:16
+
+  db:
+    image: *db_image
+    volumes:
+      - postgres-data:/var/lib/postgresql       # was /var/lib/postgresql/data
+```
+
+`db-version-check` runs before the database, from the same image, and checks that the data in the volume belongs to that PostgreSQL version. If you start Sure at this point without upgrading, it stops with a message rather than letting PostgreSQL 18 start on the old data. Your data is untouched. Run the upgrade from the folder with your `compose.yml`:
+
+```bash
+curl --fail --location --silent --show-error --output sure-backup https://raw.githubusercontent.com/we-promise/sure/main/bin/sure-backup
+sh sure-backup upgrade-postgres
+```
+
+The command asks you to confirm that this PostgreSQL server is used only for Sure, then:
+
+1. Stops Sure and takes a full backup (kept under `backups/`, marked `pre-upgrade`, never pruned).
+2. Sets the PostgreSQL 16 data aside inside the same volume, in a `pg16-old` folder. Nothing is deleted.
+3. Starts PostgreSQL 18, restores the backup into it, and starts Sure.
+
+If the restore succeeds but Sure itself does not start, the upgrade is complete. The database is on PostgreSQL 18. Fix the startup error and run `docker compose up -d`.
+
+If the Sure image doesn't ship the PostgreSQL 18 tools, or this release hasn't run on your database yet, the command says so before it stops anything.
+
+Once you are happy with the result, free the space:
+
+```bash
+docker run --rm -v <volume>:/v alpine rm -rf /v/pg16-old
+```
+
+The command prints the volume name; or find it with `docker volume ls`.
+
+### Going back to PostgreSQL 16
+
+While `pg16-old` is still there, you can restore the old database. Anything written since the upgrade is not in it; restore a backup afterwards to recover it.
+
+```bash
+docker compose stop
+docker run --rm -v <volume>:/v alpine sh -c 'rm -rf /v/18 && mv /v/pg16-old/* /v/pg16-old/.[!.]* /v/ 2>/dev/null; rmdir /v/pg16-old'
+# In compose.yml, set x-db-image back to postgres:16 AND the db mount back to /var/lib/postgresql/data
+docker compose up -d
+```
+
+<Warning>
+Change the image and the mount together. PostgreSQL 16 with the new mount, or PostgreSQL 18 with the old mount, finds no database where it looks and starts an empty one.
+</Warning>
+
 ## SSL certificate configuration
 
 For outbound HTTPS connections that use Sure’s SSL configuration, `SSL_CA_FILE` adds trust for a custom certificate authority. Mount a readable PEM file into both `web` and `worker` and pass its container path through the shared `x-rails-env` anchor, as shown in [Using a custom CA certificate](#using-a-custom-ca-certificate) above.
