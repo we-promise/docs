@@ -3,6 +3,14 @@ title: "Troubleshooting"
 ---
 
 
+## Sidebar sparkline shows a warning badge immediately on a network error
+
+When a sidebar sparkline request fails outright — due to a network error or dropped connection — the sparkline area shows a warning badge right away instead of waiting out the 10-second countdown. After the badge appears, the sparkline wrapper is no longer kept across page navigations, so the next page load fetches a fresh sparkline.
+
+This behavior is expected. The badge indicates that the sparkline data could not be loaded for that account group. Navigating to another page or refreshing will retry the request.
+
+If the badge appears repeatedly, check that your Sure instance is reachable and that your network connection is stable.
+
 ## Sparklines not visible in the account sidebar
 
 Account trend sparklines — the small charts next to account groups and individual account rows in the sidebar — did not render in some versions. The charts appeared blank even though the sparkline data had loaded correctly.
