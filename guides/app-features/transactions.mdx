@@ -348,6 +348,19 @@ Rules can set:
 - Name
 - **Send email notification** – sends a digest email listing new matching transactions each time the rule runs
 
+#### Set transaction notes and add a line to transaction notes
+
+Two actions let rules write to transaction notes automatically:
+
+- **Set transaction notes** – replaces the transaction's notes with the text you provide. If another rule higher in the list has already set or appended notes, this action is skipped for that transaction.
+- **Add line to transaction notes** – appends the text as a new line. The line is only added when no line in the existing notes already equals it, so running the same rule on every sync does not cause the notes to grow. Multiple append rules each add their own line; a set rule that appears above them takes priority.
+
+A blank value for either action has no effect and does not block note actions in lower rules.
+
+You cannot put both a **Set transaction notes** action and an **Add line to transaction notes** action on the same rule. Use two separate rules when you need both behaviors.
+
+Locked notes (notes edited by hand) are skipped during automatic rule runs. You can override locks by using **Re-apply** with the ignore-locks option.
+
 #### Split transaction action
 
 The **Split transaction** action splits eligible matching transactions into two or more child entries each time the rule runs. Use it to break up recurring shared charges — such as a bundled subscription or a shared expense — without splitting each transaction manually.
