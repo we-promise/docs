@@ -3,6 +3,35 @@ title: "Troubleshooting"
 ---
 
 
+## `securities:deduplicate` runs in dry-run mode when passing `false` or `0`
+
+Earlier versions of the `securities:deduplicate` rake task checked `args[:dry_run].present?` to decide whether to run in dry-run mode. Because `.present?` returns `true` for any non-blank string — including `"false"` and `"0"` — passing an explicit falsey argument caused the task to preview without merging, even when you intended a live run.
+
+<AccordionGroup>
+  <Accordion title="What caused this issue?">
+    The task accepted a `dry_run` argument as a string. `args[:dry_run].present?` evaluates to `true` for any non-empty string, so `bin/rails "securities:deduplicate[false]"` and `bin/rails "securities:deduplicate[0]"` both triggered dry-run mode instead of merging duplicates.
+  </Accordion>
+
+  <Accordion title="How was it fixed?">
+    The task now normalizes the argument by stripping whitespace and lowercasing it before checking its value. The values `""`, `"0"`, `"false"`, `"no"`, and `"n"` are treated as `false` (live merge). Any other non-empty value — including `"1"`, `"true"`, `"yes"`, and `"y"` — is treated as `true` (dry run). Omitting the argument defaults to a live run, matching the task's existing behavior.
+
+    The same normalization is shared with the `securities:backfill_warsaw_price_currency` task, which defaults to dry run when the argument is omitted.
+
+    Upgrade to the latest release to get this fix. No configuration change is required.
+  </Accordion>
+
+  <Accordion title="How do I run a live merge after upgrading?">
+    ```bash
+    # Live merge (default — omit the argument or pass false explicitly)
+    bin/rails securities:deduplicate
+    bin/rails "securities:deduplicate[false]"
+
+    # Dry run only (preview without merging)
+    bin/rails "securities:deduplicate[true]"
+    ```
+  </Accordion>
+</AccordionGroup>
+
 ## Sparklines not visible in the account sidebar
 
 Account trend sparklines — the small charts next to account groups and individual account rows in the sidebar — did not render in some versions. The charts appeared blank even though the sparkline data had loaded correctly.
