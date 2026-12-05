@@ -62,6 +62,18 @@ When you upload a PDF through the import flow, Sure first stores it as an unmatc
 
 After transactions are extracted, the import still needs an account before it can be published. You can target any account — including provider-synced accounts — because Sure reconciles extracted transactions against what the account already holds before presenting them for review.
 
+### How Sure handles dates during extraction
+
+Bank statement dates are matched to a full `YYYY-MM-DD` date using the following rules:
+
+- **Year for cross-year periods.** When a statement period spans two calendar years — for example, 2025-12-20 to 2026-01-19 — Sure uses the year that places the date inside that period. A transaction dated 5 January resolves to 2026-01-05, not 2025-01-05.
+- **No year printed in a batch.** When a processing batch shows neither a year nor the statement period (for example, page 2 of a multi-page statement), Sure records the date as `--MM-DD`. The year is filled in once all batches are merged and the full period is known.
+- **Unresolvable dates.** If a date cannot be placed inside the statement period with confidence, it is left unresolved and flagged for review rather than stored with a guessed year.
+
+### How Sure handles transaction counts during extraction
+
+When AI reads only part of a multi-page statement, the transaction count reported for the initial document classification is `null` unless the statement itself prints the total. A partial page count is not saved as the statement's count. The full count becomes available after all pages are processed and merged.
+
 ### Reconciliation
 
 When you assign an account to a PDF import, Sure matches each extracted transaction against the account's existing entries by amount and date (with a small date window to account for posting-date differences). Transactions that are already on file are marked reconciled and excluded from the import; only genuinely new transactions are offered for review.
