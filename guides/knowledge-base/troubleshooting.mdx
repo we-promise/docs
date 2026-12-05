@@ -3,6 +3,26 @@ title: "Troubleshooting"
 ---
 
 
+## Account logo disappears after editing account details
+
+When you upload a logo for an account and save a form that also changes the account's subtype or other account-specific fields, the logo could appear to upload successfully but then show the account's initials instead. The logo URL returned a 404, and background analysis of the uploaded file raised an error.
+
+<AccordionGroup>
+  <Accordion title="What caused this issue?">
+    Saving account-specific fields (such as subtype) touched the account through a second database instance inside the same transaction. Rails runs `after_commit` callbacks only on the last instance of a record saved in a transaction, so the logo upload and domain logo fetch ran on that second instance — which held no pending attachment — and did nothing. The attachment row was committed, but the file was never written.
+
+    Any account whose subtype is `nil` (which includes all accounts that have never had a subtype set) hit this on every upload, because the edit form always posts `subtype: ""`.
+  </Accordion>
+
+  <Accordion title="How was it fixed?">
+    The account update now saves the account and its attribute locks inside `Account.no_touching`, then touches the edited account instance itself. The accountable's touch no longer creates a second instance, so the commit callbacks (logo upload and domain logo fetch) run on the instance that holds the pending attachment.
+
+    The account's `updated_at` timestamp still changes, so caches keyed on it continue to refresh correctly.
+
+    Upgrade to the latest release to get this fix. No configuration change is required.
+  </Accordion>
+</AccordionGroup>
+
 ## Sparklines not visible in the account sidebar
 
 Account trend sparklines — the small charts next to account groups and individual account rows in the sidebar — did not render in some versions. The charts appeared blank even though the sparkline data had loaded correctly.
