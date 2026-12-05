@@ -1,0 +1,24 @@
+---
+title: Self-hosting with Weeny Cloud
+description: Deploy Sure on Weeny Cloud with one click, automatic HTTPS, and persistent data
+---
+
+[Weeny Cloud](https://weeny.cloud) is a managed hosting platform that runs Sure on a private HTTPS address. It provisions the app for you without requiring server configuration.
+
+## One-click deploy
+
+Click the button below to open the Weeny Cloud deployment page for Sure:
+
+[![Deploy Sure on Weeny Cloud](https://weeny.cloud/deploy-on-weeny-cloud.svg)](https://weeny.cloud/deploy/sure)
+
+The deployment starts on a private HTTPS address. First-run setup and persistent data configuration are covered in the [Weeny Cloud recipe for Sure](https://weeny.cloud/recipes/sure).
+
+## After deploying
+
+Once Weeny Cloud finishes provisioning:
+
+1. Open the generated HTTPS address.
+2. Create your first account. The first user to register is automatically assigned the `super_admin` role.
+3. To restrict future signups, go to **Settings > Self-Hosting > Onboarding** and set the mode to **Invite-only** or **Closed**.
+
+For environment variable configuration, updates, backup setup, and troubleshooting, refer to the [Docker self-hosting guide](/self-hosting) — the same environment variables apply.
