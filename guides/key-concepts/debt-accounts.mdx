@@ -186,6 +186,11 @@ Below the summary cards, the overview shows how far into repayment you are:
 
 - **Repaid ring** — A donut chart showing the percentage of the original loan amount already repaid, based on your current balance.
 - **Payment breakdown** — The current scheduled installment split into principal, interest, and insurance (if applicable), each shown as an amount and a share of the total payment.
+- **Paid so far** — The cumulative principal and interest paid through the overview's reference date, each shown as an amount and a share of the combined total. This card is only visible when preview features are enabled and when at least one payment has been recorded.
+
+The paid so far figures come from the same payment replay that calculates your current balance, so linked payments, extra payments, and separate interest lines are all reflected. When no replay is available (for example, when the loan has no schedule or opening anchor), principal is estimated from the recorded balance and interest is estimated from the amortization schedule. An "Interest is estimated from the schedule" note appears in that case. If some payments could not be converted to the loan's currency, an incomplete data notice appears and the totals may understate what was paid.
+
+The grid uses one column per visible card: two cards use two columns and three cards use three, so there is never an empty slot.
 
 ## Amortization schedule
 
