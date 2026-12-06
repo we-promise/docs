@@ -304,7 +304,9 @@ Sure validates recognized resource and action types before saving. The supported
 
 This validation does not repair previously stored invalid types. If a legacy rule prevents the Rules page from loading, a maintainer must repair the stored rule through an administrative path that does not depend on that page before it can be edited normally.
 
-AI actions such as auto-categorize and auto-detect merchants remain valid on existing rules even when the AI provider is not configured. Their execution still depends on the available categorization and LLM providers; absence of a configured LLM does not make the action type invalid.
+AI actions such as auto-categorize and auto-detect merchants remain valid on existing rules even when the AI provider is not configured. When AI is not set up or consent has not been given, rules with AI actions skip those actions and complete as a success — they do not fail the rule run. The rule's other non-AI actions still run as normal.
+
+When you re-apply a rule or use Apply All and the rule contains AI actions that cannot run, the confirmation dialog shows a warning: "AI actions will not run." The dialog does not quote an AI cost for categorization that will be skipped.
 
 Rules support the following condition types:
 
