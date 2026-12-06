@@ -122,6 +122,10 @@ Sure syncs your spot trade history, including:
 
 Trades are synced incrementally — only new trades are fetched on subsequent syncs.
 
+#### P2P trade backfill
+
+P2P trade history is fetched in 30-day windows. The end time for the backfill is captured once before the loop begins and used consistently for both the window cap and the loop exit condition. This prevents the sync from getting stuck when a request takes long enough for the clock to advance past the window boundary.
+
 ### Currency handling
 
 - The account is created in your family's currency. Spot and futures trade entries are stored in USD after quote-currency conversion; P2P entries retain their fiat currency.
