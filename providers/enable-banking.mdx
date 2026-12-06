@@ -213,6 +213,10 @@ Sure strips payment wallet prefixes (Apple Pay, Google Pay, Samsung Pay) from re
 
 Sure also strips known small-merchant payment-processor prefixes (SumUp, Square, iZettle, PayPal) from the selected line, and matches the transaction against your family's known merchants for a cleaner display name.
 
+#### Wise card payments via Enable Banking
+
+Wise sends card payments without a creditor name, using two remittance lines instead: a bare `CARD-<digits>` reference ID, then a line in the form `Card transaction of 9.34 EUR issued by MERCHANT NAME`. Sure treats the `CARD-<digits>` line as a technical identifier (skipping it, the same way POS terminal lines are skipped) and strips the `Card transaction of … issued by` wording from the second line, so the transaction is named after the merchant. The original remittance text is preserved in the transaction notes.
+
 ### Duplicate transaction handling
 
 Enable Banking includes robust content-based deduplication to prevent API-level duplicate transactions:
