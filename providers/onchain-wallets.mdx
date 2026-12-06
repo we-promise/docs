@@ -3,7 +3,7 @@ title: On-chain wallets
 description: Track self-custody Bitcoin, EVM, Solana, Polkadot, and Cosmos Hub wallets by public address — no keys required.
 ---
 
-Sure can track wallets you hold the keys to — Bitcoin, six EVM networks, Solana, Polkadot, and Cosmos Hub — from their **public addresses only**. Nothing is signed, no key or seed phrase is ever entered, and no API key is required for any chain.
+Sure can track wallets you hold the keys to — Bitcoin, seven EVM networks, Solana, Polkadot, and Cosmos Hub — from their **public addresses only**. Nothing is signed, no key or seed phrase is ever entered, and no API key is required for any chain.
 
 See [Transaction history and import limits](/providers/transaction-history) for initial sync defaults, history limits, and options for older transactions.
 
@@ -58,6 +58,7 @@ This is separate from tracking ETH as an investment holding. An account denomina
 | Optimism | Blockscout (`optimism.blockscout.com`) | No | `BLOCKSCOUT_OPTIMISM_URL` |
 | Polygon | Blockscout (`polygon.blockscout.com`) | No | `BLOCKSCOUT_POLYGON_URL` |
 | Gnosis | Blockscout (`gnosis.blockscout.com`) | No | `BLOCKSCOUT_GNOSIS_URL` |
+| Avalanche C-Chain | Routescan keyless API (`api.routescan.io`) | No | `ROUTESCAN_AVALANCHE_URL` |
 | Solana | Public JSON-RPC (`api.mainnet-beta.solana.com`) | No | `SOLANA_RPC_URL` |
 | Solana token names | Jupiter token search (`lite-api.jup.ag`) | No | `SOLANA_TOKEN_LIST_URL` |
 | Polkadot | Parity Asset Hub Sidecar (`polkadot-asset-hub-public-sidecar.parity-chains.parity.io`) | No | `POLKADOT_SIDECAR_URL` |
@@ -86,7 +87,7 @@ Go to **Settings → Providers → On-chain wallets → Add wallet**.
     Leave the network on "Detect automatically" unless you know which one you want.
   </Step>
   <Step title="Confirm the network">
-    If the address format belongs to several networks — every `0x` address is valid on all six EVM networks, and Bitcoin's Base58 shape overlaps Solana's — Sure probes each and asks you to choose, marking the ones where it found activity.
+    If the address format belongs to several networks — every `0x` address is valid on all seven EVM networks, and Bitcoin's Base58 shape overlaps Solana's — Sure probes each and asks you to choose, marking the ones where it found activity.
   </Step>
   <Step title="Choose assets to track">
     The native coin and assets the data source treats as notable are pre-ticked. "Notable" means a priced holding worth more than a dollar on EVM networks, or a place on Solana's verified token list. You can still track anything listed; unpriceable assets show a quantity and a value of zero.
@@ -122,7 +123,8 @@ All the default endpoints are free and shared, so they throttle. Per sync, per a
 | Network | Requests per sync |
 |---|---|
 | Bitcoin | 1 + up to 10 history pages |
-| EVM | 1 summary + up to 10 pages of transfers + up to 10 pages of token transfers |
+| EVM (Blockscout chains) | 1 summary + up to 10 pages of transfers + up to 10 pages of token transfers |
+| Avalanche C-Chain | 1 balance + 1 token list (paged) + up to 10 pages of transfers + up to 10 pages of token transfers; Routescan's keyless tier allows ~2 requests/second |
 | Solana | ~2 + up to 25 transaction reads |
 | Polkadot | 1 (balance only) |
 
@@ -136,7 +138,11 @@ Raise both caps with `ONCHAIN_HISTORY_MAX_PAGES` (default 10, maximum 200). The 
 
 Real addresses are airdrop dumping grounds: a well-known Ethereum address holds close to 8,000 ERC-20 tokens. One read surfaces at most **200 tokens** per address, settable with `ONCHAIN_MAX_TOKENS_PER_ADDRESS` (maximum 5,000).
 
-The native coin is never affected, and anything already tracked keeps syncing regardless. On EVM networks the tokens kept are ranked by the market cap the indexer reports, so real assets survive the cap and airdrops fall off the end.
+The native coin is never affected, and anything already tracked keeps syncing regardless. On EVM networks the tokens kept are ranked by the market cap the indexer reports, so real assets survive the cap and airdrops fall off the end. For Avalanche C-Chain, where Routescan does not report market cap, tokens are ranked by holding value (quantity × price) instead.
+
+### Avalanche token list
+
+Routescan returns a paginated token list rather than an unlimited one. When the list fills the page budget before reaching the last page, Sure marks the token list as truncated. Assets already tracked keep syncing at their last known balance; the truncation indicator appears in **Manage wallets** so you know the full token list was not read.
 
 ## Limitations
 
