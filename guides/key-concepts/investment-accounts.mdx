@@ -218,7 +218,7 @@ When securities are transferred **out** of an account, Sure does not touch the c
 Once you sell all of the transferred shares and the position reaches zero, Sure releases the unknown mark. Any shares you buy after that point are treated as a fresh purchase with a known cost basis, so gains and losses calculate correctly from that repurchase forward.
 
 > [!NOTE]
-> Only a calculated cost basis is cleared on an inbound transfer. If you have set a manual cost basis, or your institution provided one, Sure keeps that value — it represents an explicit assertion about what the position cost, which the app respects.
+> Only a calculated cost basis is cleared on an inbound transfer. If your institution provided a cost basis, Sure keeps that value. If you have set a manual lock and a transfer-in arrives after the lock date, Sure marks the position unknown again — the transferred units have no recorded purchase price in this account, so the existing lock no longer covers the full position.
 
 ### Setting cost basis manually
 
@@ -246,26 +246,33 @@ A stored cost basis of zero is shown as 0.00 in the editor so you can review it.
 > [!TIP]
 > Enter either the per-share cost or the total — Sure calculates the other in real time.
 
-### Lock Protection
+### Lock protection and carry-forward
 
 When you manually set a cost basis, Sure automatically **locks** it to prevent automatic updates from overwriting your value. You'll see a lock icon indicating the value is protected.
 
-This ensures your manual entries remain intact during account syncs. When a provider sync creates a new daily holding row, Sure carries the lock forward onto that row, including for providers that do not supply a per-holding unique identifier (Plaid, Indexa Capital, and SnapTrade securities).
+The locked figure is the basis of the units held at the end of that date. Sure rolls it forward to every later holding row that still holds the same units with no trade in between — so the figure you entered stays on today's holding rather than disappearing after the next sync. These automatically propagated rows are marked as carried and are recalculated on every sync, so a trade entered later inside the carried span ends the carry from that trade's date.
 
-### Unlocking Cost Basis
+**How later trades interact with a carried lock:**
+
+- **Buy** — the new units blend into the locked figure at a weighted average.
+- **Sell** — the per-share figure is unchanged; the remaining units keep the locked cost.
+- **Full close** — the position resets to unknown when you sell every share; a repurchase starts a fresh cost basis.
+- **Transfer in** — an inbound transfer after the lock makes the position unknown again, because the transferred units have no recorded purchase price.
+- **Setting a figure on a carried row** — turns that row into your own lock, which then carries forward from that date.
+
+The latest lock wins when you have set more than one figure over the life of a position.
+
+### Unlocking cost basis
 
 If you want Sure to recalculate cost basis from your trades:
 
-1. Open the holding drawer
-2. Scroll to the **Settings** section
-3. Find "Cost basis locked"
-4. Click **Unlock**
-5. Confirm the action in the dialog that appears
+1. Open the holding drawer.
+2. Scroll to the **Settings** section.
+3. Find "Cost basis locked".
+4. Click **Unlock**.
+5. Confirm the action in the dialog that appears.
 
-After unlocking:
-- The lock icon disappears
-- Future syncs can update the cost basis
-- Calculated values (from trades) will replace the manual value
+Unlocking releases the lock on the row you are viewing, all earlier locks on the same position in the same currency, and all carried rows derived from those locks. A later lock you set on the same position stays in place, along with the carried rows that belong to it. After unlocking, Sure recalculates the affected rows on the next sync using your trade history.
 
 ### Resetting a remapped security
 
