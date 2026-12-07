@@ -153,6 +153,12 @@ Pending suggestions show a **Match?** badge alongside confirm (✓) and reject (
 
 - If a transaction already had a kind (for example, one you set manually), that kind is preserved — rejection does not reset it.
 
+## Removing a confirmed transfer
+
+When you remove a confirmed transfer using the **Remove transfer** button, Sure records a rejection for that transaction pair. Auto-match will not suggest those two transactions again on future syncs. Both transactions are kept; any fee transactions attached to the transfer are deleted.
+
+This exclusion is permanent. The only paths that clear it are deleting one of the leg transactions or performing a financial data reset. You can still match the pair by hand — the manual match dialog includes rejected candidates.
+
 ## Cross-Currency Transfers
 
 When transferring between accounts with different currencies:
