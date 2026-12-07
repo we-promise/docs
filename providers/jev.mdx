@@ -104,6 +104,20 @@ JEV_MODEL=~typesafe/jev-latest
 
 Routing through a gateway means your families' transaction descriptions transit that gateway as well as TypeSafe. The data-sharing disclosure in **Settings > Self-Hosting** names the host your current configuration actually sends to, and notes when a gateway is involved.
 
+## Other hosted servers
+
+Any service that exposes a `/v1/systemone` endpoint works with Jev. Set `JEV_ENDPOINT` to the server's URL and `JEV_MODEL` to the model name the service expects. For example, [Decision Models](https://decisionmodels.io/):
+
+```txt
+JEV_API_KEY=your-decision-models-api-key
+JEV_ENDPOINT=https://api.decisionmodels.io/v1/systemone
+JEV_MODEL=s1-pro
+```
+
+See [decisionmodels.io/models](https://decisionmodels.io/models) for available models.
+
+The confidence threshold applies only to TypeSafe's Jev. Answers from other hosted servers always apply regardless of reported confidence, because only TypeSafe's calibration has been validated against Sure's category format.
+
 <Warning>
 `JEV_ENDPOINT` must use HTTPS. HTTP endpoints (other than loopback addresses like `localhost` or `127.0.0.1`) are rejected to prevent the API key and transaction descriptions being transmitted in cleartext. If the endpoint is rejected, Sure falls back to the LLM provider and writes a diagnostic entry to the debug log rather than stopping categorization entirely.
 </Warning>
