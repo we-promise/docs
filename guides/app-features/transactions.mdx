@@ -344,9 +344,14 @@ Rules can set:
 - Category
 - Merchant
 - Tags (you can select multiple tags in a single action; the rule merges them with any tags already on the transaction rather than replacing them)
-- Notes
+- **Set transaction notes** – replaces the transaction's notes with the given text
+- **Add line to transaction notes** – appends a line to the existing notes, but only when no existing line already equals it. This prevents the same line from accumulating on every sync. If a rule higher in the list already sets notes, append rules below it are skipped for that transaction.
 - Name
 - **Send email notification** – sends a digest email listing new matching transactions each time the rule runs
+
+A single rule cannot combine both note actions (set and append). Use two separate rules if you need both behaviors on different transactions.
+
+If notes were edited by hand, automatic rule runs skip the notes field. An explicitly applied rule (using **Re-apply**) can override hand-edited notes.
 
 #### Split transaction action
 
