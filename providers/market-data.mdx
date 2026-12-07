@@ -51,6 +51,15 @@ You can enable multiple securities providers at the same time. When searching fo
 
 If you disable a provider that has securities assigned to it, those securities are marked offline until the provider is re-enabled.
 
+#### Yahoo Finance as a fallback provider
+
+When the first provider in your list cannot be built (for example, Twelve Data without an API key), Yahoo Finance steps in as a substitute for unassigned securities. While Yahoo is acting as a fallback:
+
+- Crypto securities (`CRYPTO:*` tickers or any asset listed on Binance) are routed to an enabled Binance provider, not Yahoo. If Binance is not enabled, those securities stay unpriced.
+- Shares, ETFs, and funds go to Yahoo only when Yahoo can resolve the listing to a supported exchange. Securities on unsupported exchanges are skipped rather than looked up against an unrelated listing.
+
+Once you add an API key for the primary provider, that provider takes over and backfills price history from the beginning of each security's range.
+
 ## Provider details
 
 ### Yahoo Finance
@@ -94,6 +103,7 @@ Sure automatically appends Yahoo Finance's required exchange suffix when fetchin
 | BSE India | XBOM | `.BO` | INR |
 | Colombia | XBOG | `.CL` | COP |
 | Indonesia | XIDX | `.JK` | IDR |
+| Australian Securities Exchange | XASX | `.AX` | AUD |
 
 London-listed securities are quoted in pence (GBp) by Yahoo Finance. Sure converts pence prices to GBP automatically.
 
