@@ -49,6 +49,12 @@ The mobile app is a Flutter companion app for iOS and Android. It connects to a 
 
 Use it when someone needs phone access and the feature set they need is available in the mobile client. For the full application surface, use the web app.
 
+### Android release builds
+
+Android release builds use R8 code and resource shrinking, so the distributed APK and AAB are smaller than debug builds. The shrinker strips unused Dart and Kotlin bytecode and removes unused resources. Debug builds are unaffected — minification stays off for local development and testing.
+
+Keep rules in `proguard-rules.pro` preserve the Flutter engine, native method bindings, `local_auth` biometrics, and `flutter_secure_storage` keystore classes so the shrinker does not strip code accessed at runtime via reflection or JNI. Release stack traces retain line numbers and can be deobfuscated once Sentry symbol mapping is configured.
+
 ## LLM agents and MCP clients
 
 LLM agents are clients too. Sure exposes a Model Context Protocol endpoint for external assistants and agent runtimes that need structured access to financial data.
