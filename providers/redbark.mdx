@@ -53,14 +53,23 @@ As of October 22, 2026, this setup field and lookback-cap behavior are on `main`
 
 For eligible linked loan accounts, Sure calls Redbark’s `GET /v1/account-details` endpoint during sync. For a variable-rate loan with a usable reported rate, Sure can record changes in its variable rate schedule.
 
-What Sure does with the reported rate:
+**How Sure selects the rate from the reported data:**
+
+Sure checks the headline `lendingRate` field first. If the bank does not report one, Sure looks at the `lendingRates[]` array and considers only entries with `rateType: VARIABLE`.
+
+- Untiered `VARIABLE` entries (those with no `tiers` array) take precedence. When one or more are present, Sure uses them and ignores any tiered entries. If all untiered candidates round to the same stored percentage, that is the rate. If they disagree, Sure records nothing.
+- Tiered `VARIABLE` entries are read only when no untiered entries are reported. Sure uses the tiered rate when every candidate’s rate is usable, all agree once rounded as stored, and at least one dollar band covers the loan’s current balance. Any candidate with a blank or unreadable rate, or with bounds that cannot be parsed, makes the rate unknown. If no band reaches the loan’s balance, Sure records nothing.
+
+This means loans at banks such as Bankwest that report variable rates only as tiered entries now receive a rate and rate-change detection.
+
+**What Sure does with the selected rate:**
 
 - For a variable-rate loan with no recorded rate, Sure sets the reported rate as its base rate unless that field is locked. A blank rate type can be adopted as variable when the bank identifies the product as variable.
-- If the rate has moved since the last sync, Sure adds a dated row to the variable rate schedule, updating the loan's projection and repayment schedule going forward.
+- If the rate has moved since the last sync, Sure adds a dated row to the variable rate schedule, updating the loan’s projection and repayment schedule going forward.
 - If the loan is marked fixed and the bank reports a different rate, Sure logs the discrepancy and records nothing.
-- If the loan's rate or schedule is locked, the locked value is preserved.
+- If the loan’s rate or schedule is locked, the locked value is preserved.
 
-The date recorded is the day Sure detected the change. Redbark's API does not carry an effective date for rate changes, so the recorded date reflects when the change was seen rather than when the bank applied it.
+The date recorded is the day Sure detected the change. Redbark’s API does not carry an effective date for rate changes, so the recorded date reflects when the change was seen rather than when the bank applied it.
 
 Sure reads the batch limit of 100 account IDs per API call. If a multi-account batch is rejected with a bad-request or not-found error, each account is retried individually so a single stale account does not block the others.
 
