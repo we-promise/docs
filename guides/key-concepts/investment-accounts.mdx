@@ -346,6 +346,8 @@ Activity labels help you classify investment transactions. They appear as badges
 
 The quick-edit activity badge, its label picker, and the transaction detail select use the translated activity label, falling back to the stored label when no translation exists. The trade detail header uses its own translations: when it has wording for the recorded activity, it displays that translated name. When the label is absent or has no header wording, it falls back to "Buy" for a positive entry amount and "Sell" otherwise.
 
+When you split a labeled investment transaction, each child entry inherits the parent's activity label. This keeps dividends, interest, contributions, and flow classifications correct after a split. You can relabel any individual child entry from its detail view after the split.
+
 ## Recording Dividends and Interest
 
 Dividends and interest are recorded as **trades** with zero quantity and zero price. This approach maintains data integrity while properly tracking investment income:

@@ -379,6 +379,8 @@ Optionally, each row can also set:
 
 A child entry without a merchant inherits the parent transaction's merchant.
 
+Each child entry also inherits the parent transaction's investment activity label (for example, Dividend, Interest, Sweep In, Sweep Out, Transfer, or Exchange). This ensures investment totals — dividends, interest, contributions, and flow classifications — remain accurate after a split. You can relabel any individual child entry afterwards from its detail view.
+
 **Fixed vs. percentage splits:**
 
 You can mix fixed and percentage rows in the same split action. Fixed rows are resolved first; percentage rows divide whatever amount remains after the fixed amounts are subtracted.
