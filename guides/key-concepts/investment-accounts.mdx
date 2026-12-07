@@ -35,6 +35,18 @@ If a provider reports prices for individual securities on different dates within
 
 For accounts that have no provider connection, Sure shows the most recent holding per security in the account's currency from your manually entered or calculated data. Holdings recorded in a different currency than the account's base currency are excluded from the current portfolio view.
 
+#### Linked accounts with no provider positions
+
+Some providers — including SimpleFIN and LunchFlow — send your account balance but do not deliver a holdings snapshot. Previously these accounts showed the entire balance as Brokerage Cash because there were no positions to display.
+
+Sure now builds holdings for these accounts from your recorded trades, using the same forward calculation it applies to manual accounts. The balance remains anchored on the provider's figure; only the positions (and the resulting cash figure) are derived from trades. This means:
+
+- Securities you have bought and not yet sold appear as holdings with a quantity and cost basis.
+- The cash balance reflects your provider balance minus the value of those derived positions.
+- Securities whose trade history is incomplete — for example, a sell arrived without its matching buy — are excluded from the derived positions. Those securities continue to appear as before.
+
+If a provider later starts sending a holdings snapshot, Sure switches back to using the provider's positions automatically. No manual step is needed.
+
 #### How locks carry forward across syncs
 
 When a provider creates a new daily snapshot row for a holding you have previously locked — either a security remap lock or a cost basis lock — Sure copies those locks onto the new row automatically. This applies to all providers, including those that do not supply a per-holding unique identifier (such as Plaid, Indexa Capital, and SnapTrade securities). Without this carry-forward, a new sync would silently drop your manual corrections and replace them with the provider's values.
