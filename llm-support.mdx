@@ -414,7 +414,7 @@ The AI cache is automatically cleared for all users when the OpenAI model settin
 
 ### What happens when cache is reset
 
-- **AI-locked attributes are unlocked** - Transactions can be re-enriched
+- **AI-locked attributes are unlocked** - Transactions can be re-enriched. For tag attributes, Sure compares the tags currently on the transaction against what AI originally set as a set — ignoring duplicates, blank IDs, and UUID letter casing — so a transaction whose tags still match the AI assignment is unlocked correctly even if the stored enrichment record had minor variations.
 - **AI enrichment records are deleted** - The history of AI changes is cleared
 - **User edits are preserved** - If you manually changed a category after AI set it, your change is kept
 
