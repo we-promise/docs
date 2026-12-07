@@ -3,6 +3,35 @@ title: "Troubleshooting"
 ---
 
 
+## Holding lots lost after running securities:deduplicate or migrate_duplicate_securities
+
+Running `securities:deduplicate` or `data_migration:migrate_duplicate_securities` on older builds deleted holding lots belonging to duplicate securities instead of moving them to the canonical security. Any cost basis set by hand and per-lot edits on those lots were permanently lost. Lots whose `origin_security_id` pointed at the duplicate were also nulled.
+
+<AccordionGroup>
+  <Accordion title="What caused this issue?">
+    Both tasks re-pointed holdings, trades, and prices by hand, then destroyed the duplicate security record. The foreign-key cascade on the security destroyed all holding lots attached to it. Lots that referenced the duplicate through `origin_security_id` were nulled rather than re-pointed.
+  </Accordion>
+
+  <Accordion title="How was it fixed?">
+    Both tasks now merge each duplicate group using `Security::Merger.merge_group!`, which moves holdings, trades, lots (and other lots' `origin_security_id`), prices, splits, and tags before deleting the duplicate. The merge runs in a single transaction so a group merges whole or not at all.
+
+    **Behavior changes after upgrading:**
+
+    - When two holdings for the same security and date collide, the more recently written row is kept. The earlier build's no-MIC path previously failed on the unique index; the data-migration path deleted the duplicate's row.
+    - Prices and splits the canonical security already has win.
+    - Affected accounts are synced once after the last merge completes, including when the task stops partway through — committed groups are always synced.
+    - The dry run now counts lots and rows that point at a duplicate (`origin_security_id` references and remapped holdings).
+
+    Upgrade to a build containing [Sure PR #5618](https://github.com/we-promise/sure/pull/5618) before running either task. No configuration change is required.
+  </Accordion>
+
+  <Accordion title="What if lots were already deleted?">
+    Lots deleted by an earlier run cannot be recovered automatically. If you have a database backup from before the task ran, you can restore the affected lots from it. Otherwise, re-enter the cost basis manually from the holdings list or the holding drawer for each affected position.
+
+    To identify affected accounts after the fact, look for holdings whose cost basis is unknown on securities you know were deduplicated.
+  </Accordion>
+</AccordionGroup>
+
 ## Sparklines not visible in the account sidebar
 
 Account trend sparklines — the small charts next to account groups and individual account rows in the sidebar — did not render in some versions. The charts appeared blank even though the sparkline data had loaded correctly.
