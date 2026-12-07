@@ -168,6 +168,8 @@ Sure applies a split at the open of its ex-date, before that day's trades. If yo
 
 Splits are applied from your account's start date through today. A split with a future ex-date takes effect when that date arrives — it is not applied early.
 
+When you have manually set the cost on a lot — either by costing a buy or by setting the cost on an inbound transfer — Sure carries that cost through any later splits. The per-share cost is rescaled by the split ratio exactly as it is for any other lot, so your manually entered cost basis is not lost when a split occurs after the acquisition date.
+
 ### Splits on provider-synced accounts
 
 When a provider snapshot is older than the ex-date, Sure carries the snapshot forward through any splits that occurred between the snapshot date and today before applying it to your portfolio. This ensures your current holdings reflect the correct post-split share count even when a sync is delayed or the provider's data is stale.
