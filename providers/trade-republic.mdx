@@ -99,6 +99,7 @@ Until you link the Crypto provider account to a Sure account, crypto positions a
 - Card payments and ATM withdrawals, including card-funded transfers out such as topping up PayPal, Revolut, or Paysafecard (CARD_AFT events, labeled Card payment)
 - Card refunds, including card credits such as merchant refunds pushed directly to the card (CARD_OCT events, labeled Card refund)
 - Italian stamp duty charges (imposta di bollo); cancelled charges book nothing new, and earlier entries are removed unless protected from sync or part of a split
+- German advance lump sum (Vorabpauschale) for the 2023 tax year, charged in January 2024 (`PRE_DETERMINED_TAX_BASE` events), recorded as a cash outflow. From tax year 2024 onward, Trade Republic books these as corporate action cash events (`SSP_CORPORATE_ACTION_CASH`), which are imported as dividends
 - Interest payouts (labeled Interest)
 - Dividends, including per-share amount and withholding tax where available (labeled Dividend)
 - Fees (labeled Fee)
@@ -246,3 +247,4 @@ If the panel shows a rate-limit or outage alert, wait a moment and then click **
 - **Session expiry**: Trade Republic login sessions expire after 24 hours and may require login sooner if the server revokes the session. A new login is required once the session ends.
 - **Unpriced positions**: Some securities (particularly private market instruments) may not have a current price available from Trade Republic.
 - **No options or derivatives**: Derivative instruments are not imported.
+- **Older incoming securities transfers not imported**: `ACCOUNT_TRANSFER_INCOMING` events (the older form of Depotübertrag transfers used in late 2023 and 2024) are not imported. The event detail does not include a direction, price, or unambiguous settlement amount — a booking and its later removal share the same event type and look identical, so importing them would double the position. Each such event is logged once as a warning in the sync diagnostics. If your Trade Republic timeline contains these transfers, add them manually. Any unprotected entries that earlier syncs may have created for these events are removed automatically.
