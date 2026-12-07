@@ -115,6 +115,8 @@ You can rename a bill from the bill drawer (Edit → name field). Renaming updat
 
 You can manually mark any individual transaction as recurring from the transaction detail view. Click **Mark as Recurring** to create a manual recurring transaction. The system automatically calculates amount variance from the past 6 months of similar transactions, allowing it to track recurring charges that vary in amount (like utility bills). For expense transactions, the transaction's category is copied to the new series. The new income series does not receive the transaction's category.
 
+When you mark a transaction as recurring, Sure runs history reconstruction for the new series: past payments that match the bill are linked automatically, the same way a confirmed detected bill links its history. Rows before the declaration date that have no matching payment are removed rather than shown as missed, so the bill's history starts clean without fabricating overdue debt. This reconstruction runs in the background; the bill is created immediately and history fills in shortly after.
+
 The **Mark as recurring** button is disabled, and the corresponding POST is refused, when a recurring transaction already covers the selected transaction — whether that series was created manually or detected automatically. The explanation beside the button says that the transaction already matches a recurring transaction. A **Not this one** dismissal excludes that series from the identity-based coverage check for this transaction; a confirmed payment allocation or a separate exact-identity duplicate check can still block the action.
 
 Two manual recurring entries for the same payee are allowed as long as their amounts differ (for example, a $3.00 fee and a $19.68 charge from the same merchant). An exact duplicate — same account, payee, currency, and amount — is still blocked.
@@ -125,9 +127,11 @@ With preview features enabled, **Create a bill** appears alongside **Mark as Rec
 
 This is the fastest path for declaring a bill you can already see in your transaction history. The dialog requires preview features to be enabled under **Settings → Preferences**.
 
+When the bill is saved, Sure runs history reconstruction in the background: past payments that match the new bill are linked automatically. Rows scheduled before the declaration date with no matching payment are pruned so the bill's history does not show fabricated overdue debt. The bill is active and usable immediately; history fills in shortly after. Bills restored from an export are excluded from reconstruction because the export already carries their occurrence and payment history.
+
 **Duplicate bill prevention** — when you open "Create a bill" from a transaction that is already covered by an existing bill or recurring income series, the dialog shows that series rather than the blank form. A warning names the covering series with a link to open it, and the form is hidden behind a "Create a separate bill anyway" disclosure. This prevents accidentally creating a second bill for the same payment.
 
-If the covering series is still a suggestion (detected but not yet confirmed), the dialog says so and offers a "Confirm bill" button (or "Add income" for an income series) for users with write access to that series. Confirming activates the bill and triggers the history-reconstruction flow. Creating another bill for the same payment can produce duplicate tracking when the suggestion is confirmed.
+If the covering series is still a suggestion (detected but not yet confirmed), the dialog says so and offers a "Confirm bill" button (or "Add income" for an income series) for users with write access to that series. Confirming activates the bill and triggers history reconstruction, linking past matching payments. Creating another bill for the same payment can produce duplicate tracking when the suggestion is confirmed.
 
 If the covering series is a recurring income (an inflow), the dialog uses income terminology throughout so the context is clear.
 
