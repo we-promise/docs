@@ -489,7 +489,7 @@ Activity labels map to flow classes as follows:
 | Withdrawal | External by direction; a linked cash transaction is internal when its counterpart is in scope |
 | Transfer | Internal if the other leg is in scope; external by direction otherwise |
 
-Excluded entries, pending transactions, and valuation entries do not count in any class. Contribution and Withdrawal labels on trades use quantity direction; the linked-counterpart exception in the table applies to cash transactions. Attached transfer-fee transactions are classified as fees before their activity label is considered.
+Excluded entries, pending transactions, and valuation entries do not count in any class. Contribution, Withdrawal, and Transfer labels on trades use the quantity sign for direction when quantity is non-zero. When quantity is zero (a cash-only trade), the amount sign is used instead: a positive amount is an outflow and a negative amount is an inflow. The linked-counterpart exception in the table applies to cash transactions. Attached transfer-fee transactions are classified as fees before their activity label is considered.
 
 Setting the correct activity label on an entry is the primary way you control how it affects your portfolio return figures. An unlabeled deposit transaction with no in-scope transfer counterpart is classified as an external inflow and excluded from the investment return; a dividend labelled as a contribution would be counted as a cash flow in rather than as income. Use the activity label selector in the entry detail view to correct misclassified entries.
 
