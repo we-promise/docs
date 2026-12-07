@@ -1183,6 +1183,22 @@ Sure caches AI-generated results to avoid redundant API calls and costs. Once a 
 
 </AccordionGroup>
 
+## Signup returns a 500 error when a name parameter is included
+
+Submitting a signup request with a `user[name]` parameter caused a 500 `UnknownAttributeError` because `User` has no `name` attribute. The request failed before the account was created.
+
+<AccordionGroup>
+  <Accordion title="What caused this issue?">
+    The web signup controller previously listed `:name` in its permitted parameters. Because `User` does not have a `name` column, Rails raised `ActiveRecord::UnknownAttributeError` during the `User.new` call and returned a 500 response instead of creating the account.
+  </Accordion>
+
+  <Accordion title="How was it fixed?">
+    `:name` was removed from the permitted signup parameters. Any `user[name]` value sent by a client is now silently ignored, and the signup proceeds normally. The accepted parameters are `email`, `password`, `password_confirmation`, `invite_code`, and `invitation`.
+
+    Upgrade to a build containing [Sure PR #6230](https://github.com/we-promise/sure/pull/6230). The fix is on `main` as of December 7, 2026. No configuration change is required.
+  </Accordion>
+</AccordionGroup>
+
 ## Drawer close button missing on mobile, or two Customize buttons visible on the dashboard
 
 On mobile, certain drawers (transactions, trades, transfers, holdings, and valuations) showed no close button because the responsive close button was configured to appear only at large screen widths. On the dashboard, the desktop Customize button appeared alongside the mobile button because `hidden` was not overriding the component's `inline-flex` display.
