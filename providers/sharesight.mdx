@@ -1,0 +1,83 @@
+---
+title: Sharesight
+description: Connect your Sharesight investment portfolios to Sure
+---
+
+Sharesight is a portfolio tracking platform for investors. Sure connects to it using an OAuth API client (a client ID and client secret), syncing your portfolio holdings, trades, payouts, and cash account transactions.
+
+See [Transaction history and import limits](/providers/transaction-history) for initial sync defaults, history limits, and options for older transactions.
+
+## How it works
+
+1. Create an API client in the Sharesight developer settings
+2. Enter the client ID and client secret in Sure
+3. Sure discovers your Sharesight portfolios and imports holdings, trades, payouts, and cash transactions
+4. Choose how each discovered portfolio should appear in Sure
+
+## Prerequisites
+
+- A [Sharesight](https://www.sharesight.com) account with API access
+- A Sharesight API client (client ID and client secret) created in the Sharesight developer portal
+
+## Setting up Sharesight
+
+### Create an API client
+
+Sharesight hands out short-lived access tokens in exchange for a client ID and client secret. The token expires after 30 minutes; Sure fetches a new one automatically on each sync.
+
+1. Sign in to [Sharesight](https://www.sharesight.com)
+2. Go to your account settings and open the developer or API section
+3. Create a new API client and copy the **Client ID** and **Client Secret**
+
+### Connect Sharesight in Sure
+
+1. In Sure, go to **Settings > Providers**
+2. Find the **Sharesight** panel and enter your client ID and client secret
+3. Click **Save** — Sure triggers a first sync to discover your portfolios
+4. Open the account setup screen and choose which portfolios to link
+
+### Set up discovered portfolios
+
+After the first sync, Sure separates your portfolios into linked and unlinked accounts. For each unlinked portfolio:
+
+1. Open **Set up accounts** on the Sharesight connection panel
+2. Select the portfolios you want to track
+3. Click **Save** — Sure creates an investment account for each selected portfolio and starts syncing
+
+If you already have a manual investment account in Sure, you can link a Sharesight portfolio to it instead of creating a new account.
+
+## Supported data
+
+- **Portfolio balances** — current value of holdings and cash accounts
+- **Holdings** — positions with quantities, instrument currencies, and valuations
+- **Trades** — buy/sell history and other brokerage activity
+- **Payouts** — dividend and income history
+- **Cash account transactions** — activity from Sharesight cash accounts in the portfolio's currency
+
+Only cash accounts denominated in the portfolio's currency are included. Cash accounts in other currencies are skipped.
+
+## Multiple portfolios
+
+Each Sharesight portfolio maps to one Sure investment account. Connect additional portfolios by running account setup again after a sync discovers new portfolios, or by using **Link existing account** to attach a portfolio to an account you already have.
+
+## Syncing
+
+When a sync completes, Sure refreshes each linked account and updates the family summary automatically. No page reload is required.
+
+To trigger a manual sync, go to **Settings > Providers**, find the Sharesight panel, and click **Sync**. Admins can also sync from the account card on the Accounts page.
+
+## Security
+
+Sharesight API credentials are stored using ActiveRecord Encryption when encryption keys are configured in your deployment. Configure `ACTIVE_RECORD_ENCRYPTION_PRIMARY_KEY`, `ACTIVE_RECORD_ENCRYPTION_DETERMINISTIC_KEY`, and `ACTIVE_RECORD_ENCRYPTION_KEY_DERIVATION_SALT` before adding credentials in a production environment. Without encryption keys, credentials are stored in plaintext.
+
+## Troubleshooting
+
+**Connection shows "requires update"**: Sure could not authenticate with Sharesight. Verify the client ID and client secret are correct and that your Sharesight plan includes API access. Update the credentials in **Settings > Providers > Sharesight**.
+
+**Portfolios not appearing after setup**: Trigger a manual sync from the Sharesight provider panel. If portfolios still do not appear, confirm that the API client has access to the portfolios in Sharesight.
+
+**Missing trades or payouts**: Check that the sync start date covers the period you want. You can adjust the history range per account during setup.
+
+**Cash transactions missing**: Sure only imports cash account transactions from accounts denominated in the portfolio's base currency. Transactions in other currencies are skipped.
+
+For Sharesight API documentation, see the [Sharesight developer docs](https://portfolio.sharesight.com/api/2).
