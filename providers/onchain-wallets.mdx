@@ -1,9 +1,9 @@
 ---
 title: On-chain wallets
-description: Track self-custody Bitcoin, EVM, Solana, Polkadot, and Cosmos Hub wallets by public address — no keys required.
+description: Track self-custody Bitcoin, EVM, Solana, Polkadot, and Cosmos Hub wallets by public address — no keys required. Supported EVM networks include Ethereum, Base, Arbitrum, Optimism, Polygon, Gnosis, and Avalanche C-Chain.
 ---
 
-Sure can track wallets you hold the keys to — Bitcoin, six EVM networks, Solana, Polkadot, and Cosmos Hub — from their **public addresses only**. Nothing is signed, no key or seed phrase is ever entered, and no API key is required for any chain.
+Sure can track wallets you hold the keys to — Bitcoin, seven EVM networks, Solana, Polkadot, and Cosmos Hub — from their **public addresses only**. Nothing is signed, no key or seed phrase is ever entered, and no API key is required for any chain.
 
 See [Transaction history and import limits](/providers/transaction-history) for initial sync defaults, history limits, and options for older transactions.
 
@@ -58,6 +58,7 @@ This is separate from tracking ETH as an investment holding. An account denomina
 | Optimism | Blockscout (`optimism.blockscout.com`) | No | `BLOCKSCOUT_OPTIMISM_URL` |
 | Polygon | Blockscout (`polygon.blockscout.com`) | No | `BLOCKSCOUT_POLYGON_URL` |
 | Gnosis | Blockscout (`gnosis.blockscout.com`) | No | `BLOCKSCOUT_GNOSIS_URL` |
+| Avalanche C-Chain | Routescan (`api.routescan.io`) | No | `ROUTESCAN_AVALANCHE_URL` |
 | Solana | Public JSON-RPC (`api.mainnet-beta.solana.com`) | No | `SOLANA_RPC_URL` |
 | Solana token names | Jupiter token search (`lite-api.jup.ag`) | No | `SOLANA_TOKEN_LIST_URL` |
 | Polkadot | Parity Asset Hub Sidecar (`polkadot-asset-hub-public-sidecar.parity-chains.parity.io`) | No | `POLKADOT_SIDECAR_URL` |
@@ -123,6 +124,7 @@ All the default endpoints are free and shared, so they throttle. Per sync, per a
 |---|---|
 | Bitcoin | 1 + up to 10 history pages |
 | EVM | 1 summary + up to 10 pages of transfers + up to 10 pages of token transfers |
+| Avalanche C-Chain | 1 balance + up to 10 pages of token balances + up to 10 pages of transfers + up to 10 pages of token transfers |
 | Solana | ~2 + up to 25 transaction reads |
 | Polkadot | 1 (balance only) |
 
@@ -136,13 +138,13 @@ Raise both caps with `ONCHAIN_HISTORY_MAX_PAGES` (default 10, maximum 200). The 
 
 Real addresses are airdrop dumping grounds: a well-known Ethereum address holds close to 8,000 ERC-20 tokens. One read surfaces at most **200 tokens** per address, settable with `ONCHAIN_MAX_TOKENS_PER_ADDRESS` (maximum 5,000).
 
-The native coin is never affected, and anything already tracked keeps syncing regardless. On EVM networks the tokens kept are ranked by the market cap the indexer reports, so real assets survive the cap and airdrops fall off the end.
+The native coin is never affected, and anything already tracked keeps syncing regardless. On EVM networks the tokens kept are ranked by the market cap the indexer reports — or by holding value where the indexer reports a price but no market cap (Routescan on Avalanche) — so real assets survive the cap and airdrops fall off the end. Avalanche's token list is itself paginated: when it stops on the page budget, a tracked token missing from the pages read keeps its last known balance rather than being zeroed.
 
 ## Limitations
 
 **Only tokens the crypto price provider quotes get a value, and it quotes by symbol.** Valuation goes through a `CRYPTO:<SYMBOL>` ticker, and a symbol is not a token's identity — its contract is. In practice the provider covers major assets and little else: measured on a real Ethereum address, of its ten largest token positions it quoted two. The other eight — including holdings worth roughly $406,000, $141,000 and $74,000 — showed a value of zero while their quantities were tracked correctly.
 
-**A zero next to a token you know is worth something almost always means the provider does not list that token, not that the balance is wrong.** Check the quantity, which is read straight from the chain. Native coins (BTC, ETH, SOL, POL, XDAI) and large-cap tokens are the well-covered case.
+**A zero next to a token you know is worth something almost always means the provider does not list that token, not that the balance is wrong.** Check the quantity, which is read straight from the chain. Native coins (BTC, ETH, SOL, POL, XDAI, AVAX) and large-cap tokens are the well-covered case.
 
 **DeFi positions are not seen at all.** Staked ETH, liquidity-pool tokens, lending positions, and Solana stake accounts are invisible. A wallet holding most of its value in a staking or lending protocol will report a fraction of it.
 
