@@ -126,6 +126,22 @@ Earlier versions of Sure allowed arithmetic operations (`+`, `-`, `/`, `<=>`) be
   </Accordion>
 </AccordionGroup>
 
+## Delete confirmation dialogs show wrong capitalization for record names
+
+When you delete an item whose name has mixed or lowercase characters — such as an invitation for `caroline@example.com`, a tag named `ANZ`, or a merchant named `McDonald's` — older versions title-cased the dialog heading and button and lowercased the body. The result was prompts like "Delete Caroline@Example.Com?" or "...delete anz?" instead of showing the name exactly as stored.
+
+<AccordionGroup>
+  <Accordion title="What was affected?">
+    Any confirmation dialog triggered by deleting a record whose name was passed directly — including invitation deletions, tag deletions, provider connection deletions, and any other deletion that used the record's own name rather than a fixed English noun such as "rule" or "account".
+  </Accordion>
+
+  <Accordion title="How was it fixed?">
+    Confirmation dialogs that show a record's own name now render it unchanged. A new `for_noun_deletion` helper preserves the original title-case and lowercase behavior for the 16 dialog sites that pass fixed English nouns (such as "rule" or "statement"). Their copy is byte-identical to before.
+
+    Upgrade to the latest release to get this fix. No configuration change is required.
+  </Accordion>
+</AccordionGroup>
+
 ## Confirmation dialogs could run script from bank-provided names
 
 In earlier versions, confirmation dialogs (such as those shown when deleting a provider merchant, resetting holdings, or replacing a SimpleFIN account) interpolated user-supplied names directly into the dialog body via `innerHTML`. Names sourced from bank feeds, brokerage providers, or other family members could contain HTML that the browser executed as script.
