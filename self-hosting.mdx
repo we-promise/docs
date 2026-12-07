@@ -282,6 +282,12 @@ When using the macOS desktop app with a sub-path deployment, enter the full moun
 The `RAILS_RELATIVE_URL_ROOT` environment variable tells Rails that it is mounted under a prefix. Set it to the path portion if your reverse proxy strips the prefix before forwarding, or configure the proxy to preserve the path and leave the variable unset.
 </Note>
 
+### Asset caching
+
+Sure sets `Cache-Control: public, max-age=31536000, immutable` on digest-stamped files served from `/assets/`. Because each asset's URL changes when its content changes, browsers can cache these files for a year without revalidating them. Files outside `/assets/` (such as `offline.html`, icons, and error pages) are not affected.
+
+No configuration is required. If you place a reverse proxy in front of Sure that sets its own `Cache-Control` header for `/assets/`, the proxy's header takes effect instead.
+
 ### Import size variables
 
 By default, Sure NDJSON imports are limited to a fixed maximum file size. Self-hosted admins can raise this limit with:
