@@ -27,6 +27,16 @@ The Investments panel on the dashboard and in reports aggregates your holdings b
 
 Portfolio weight shown in the top holdings table and in the allocation view is calculated as a percentage of your total portfolio value (including cash). Both views share the same denominator, so the same security always shows the same weight in both places.
 
+### Top holdings table on narrow screens
+
+The top holdings table on the dashboard adapts to the width of the card it sits in, not the width of the browser window. This means it responds to your dashboard layout — including the two-column mode with both sidebars open — the same way it responds to a phone screen.
+
+**Wide card (28 rem / 448 px or wider):** all four columns are visible — Holding, Weight, Value, and Return.
+
+**Narrow card (under 28 rem):** the Weight and Return columns are hidden. Instead, the weight appears on a second line below the holding name (for example, "Vanguard Diversif… · 99.0%"), and the return appears below the value in its trend color. Both carry accessible labels for screen readers.
+
+**Very narrow card (under about 290 px):** the two-column layout still does not fit. The table scrolls sideways inside a focusable region labeled "Top holdings" so keyboard and assistive-technology users can reach the content. Edge shadows indicate when more columns are off to the side.
+
 ### Provider-synced holdings
 
 When a provider (such as SimpleFIN, SnapTrade, or CoinStats) imports your holdings, it delivers a snapshot of your positions on a specific day. Sure tracks which day each snapshot came from and only shows holdings from the **most recent provider import day** in investment views. Holdings from earlier snapshots are excluded so that stale positions do not appear alongside your current portfolio.
