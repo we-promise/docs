@@ -132,6 +132,10 @@ Trades are synced incrementally — only new trades are fetched on subsequent sy
 
 New Binance exchange accounts have a zero historical opening anchor, separate from the current balance imported from the provider. After importing entries, Sure moves that zero anchor to the day before the earliest entry only if it is not already earlier. Existing nonzero opening anchors are preserved.
 
+## Family sharing and account visibility
+
+When a connection has multiple accounts and a family member can see only some of them, the Binance card shows that member a plain last-synced timestamp instead of the connection-wide sync summary (such as "2 synced, 1 need setup"). Account counts and sync summary details are visible only to admins and to members who can see every account on the connection. Setup and no-accounts prompts are shown to admins only.
+
 ## Security
 
 ### Credential encryption

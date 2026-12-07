@@ -57,6 +57,10 @@ New CoinSpot exchange accounts have a zero historical opening anchor, separate f
 
 If no sync start date is set, Sure imports up to 365 days of order, transfer, deposit, and withdrawal history on the first sync. Order history is fetched in 30-day windows to work within CoinSpot's API limits. To import a different range, set a sync start date before adding the connection.
 
+## Family sharing and account visibility
+
+When a connection has multiple accounts and a family member can see only some of them, the CoinSpot card shows that member a plain last-synced timestamp instead of the connection-wide sync summary (such as "2 synced, 1 need setup"). Account counts and sync summary details are visible only to admins and to members who can see every account on the connection. Setup and no-accounts prompts are shown to admins only.
+
 ## Security
 
 Your CoinSpot API credentials are encrypted at rest using ActiveRecord Encryption when encryption keys are configured in your deployment. Configure `ACTIVE_RECORD_ENCRYPTION_PRIMARY_KEY`, `ACTIVE_RECORD_ENCRYPTION_DETERMINISTIC_KEY`, and `ACTIVE_RECORD_ENCRYPTION_KEY_DERIVATION_SALT` before adding credentials in a production environment. Without those keys, credentials are stored in plaintext.
