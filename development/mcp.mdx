@@ -38,7 +38,7 @@ The current `Assistant.function_classes` registry exposes the following tools. T
 | `get_holdings` | Search Investment and Crypto account holdings, including portfolio, performance, and cost-basis data; results are paginated |
 | `get_balance_sheet` | Retrieve balance-sheet and net-worth data with historical information |
 | `get_income_statement` | Retrieve income and expenses by category for a date range |
-| `get_budget` | Compare a monthly budget with spending by category, with an optional prior-month trend comparison |
+| `get_budget` | Compare a monthly budget with spending by category, with an optional prior-month trend comparison. Each category and subcategory line includes `rollover_enabled: true` when unspent money carries into the next month, and `rolled_over_amount` when money was carried in from an earlier month; `available` already includes the carry. Both keys are absent when they don't apply. A parent's `rolled_over_amount` includes amounts carried by its ring-fenced subcategories; a subcategory with `inherits_parent_budget: true` shows its parent's amount. Do not add `rolled_over_amount` across lines. |
 | `get_merchants` | List merchants with the IDs that `update_transaction` accepts and the exact names that `get_transactions` filters on |
 | `get_tags` | List family tags alphabetically |
 | `get_categories` | List family categories hierarchically, including IDs and parent relationships |
