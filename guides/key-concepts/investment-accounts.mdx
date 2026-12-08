@@ -39,6 +39,19 @@ For accounts that have no provider connection, Sure shows the most recent holdin
 
 When a provider creates a new daily snapshot row for a holding you have previously locked — either a security remap lock or a cost basis lock — Sure copies those locks onto the new row automatically. This applies to all providers, including those that do not supply a per-holding unique identifier (such as Plaid, Indexa Capital, and SnapTrade securities). Without this carry-forward, a new sync would silently drop your manual corrections and replace them with the provider's values.
 
+#### Cost basis lock preservation through a remap merge
+
+When you remap a holding to a different security and that remap merges the moved row into an existing row for the target security on the same date, Sure now preserves your manually locked cost basis through the merge.
+
+The merged row's cost basis is calculated as a weighted blend of both sides, and the lock is kept if either side carried one. The specific rules are:
+
+- If either the moved row or the existing row had a manual cost basis lock, the merged row is locked at the blended per-share figure.
+- If both sides were locked, a new lock is created at the blend, covering all units held at that blended cost.
+- If either side's cost basis is unknown (no basis or an unlocked zero), the merged row's cost basis is left unknown and unlocked — Sure does not invent a figure.
+- If the merge nets to zero units, the target row is left unchanged.
+
+Previously, when the moved row carried the lock, it was destroyed along with the row, and a re-materialization afterward replaced the blended figure with the trade-derived value. After this fix (Sure PR #4494), a merged row keeps your manually set cost basis and lock across the re-materialization.
+
 ### Chart history and inception dates
 
 For linked investment and crypto accounts, the balance chart only displays data from the point where Sure has reliable provider history. The chart start date is determined by the earliest date your provider supplied activity or holdings data — data from before that point is excluded so the chart never shows misleading zero or estimated values.
