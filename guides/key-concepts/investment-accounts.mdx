@@ -487,7 +487,9 @@ Activity labels map to flow classes as follows:
 | Exchange | Internal |
 | Contribution | External by direction; a linked cash transaction is internal when its counterpart is in scope |
 | Withdrawal | External by direction; a linked cash transaction is internal when its counterpart is in scope |
-| Transfer | Internal if the other leg is in scope; external by direction otherwise |
+| Transfer | Internal if the other leg is in scope **and has posted**; external by direction otherwise |
+
+A transfer counterpart that is still pending — that is, its transaction has not posted yet — is treated as absent. The posted leg classifies as an external flow (inflow or outflow by direction) until the counterpart posts. Once both legs have posted and the counterpart's account is in scope, the entry reclassifies as internal.
 
 Excluded entries, pending transactions, and valuation entries do not count in any class. Contribution and Withdrawal labels on trades use quantity direction; the linked-counterpart exception in the table applies to cash transactions. Attached transfer-fee transactions are classified as fees before their activity label is considered.
 
