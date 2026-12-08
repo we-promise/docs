@@ -32,7 +32,7 @@ The current `Assistant.function_classes` registry exposes the following tools. T
 
 | Tool | Description |
 | --- | --- |
-| `get_transactions` | Search transactions with optional filters and pagination; useful for finding transactions and calculating statistics for small groups of results |
+| `get_transactions` | Search transactions with optional filters and pagination; useful for finding transactions and calculating statistics for small groups of results. Returns `investment_activity_label` on investment and crypto account rows that have one set. |
 | `get_recurring_transactions` | Detected and manual recurring transactions (subscriptions, bills, salaries) with expected dates and per-currency totals |
 | `get_accounts` | List accounts with current and historical balances and account metadata |
 | `get_holdings` | Search Investment and Crypto account holdings, including portfolio, performance, and cost-basis data; results are paginated |
@@ -75,7 +75,7 @@ New rules are saved inactive; renaming an existing active rule can leave it acti
 | `review_transfer` | Confirm or reject a pending auto-matched transfer. Pass the `transfer_id` from `get_transfer_match_candidates` and `action: "confirm"` or `action: "reject"`. Confirming keeps the match and sets the transfer kinds. Rejecting unlinks the two transactions and stops auto-match from suggesting that pairing again. Only pending transfers can be reviewed; both accounts must be writable. |
 | `unmatch_transfer` | Unlink a confirmed or pending transfer between two accounts, keeping both transactions. A confirmed transfer’s legs return to standard kinds; a pending match’s existing kinds are preserved. Pass the `transaction_id` of either side or the `transfer_id`. By default the pairing is rejected so auto-match won't suggest it again; pass `reject: false` to only unlink. Fee transactions attached to the transfer are deleted with it and listed in the result. Pass `dry_run: true` to preview the effect first. |
 | `update_transfer` | Switch a confirmed transfer from a non-investment, non-crypto account into an investment or crypto account between an investment contribution and a plain transfer. Both accounts must be writable. Contributions count as spending by default, unless the family turns off **Count investing as spending**. Use this when a brokerage or crypto account only converts currency and the round trip should not appear as an expense. Pass `dry_run: true` to preview the change first. |
-| `update_transaction` | Update an existing transaction's name, notes, category, merchant, or tags after finding it with `get_transactions` |
+| `update_transaction` | Update an existing transaction's name, notes, category, merchant, tags, or investment activity label after finding it with `get_transactions`. Pass `investment_activity_label` with a valid label value to set it, `null` to clear it, or omit it to leave it unchanged. Invalid values, including an empty string, return `invalid_activity_label` and save nothing. Read-write collaborators cannot change the investment activity label. |
 | `update_budget` | Update budget allocations for a month |
 | `set_opening_balance` | Set a manual account's opening balance and, optionally, the date it applies from. Returns whether the current balance will change as a result. Pass `dry_run: true` to preview the effect without writing. Accounts synced from a provider are refused. |
 
