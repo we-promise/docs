@@ -501,6 +501,12 @@ Sure tracks two different return figures for your investments, because no single
 
 **Money-weighted return (MWR)** measures what you, the investor, got. It is the internal rate of return (IRR) of your actual cash flows: money you put in is negative, money you took out or the terminal value of the portfolio is positive. Two investors holding the same fund over the same year, one of whom bought most of their position the week before a large fall, did not have the same year — MWR captures that difference.
 
+### How Sure calculates the time-weighted return
+
+Sure chains each calendar day's return using daily balance rows. The return is never chained at a coarser interval (weekly, monthly), because a cash flow landing mid-interval would change the result.
+
+The figures are expressed as a fraction — for example, `0.21` means 21%.
+
 ### How Sure calculates the money-weighted return
 
 Sure solves for the rate that makes the present value of your cash flows equal to zero. The solver uses Newton-Raphson with a bisection fallback:
@@ -510,6 +516,22 @@ Sure solves for the rate that makes the present value of your cash flows equal t
 - The result is expressed as an annualised rate unless the period is short enough that annualising would produce an unreliable extrapolation, in which case the period rate is used instead.
 
 The returned rate is a `BigDecimal` rounded to the same precision Sure uses for all monetary figures.
+
+### Annualised returns
+
+Both TWR and MWR are annualised only when the period covers 365 days or more. Annualising a shorter period produces a figure the portfolio never actually earned, so the period rate is shown as-is for shorter windows rather than extrapolating it.
+
+### Volatility
+
+Volatility is the annualised standard deviation of your daily returns. Sure uses the sample standard deviation of each calendar day's return, then multiplies by √365. The balance rows include weekends and holidays, so the calendar-day convention is the honest annualiser — using trading days (252) instead would overstate the result.
+
+### Max drawdown
+
+Max drawdown measures the largest peak-to-trough fall of the return index over the period, expressed as a positive fraction. For example, a drawdown of `0.25` means the portfolio fell 25% from its peak before recovering.
+
+### Return index series
+
+The index series is a sequence of `[date, level]` pairs that charts portfolio growth over time. It is rebased so the first plotted point represents the return on the first day — not the base itself — and composition flows (deposits and withdrawals) are excluded. This gives a flow-adjusted view that isolates investment performance rather than the effect of adding or withdrawing money.
 
 ### When a money-weighted return is not available
 
@@ -527,8 +549,22 @@ In each case Sure shows nothing rather than a fallback guess.
 
 A cash flow series that changes sign more than once can have two rates that both satisfy the equation — for example, a portfolio with a withdrawal between two deposits. Sure returns the rate the solver reaches from its starting point (10%), which matches the behaviour of Excel's XIRR function. The `ambiguous?` flag on the calculation is a conservative signal: `false` guarantees the figure is the only rate that fits; `true` means it may be one of several. Over-hedging a unique figure is a smaller error than presenting one of several as definitive.
 
-> [!NOTE]
-> The money-weighted return display in the UI is coming in a follow-up release. The calculation engine described here is already in place.
+### When figures are withheld
+
+Sure withholds a performance figure rather than showing an incorrect one in the following situations:
+
+| Condition | Figures withheld |
+| --- | --- |
+| An exchange rate is missing for any day in the period | All return ratios (TWR, MWR, volatility, max drawdown, index series) |
+| No account in the scope holds a balance on two or more days | All time-weighted figures (TWR, volatility, max drawdown, index series) |
+| Any account in the scope is valuation-tracked (flows are unknown) | MWR only |
+| The period is fewer than 365 days | Annualised forms of TWR and MWR only; period rates are still shown |
+
+Drivers are always reported even when the return ratios are withheld.
+
+### How return figures are cached
+
+Performance figures are cached per family, per account set, and per period. The cache is invalidated whenever a price sync updates balances, because a sync can change the daily return series without touching any transaction entry. The family currency is part of the cache key, so a currency change is never served stale figures in the previous currency.
 
 ## Understanding Gains and Losses
 
