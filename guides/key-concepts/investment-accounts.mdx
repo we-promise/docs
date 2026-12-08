@@ -172,6 +172,12 @@ Splits are applied from your account's start date through today. A split with a 
 
 When a provider snapshot is older than the ex-date, Sure carries the snapshot forward through any splits that occurred between the snapshot date and today before applying it to your portfolio. This ensures your current holdings reflect the correct post-split share count even when a sync is delayed or the provider's data is stale.
 
+### Splits and FIFO shortfalls
+
+A sale recorded before any matching purchase creates a short position — a shortfall that waits in queue to be priced when shares are eventually acquired. Under FIFO, if a stock split occurs while a shortfall is still open, Sure scales the shortfall by the split ratio and keeps it in its original place in the queue. The next acquisition after the split fills that older shortfall first, before pricing any sale that was recorded after the split. The pre-split sale keeps its unknown cost basis, because the post-split shares are a different unit from the ones the sale sold and cannot price it.
+
+Each queued shortfall is scaled as the difference of its scaled running totals, so the queue always adds up to exactly the scaled shortfall. A cover of the whole shortfall leaves no fractional remainder queued.
+
 ### Precision
 
 Quantities after a split are rounded to 18 decimal places, matching the precision of the stored share count column. A scale-then-unscale round trip can land one unit in the last decimal place away from the original — this is the floor the storage format imposes and affects only negligibly small fractions of a share.
@@ -184,6 +190,20 @@ Cost basis is the original purchase price of your investments. It's essential fo
 - Understanding investment performance
 - Tax reporting
 
+### Cost basis methods
+
+Sure supports two methods for computing your calculated cost basis from trades. You can set the method on each investment account individually.
+
+**Weighted-average cost (default)**
+
+Each purchase is folded into a running average weighted by quantity. Every share you hold at any moment carries the same average cost. Sells reduce the position at that average, leaving the per-share cost unchanged for shares that remain.
+
+**First-in, first-out (FIFO)**
+
+Purchases are consumed in the order they were made. The oldest lot is used first when a sale is recorded, so each disposal is matched to the specific lots it drew from. FIFO is common in jurisdictions that require lot-level tracking for tax purposes.
+
+To change the cost basis method for an account, open the account settings and select **Weighted average** or **FIFO** under **Cost basis method**. Changing the method triggers a recalculation.
+
 ### Cost Basis Sources
 
 Sure tracks cost basis from three sources, in order of priority:
@@ -191,12 +211,14 @@ Sure tracks cost basis from three sources, in order of priority:
 | Priority | Source | Description |
 | --- | --- | --- |
 | 1 (Highest) | **Manual** | Values you enter directly |
-| 2 | **Calculated** | Computed from your trade history using weighted-average cost |
+| 2 | **Calculated** | Computed from your trade history (weighted-average or FIFO) |
 | 3 (Lowest) | **Provider** | Imported from your financial institution |
 
 This hierarchy ensures your manual entries always take precedence, calculated values override provider data, and provider data is used when nothing else is available.
 
 ### How calculated cost basis works
+
+**Weighted-average cost**
 
 Sure uses the **weighted-average cost** method to compute your cost basis from trades:
 
@@ -204,6 +226,15 @@ Sure uses the **weighted-average cost** method to compute your cost basis from t
 - **Sells** relieve the position at the current average cost, leaving the per-share average unchanged for the shares that remain. A disposal fee does not affect the basis of the remaining shares.
 - **Full liquidation** resets the tracker completely. If you sell your entire position and buy again later, the new lot starts from a clean basis — the old (realized) lots do not carry over and corrupt the new position's cost basis.
 - **Outbound transfers** (shares moved to another account you own) are treated the same as sells: they relieve the running average so the transferred shares no longer affect the basis of any shares remaining in the account.
+
+**FIFO**
+
+Under FIFO, each purchase creates a lot. Sells consume lots from oldest to newest:
+
+- **Buys** open a new lot with the quantity and per-share cost of that purchase. Acquisition fees are included in the lot's per-share cost.
+- **Sells** consume the oldest open lot first. If a sale exhausts the oldest lot before the full quantity is covered, it draws on the next oldest, and so on. Each consumed lot contributes its own cost to the realized gain calculation.
+- **Outbound transfers** consume lots in the same FIFO order as sells, relieving the oldest lots first.
+- **Full liquidation** closes all lots. Any shares purchased after a full sell-down start a new series of lots.
 
 Price and fee conversions for foreign-currency trades use a rate carried by the trade when available, otherwise the rate for the trade's date. If the required conversion rate is unavailable, the calculated basis is unknown rather than using today's rate or treating the currencies as equal.
 
