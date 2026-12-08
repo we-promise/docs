@@ -493,6 +493,35 @@ Excluded entries, pending transactions, and valuation entries do not count in an
 
 Setting the correct activity label on an entry is the primary way you control how it affects your portfolio return figures. An unlabeled deposit transaction with no in-scope transfer counterpart is classified as an external inflow and excluded from the investment return; a dividend labelled as a contribution would be counted as a cash flow in rather than as income. Use the activity label selector in the entry detail view to correct misclassified entries.
 
+## Portfolio performance breakdown
+
+Sure breaks down a period's change in portfolio value into named components so you can see where the movement came from. The components satisfy an identity:
+
+```
+external_net + composition + income − fees + market + revaluations + fx_effect = change
+```
+
+Any residual that falls outside these components is reported separately as `unexplained`.
+
+### Components
+
+| Component | What it measures |
+| --- | --- |
+| **External net** | Net cash or assets that entered or left the portfolio from outside — deposits and transfers in, less withdrawals |
+| **Composition** | Value that entered the scope when an account joined mid-period (positive), or left when an account was cut off (negative). A change in what the scope contains, not in what it is worth |
+| **Income** | Dividends and interest earned by holdings during the period |
+| **Fees** | Recorded fee entries — fee-labelled trades, transactions, and transfer fee legs. A commission folded into a trade's entry amount lands in market instead |
+| **Market** | Price movement on trade-tracked accounts |
+| **Revaluations** | Valuation and reconciliation adjustments. For a valuation-tracked account this carries the entire market move |
+| **FX effect** | Currency rate movement, measured per day as the closing local balance times the day's rate change |
+| **Unexplained** | The residual not accounted for by the components above. Expected to be zero; a non-zero value means value moved for a reason no driver records |
+
+### Reconciliation and completeness
+
+The breakdown **reconciles** when `unexplained` is within one minor currency unit of zero (for example, $0.01 for USD). A small residual can appear in multi-currency portfolios because flows convert at the previous day's rate while balance rows convert at the entry date rate.
+
+The breakdown is **complete** when every day in the period contributed a valid row. A day is suppressed when the denominator is zero or negative, or when a journal entry could not be valued. On a suppressed day the value change still lands in `market`, so the period can reconcile while one component is not fully explained — check completeness alongside reconciliation when presenting these figures.
+
 ## Portfolio returns: time-weighted vs. money-weighted
 
 Sure tracks two different return figures for your investments, because no single number answers every question about performance.
