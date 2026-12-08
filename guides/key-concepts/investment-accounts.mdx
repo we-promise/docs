@@ -39,6 +39,18 @@ For accounts that have no provider connection, Sure shows the most recent holdin
 
 When a provider creates a new daily snapshot row for a holding you have previously locked — either a security remap lock or a cost basis lock — Sure copies those locks onto the new row automatically. This applies to all providers, including those that do not supply a per-holding unique identifier (such as Plaid, Indexa Capital, and SnapTrade securities). Without this carry-forward, a new sync would silently drop your manual corrections and replace them with the provider's values.
 
+### Net contributions line
+
+On the **Total value** chart, investment and crypto exchange accounts draw a second, dashed line labeled **Net contributions**. Net contributions is the money you have put in, net of the money you have taken out. The gap between the two lines shows how the account has actually performed — positive when the account has grown beyond your deposits, negative when it has not.
+
+The tooltip shows three values on hover: total value, net contributions, and the signed difference between them. The difference is also expressed as a percentage of net contributions. No percentage is shown when net contributions are zero.
+
+A legend beneath the chart names both lines (solid for total value, dashed for net contributions).
+
+**When net contributions may be incomplete** — if a deposit or withdrawal could not be valued (for example, a security moved in with no price on that date), a note below the legend says net contributions may be incomplete. The note names no direction because an unvalued deposit leaves the line too low and an unvalued withdrawal leaves it too high.
+
+This line appears only on the **Total value** view of investment and crypto exchange accounts. The Holdings, Cash, and Gains views are unchanged, and other account types are unaffected.
+
 ### Chart history and inception dates
 
 For linked investment and crypto accounts, the balance chart only displays data from the point where Sure has reliable provider history. The chart start date is determined by the earliest date your provider supplied activity or holdings data — data from before that point is excluded so the chart never shows misleading zero or estimated values.
