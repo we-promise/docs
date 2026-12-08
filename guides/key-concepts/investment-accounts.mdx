@@ -252,6 +252,12 @@ When you manually set a cost basis, Sure automatically **locks** it to prevent a
 
 This ensures your manual entries remain intact during account syncs. When a provider sync creates a new daily holding row, Sure carries the lock forward onto that row, including for providers that do not supply a per-holding unique identifier (Plaid, Indexa Capital, and SnapTrade securities).
 
+**Trades entered after a lock keep their own cost**
+
+A manual lock anchors the cost basis at the moment the lock is set. Trades you enter after the lock — even if you backdate them to a date before the lock was created — are not covered by the lock. They contribute their own purchase price to the weighted-average calculation, blending with the locked figure in proportion to quantity.
+
+For example, if you locked a basis of $150/share on 2 shares, then later entered a backdated buy of 5 shares at $200/share, the resulting basis is the weighted average of the two: `(2 × $150 + 5 × $200) / 7 ≈ $185.71/share`. The lock remains on the original 2 shares; only the 5 shares from the later entry use their own purchase price.
+
 ### Unlocking Cost Basis
 
 If you want Sure to recalculate cost basis from your trades:
