@@ -118,9 +118,26 @@ Sure syncs your spot trade history, including:
 - Buy and sell trades
 - Trade price and quantity
 - Commission and fees
-- Support for multiple quote currencies (USDT, BUSD, FDUSD, BTC, ETH, BNB)
+- Support for multiple quote currencies (USDT, BUSD, FDUSD, USDC, EUR, BTC, ETH, BNB)
 
-Trades are synced incrementally — only new trades are fetched on subsequent syncs.
+Trades are fetched by trade ID, not by time window. Sure records a cursor for each trading pair after each scan and resumes from that position on the next sync, so only trades newer than the last imported one are fetched.
+
+**First sync behavior:**
+
+- Without a sync start date, the first scan covers your last 24 hours of activity on each pair. If the first page is full, paging continues until all recent trades are collected.
+- With a sync start date, the first scan starts at your account's oldest trade on each pair and keeps only those on or after the configured date. The cursor is recorded once all trades since that date are imported.
+
+**Subsequent sync behavior:**
+
+Each pair's cursor advances as new trades arrive, so syncs stay efficient regardless of how far back your history goes.
+
+**Moving the start date:**
+
+Setting an earlier sync start date triggers a rescan of affected pairs. Sure fetches from the pair's first trade and imports any history that falls within the new date range. Moving the start date later or clearing it leaves the existing cursor valid — no rescan is needed.
+
+**Deduplication:**
+
+Trades are deduplicated by trade ID, so a rescan or retry never creates duplicate entries.
 
 ### Currency handling
 
@@ -199,9 +216,10 @@ If a source such as margin or Earn is temporarily unavailable, Sure preserves th
 
 If trades are missing:
 
-1. Check that your API key has trade history read permissions
-2. Verify the trade exists in your Binance account
-3. Ensure the sync start date is set to a past date that falls before the trade date
+1. Check that your API key has trade history read permissions.
+2. Verify the trade exists in your Binance account.
+3. If the trade predates your connection, set a sync start date to a past date that falls before the trade. This triggers a rescan of affected pairs and imports the missing history.
+4. If you recently moved the sync start date earlier, trigger a manual sync to run the rescan immediately.
 
 ### Stale holdings after selling
 
