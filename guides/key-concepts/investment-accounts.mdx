@@ -530,6 +530,16 @@ A cash flow series that changes sign more than once can have two rates that both
 > [!NOTE]
 > The money-weighted return display in the UI is coming in a follow-up release. The calculation engine described here is already in place.
 
+### When accounts are excluded from the Period return KPI
+
+The Period return figure on the Portfolio overview page covers all investment accounts by default. Sure excludes an account when its opening value cannot be determined accurately and shows a hint below the KPI naming the reason and count.
+
+**No exchange rate** — an account holds securities priced in a currency for which no rate into your family currency exists for part of the period. The account is left out of both the opening and closing legs so the percentage is not distorted. The hint reads "excludes N account(s) with no exchange rate". To resolve this, add the missing rate at **Settings → Exchange rates**.
+
+**Unpriced transfer out** — an account's first-ever balance row opens with a position whose opening value is unknown because a transfer out of that security on the same day had no usable price. This happens when no holdings row exists for the security and the trade carries no price, or when the holdings row for that day is priced at zero. The account is excluded so the return figure is not silently understated. The hint reads "excludes N account(s) with an unpriced transfer out". An account counted here is not counted again in the no-exchange-rate total.
+
+An account excluded for either reason also causes the net contributions line on the same period to show a "may be incomplete" note, because the contributions from that account are not included.
+
 ## Understanding Gains and Losses
 
 Sure helps you track two types of gains:
