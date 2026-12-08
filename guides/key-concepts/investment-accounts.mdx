@@ -21,6 +21,55 @@ Each holding tracks:
 
 The holdings list shows a rounded share count for readability. When you open the detail drawer for a holding, the **Shares** field displays the exact quantity with up to 8 decimal places, so you can see the precise position size for fractional shares or crypto holdings.
 
+## Portfolio page
+
+The Portfolio page is a family-wide investment hub that gives you an at-a-glance overview of how your portfolio is performing. It is a preview feature: each family member must enable preview features in **Settings → Preferences** before they can access it.
+
+### Overview section
+
+The Overview section displays six key figures at the top of the page:
+
+| Figure | Description |
+|---|---|
+| Value | Total current portfolio value as of today |
+| Day change | Gain or loss since yesterday's close |
+| Unrealized P&L | Unrealized gain or loss across all holdings |
+| Period return | Return over the selected period, compared with the period before it |
+| Net contributions | Cash added to the portfolio during the selected period, including in-kind security transfers |
+| Income | Dividends and interest earned during the selected period |
+
+Each card discloses what it left out. For example:
+- Value and period return note how many accounts were excluded because their currency has no exchange rate.
+- Day change notes how many holdings had no price data for the previous close.
+- Unrealized P&L notes positions without a cost basis or with a no-rate currency.
+
+When no investment account converts into your family currency — for example, when you hold only JPY and CHF accounts and neither has a rate — all six cards read "Not enough data" rather than showing drawn zeros.
+
+### Portfolio value chart
+
+The Portfolio value chart shows how your total portfolio value has moved over the selected period. The chart caption shows the date of the last data point, so a past period shows the period's end rather than today.
+
+When no account converts into the family currency but historical data exists (for example, one account was active until it lost its exchange rate), the chart still draws the available history while the KPI cards show "Not enough data".
+
+### Period picker
+
+A period picker on the page heading row lets you choose the time window for both the Overview figures and the Portfolio value chart. Selecting a period re-renders the sections in place using a Turbo frame. Your selection is saved as your default period for future visits, the same way the dashboard period is saved.
+
+The period picker preserves the holdings sort order when re-rendering the page.
+
+### Sections
+
+The Portfolio page has four sections that can be collapsed and reordered by dragging:
+
+| Section | Contents |
+|---|---|
+| Overview | The six KPI cards |
+| Portfolio value | The value chart |
+| Holdings | Your holdings table |
+| Accounts | Cards for each investment and crypto account |
+
+New sections are appended after any previously saved order. If you have never reordered sections, they appear in the default order above.
+
 ### Cross-account holdings roll-up
 
 The Investments panel on the dashboard and in reports aggregates your holdings by security across all investment accounts. If you hold the same security in multiple accounts — for example, Apple shares split between a brokerage and an IRA — Sure sums those positions into a single row rather than listing each account separately.
