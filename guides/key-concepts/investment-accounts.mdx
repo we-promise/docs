@@ -578,6 +578,32 @@ Security prices are imported before exchange rates so the relevant currencies ar
 
 This means the portfolio cache can always convert each security price into your account currency without falling back to live per-day provider requests. Syncs that previously repeated hundreds of exchange rate lookups because rates were missing from the database complete in normal time after upgrading.
 
+## Portfolio income and fees
+
+Sure groups dividend and interest income by calendar month for any selected period. This gives you a view of when income was paid and what the portfolio was charged over the same window.
+
+### Monthly income buckets
+
+Income is re-grouped from the daily balance rows that Sure already maintains. Each calendar month that received income appears as a bucket. A month with no income is absent rather than shown as zero — a missing bar and a month that netted to nothing are different facts.
+
+A month is included even when payouts and reversals net to zero or below, so the monthly buckets always add up to the total income for the period.
+
+### Fees
+
+Fees are reported separately from income, as a positive figure. They include:
+
+- Account fees classified with the **Fee** activity label.
+- Commissions recorded on buy or sell trades when the commission was folded into the trade's amount (quantity × price + fee). A commission kept outside the trade amount is not counted here.
+
+### Fee ratio
+
+The fee ratio is the total fees for the period divided by the period's average daily portfolio value. It is expressed as a fraction of that average value rather than the closing value, so the ratio does not shrink simply because the portfolio grew.
+
+The fee ratio is not shown when exchange rates needed to value the portfolio are missing for part of the period. The income and fee totals are always shown regardless of missing rates.
+
+> [!NOTE]
+> The income chart and fee ratio are part of the portfolio returns engine. The UI for displaying them is coming in a follow-up release.
+
 ## Crypto-Specific Features
 
 Crypto accounts work similarly to investment accounts but have unique characteristics:
