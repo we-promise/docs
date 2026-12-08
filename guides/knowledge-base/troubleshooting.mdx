@@ -3,6 +3,26 @@ title: "Troubleshooting"
 ---
 
 
+## Portfolio shows "Unexplained" amount of zero for JPY, KRW, or similar currencies
+
+Investment accounts denominated in zero-decimal currencies (such as JPY, KRW, or CLP) could display a spurious reconciliation warning — for example, "Unexplained JPY 0" — even when all portfolio components added up correctly. The same issue applied to currencies with one decimal place (MGA, MRU), which could show "Unexplained MGA 0.0".
+
+<AccordionGroup>
+  <Accordion title="What caused this issue?">
+    Portfolio reconciliation checks whether the sum of all return components (external flows, income, fees, market movement, revaluations, and FX effect) equals the period's change in value. A small floating-point residual below the reconciliation tolerance is treated as dust and ignored.
+
+    The tolerance was previously fixed at one cent (0.01). For zero-decimal currencies like JPY, the smallest meaningful unit is 1 — so a residual of 0.3 JPY is genuine rounding dust, but it exceeded the 0.01 cent floor and triggered the warning. The result was a "reconciles" failure that printed "Unexplained JPY 0" (rounded for display) despite the figures being correct.
+  </Accordion>
+
+  <Accordion title="How was it fixed?">
+    The reconciliation tolerance is now the larger of one cent (0.01) and one unit of the currency's smallest denomination. For JPY, KRW, and CLP (`default_precision: 0`), the tolerance is 1. For MGA and MRU (`default_precision: 1`), it is 0.1. Currencies with two or more decimal places keep the existing 0.01 cent tolerance.
+
+    A 0.3 JPY residual is now within tolerance and no longer triggers a reconciliation warning.
+
+    Upgrade to a build containing [Sure PR #5637](https://github.com/we-promise/sure/pull/5637). No configuration change is required.
+  </Accordion>
+</AccordionGroup>
+
 ## Sparklines not visible in the account sidebar
 
 Account trend sparklines — the small charts next to account groups and individual account rows in the sidebar — did not render in some versions. The charts appeared blank even though the sparkline data had loaded correctly.
