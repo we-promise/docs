@@ -267,6 +267,14 @@ After unlocking:
 - Future syncs can update the cost basis
 - Calculated values (from trades) will replace the manual value
 
+### Remapping a security
+
+If Sure matched a holding to the wrong security, you can remap it to the correct one from the holding drawer. Open the drawer, scroll to the **Settings** section, and use the security picker to choose the correct security. Sure saves the new security, re-materializes the holding, and redirects you to the Holdings tab with a confirmation notice.
+
+If the remap cannot be completed — for example, because the new security could not be saved or re-materialization failed — Sure rolls the entire operation back, leaves the holding unchanged, and redirects you to the Holdings tab with an alert. Nothing is left in a partial state.
+
+Remapping works even when the holding has a negative quantity or amount (for example, after a full in-kind transfer out).
+
 ### Resetting a remapped security
 
 If you have remapped a holding to a different security and want to restore the provider's original security:
@@ -277,7 +285,9 @@ If you have remapped a holding to a different security and want to restore the p
 4. Click **Reset to provider**
 5. Confirm the action in the dialog that appears
 
-After resetting, the holding returns to the security your provider originally sent. The security lock is removed and future syncs will use the provider's value.
+After resetting, Sure redirects you to the Holdings tab. The holding returns to the security your provider originally sent, the security lock is removed, and future syncs will use the provider's value.
+
+If the reset fails, Sure rolls back the operation, leaves the holding unchanged, and shows an alert on the Holdings tab. Resetting works even when the holding has a negative quantity or amount.
 
 ## Recording Trades
 
