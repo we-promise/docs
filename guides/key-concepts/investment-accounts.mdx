@@ -493,6 +493,16 @@ Excluded entries, pending transactions, and valuation entries do not count in an
 
 Setting the correct activity label on an entry is the primary way you control how it affects your portfolio return figures. An unlabeled deposit transaction with no in-scope transfer counterpart is classified as an external inflow and excluded from the investment return; a dividend labelled as a contribution would be counted as a cash flow in rather than as income. Use the activity label selector in the entry detail view to correct misclassified entries.
 
+## Portfolio performance and realized gains
+
+Sure computes portfolio performance, per-account return scopes, and realized gains through the investment statement for a family. All three use the **historical account scope**: a closed or disabled account keeps its history up to its cut-off date rather than being removed entirely, so the return and the value chart beside it are always measured over the same accounts. Each calculation defaults to the family's current month, honoring a custom month-start day when one is set.
+
+- **Performance** — time-weighted and money-weighted returns, volatility, drawdown, and a drivers breakdown for the period.
+- **Per-account return scopes** — which return method (time-weighted or money-weighted) each account's data can support, keyed by account id. Used when displaying a per-account breakdown alongside the total so that each row lists only the figures its data can back.
+- **Realized gains** — profit and loss on closed positions over the period, in the family's currency, organized by the month each gain was crystallized.
+
+Because all three read from the same historical scope, the accounts that contribute to your return figure, your realized-gains timeline, and your value chart are identical. This prevents a situation where closing a large account makes the chart and the return appear to describe different portfolios.
+
 ## Portfolio returns: time-weighted vs. money-weighted
 
 Sure tracks two different return figures for your investments, because no single number answers every question about performance.
