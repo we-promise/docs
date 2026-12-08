@@ -497,6 +497,24 @@ Setting the correct activity label on an entry is the primary way you control ho
 
 Sure tracks two different return figures for your investments, because no single number answers every question about performance.
 
+### What return methods an account can support
+
+Before computing a return, Sure checks what the account's records can actually justify. Not every account has enough history to produce a meaningful figure, and a manually valued account has no record of what was paid in, so a money-weighted return over its flows would be fabricated.
+
+Sure classifies each account into one of three categories for a given period:
+
+| Category | What it means | Returns available |
+| --- | --- | --- |
+| **Trade tracked** | The account has trades that moved a quantity, or recorded external cash flows (deposits, withdrawals, transfers). The flows are known. | Time-weighted and money-weighted |
+| **Valuation tracked** | Balances exist but no trade or transfer explains them — the account was valued manually, or nothing recorded the flows. The value change is real and reportable; the flows are not. | Time-weighted (value return) only |
+| **Insufficient** | Fewer than two days of balance history in the account's currency for the period. | None |
+
+A trade that moved only cash — such as a dividend, interest, or fee recorded with zero quantity — does not by itself make an account trade tracked. It must have a trade that moved a quantity, or an external transfer.
+
+History before the period counts: if an account recorded trades years ago, those flows are still known. The classification looks back through the full account history, not just the selected date window. If an account left the scope (for example, was closed) partway through, Sure only considers activity up to that point.
+
+The return label shown in the UI reflects this classification: a valuation-tracked account shows a "value return" caption rather than "time-weighted return", so you can tell at a glance what the figure represents.
+
 **Time-weighted return (TWR)** measures what the investments themselves did. It strips out the effect of your cash flow timing — when you added money or withdrew it — so you can compare your portfolio against a benchmark on equal terms.
 
 **Money-weighted return (MWR)** measures what you, the investor, got. It is the internal rate of return (IRR) of your actual cash flows: money you put in is negative, money you took out or the terminal value of the portfolio is positive. Two investors holding the same fund over the same year, one of whom bought most of their position the week before a large fall, did not have the same year — MWR captures that difference.
