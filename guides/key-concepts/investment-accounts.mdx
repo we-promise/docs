@@ -556,6 +556,42 @@ Trades labeled **Transfer**, **Sweep In**, or **Sweep Out** are not counted as s
 
 Trades labeled **Exchange** are included in the report. For cash this label means a currency exchange, which is internal. For a security it covers a security-for-security exchange, which can dispose of an appreciated asset. Because the two cases are not distinguishable by label alone, and because a missing realized gain is harder to spot than an extra line, exchange trades on securities remain visible so you can review them.
 
+### Monthly realized gains breakdown
+
+The investment statement exposes a monthly breakdown of your realized gains and losses via `InvestmentStatement#realized_gains`. This surfaces the `Portfolio::RealizedGains` model, which groups all measured disposals across a set of accounts into calendar-month buckets in a chosen currency.
+
+Each month bucket reports:
+
+- **Gains** — sum of positive realized amounts for that month
+- **Losses** — positive magnitude of negative realized amounts for that month
+- **Net** — gains minus losses (may be negative)
+- **Trade count** — number of disposals included in the bucket
+
+Months with no measurable disposals are omitted. An empty month and a break-even month are different facts, so only months with activity appear.
+
+#### How gains are converted
+
+Gains are fixed on the day of the sale:
+
+- Each disposal converts at the rate stored for its sale date, or the nearest earlier rate within the lookback window (the same window `ExchangeRate.find_or_fetch_rate` uses).
+- A later date's rate is never used.
+- If no rate falls within that window, the disposal is excluded and counted rather than converted at parity.
+
+#### Excluded disposals
+
+Some disposals cannot be measured. Rather than folding them in as zero — which would pull the total toward zero without any indication — Sure counts them separately. Two reasons a disposal can be excluded:
+
+| Reason | Description |
+| --- | --- |
+| `gain_unknown` | `Trade#realized_gain_loss` returned nil — no cost basis or no rate to convert proceeds into the basis currency |
+| `missing_exchange_rate` | The gain is known, but no rate on or within the lookback window before the sale date is available to convert it into the target currency |
+
+The total excluded count and the per-reason breakdown are available on the statement. A period with only excluded disposals has no buckets but `any?` still returns true, so the UI can signal that activity exists even when none of it could be measured.
+
+#### Account cutoff dates
+
+For disabled accounts, disposals after the account's cutoff date are ignored, matching how the balance series handles disabled accounts.
+
 ### Multi-currency gains and cost basis
 
 When a security is priced in a different currency from the one your account uses, Sure converts amounts into the account currency before calculating gains. There is no fallback to a nearby date and no default rate of 1.0 — if the rate for a given day is missing, Sure treats the figure as unknown rather than showing an incorrect one.
