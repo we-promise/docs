@@ -564,6 +564,8 @@ When a security is priced in a different currency from the one your account uses
 
 **Cost basis and unrealized gains:** If a purchase was made in a foreign currency and neither a usable trade-level rate nor a rate for that purchase date is available, Sure marks the cost basis as unknown. The calculated basis remains unknown until the needed conversion is available and the holding is recalculated, or a usable provider or manual cost basis supplies it.
 
+**FIFO accounts:** When an account uses the first-in, first-out method, Sure calculates average cost from open lots rather than from a running average. Each open lot's cost is converted to the holding's currency at the exchange rate stored for the **day that lot was acquired**, not today's rate. If no rate exists for a lot's acquisition date, the entire FIFO average is treated as unknown — Sure does not fall back to a neighbouring day's rate or the provider's current price. When all lots are in the same currency as the holding, no conversion is needed and no rate is looked up. The rates for every lot in a position are fetched in a single query regardless of how many acquisition dates they span.
+
 Exchange rates that are zero or negative are treated the same as missing. A bad rate in the database does not silently produce a wrong figure.
 
 If a gain or cost basis figure is absent for a foreign-currency position, check that an exchange rate exists for the security's currency against your account's currency on the relevant date. You can add missing rates at **Settings → Exchange rates**.

@@ -384,6 +384,10 @@ The export list page automatically polls for updates when exports are in progres
 
 This ensures you always see the current status without manually refreshing the page.
 
+### NDJSON export consistency
+
+The NDJSON portion of an export runs inside a `REPEATABLE READ` database transaction. Every query in the export — accounts, rules, lot costs, trade IDs, and trade batches — sees the same consistent snapshot from when the export started. Edits made to trades or lot costs while an export is running do not appear in the file. The CSV files in the same export (such as `transactions.csv`) are built outside this transaction and may reflect slightly later state.
+
 ## Localization
 
 Sure supports multiple display languages. You can change the interface language from **Settings → Preferences**.
