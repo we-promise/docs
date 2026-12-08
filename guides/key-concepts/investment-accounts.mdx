@@ -511,6 +511,22 @@ Sure solves for the rate that makes the present value of your cash flows equal t
 
 The returned rate is a `BigDecimal` rounded to the same precision Sure uses for all monetary figures.
 
+### How disabled accounts affect portfolio calculations
+
+When you disable an investment account (for example, after closing a brokerage), Sure does not simply drop it from your portfolio history. Instead, the performance, per-account return scope, and realized gains calculations all read from the same **historical scope**: a list of accounts together with the cut-off date for each one that is no longer active.
+
+This means:
+
+- A disabled account's holdings and trades contribute to portfolio returns and realized gains only up to its cut-off date — the day it was deactivated.
+- The per-account return scope includes that account for the portion of the period it was active, so the breakdown beside a total return figure covers exactly the same accounts as the total itself.
+- If you are looking at a period that starts and ends entirely before a cut-off date, the disabled account appears normally. If the period crosses the cut-off, only activity up to that date counts.
+
+The same cut-off logic applies whether you are viewing a time-weighted return, a money-weighted return, or a realized gains figure — all three use the same account list and the same cut-off dates.
+
+**Default period**
+
+Each calculation defaults to your family's current month. If you have set a custom month-start day — for example, the 15th — the default period starts on the 15th rather than the 1st. You can pass an explicit period to any of the three calculations to review a different window.
+
 ### When a money-weighted return is not available
 
 Three situations produce no rate rather than an approximate one:
