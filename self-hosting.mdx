@@ -363,6 +363,8 @@ Sure supports multiple securities pricing providers. You can configure them thro
 SECURITIES_PROVIDERS="yahoo_finance"
 
 # Exchange rate provider (default: twelve_data)
+# A blank or unset value falls back to twelve_data.
+# The value is stripped and lowercased, so "Frankfurter" and " frankfurter " both resolve to frankfurter.
 EXCHANGE_RATE_PROVIDER="twelve_data"
 
 # API keys (only needed for providers that require them)
