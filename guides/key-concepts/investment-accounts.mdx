@@ -530,6 +530,18 @@ A cash flow series that changes sign more than once can have two rates that both
 > [!NOTE]
 > The money-weighted return display in the UI is coming in a follow-up release. The calculation engine described here is already in place.
 
+### Linked accounts whose history starts after holdings were bought
+
+When a linked account's balance history begins after its positions were already purchased — for example, an account added after shares were acquired — the first recorded row opens with no prior cash balance but closes holding positions that pre-date the history. Sure treats those positions as arriving with the account, the same way opening cash arrives, rather than counting them as a market gain.
+
+Without this treatment, the portfolio return calculation would read the entire value of those pre-existing positions as a gain on the first day, producing wildly inflated time-weighted returns and incorrect figures on the Period return card and in reports.
+
+**What counts as a return on that first day:** any trades that actually occurred on the first history day — buys, sells, and their market price movement — still contribute to your return. Only the positions you held before the history started are excluded from the gain calculation.
+
+**Currency conversion on the first day:** trades on that opening row are converted using the same rate lookup Sure applies to journal entries. If the required exchange rate is unavailable, the daily return for that account is left unchained and the Period return card marks contributions as incomplete rather than showing an incorrect figure.
+
+This applies only to the first-ever balance row for an account where the starting non-cash balance is recorded as zero. Accounts whose first row already carries a non-zero starting balance are unaffected.
+
 ## Understanding Gains and Losses
 
 Sure helps you track two types of gains:
