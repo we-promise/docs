@@ -93,6 +93,8 @@ CATEGORIZATION_SHADOW_RATE=0.1   # 10% of runs also query the other provider
 
 The rate is sampled per categorization run, not per transaction (because LLM providers categorize a whole batch in one request). A value of `1.0` shadows every run. Results appear in **Settings > Self-Hosting** under the categorization panel.
 
+Comparison records are kept for 90 days. The agreement rate shown in the shadow panel covers only results within that window, so it reflects your current routes and prompts rather than historical runs.
+
 ## Using a gateway
 
 Jev's API is compatible with OpenRouter's Decisions API. To route through OpenRouter, set both variables:
