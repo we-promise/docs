@@ -346,6 +346,12 @@ Activity labels help you classify investment transactions. They appear as badges
 
 The quick-edit activity badge, its label picker, and the transaction detail select use the translated activity label, falling back to the stored label when no translation exists. The trade detail header uses its own translations: when it has wording for the recorded activity, it displays that translated name. When the label is absent or has no header wording, it falls back to "Buy" for a positive entry amount and "Sell" otherwise.
 
+### How re-syncs handle activity labels
+
+When a provider re-imports a trade you have already edited, Sure preserves the activity label you set. This applies to every provider that imports trades — if the entry is marked as user-modified (which happens automatically whenever you edit a trade through the app), the stored label is kept and the provider's label is ignored on that sync.
+
+For trades you have not edited, the provider's label is applied as usual.
+
 ## Recording Dividends and Interest
 
 Dividends and interest are recorded as **trades** with zero quantity and zero price. This approach maintains data integrity while properly tracking investment income:
@@ -417,6 +423,10 @@ Fees affect:
 
 > [!NOTE]
 > Dividends and interest are recorded as trades with zero quantity and zero price. Dividends require a security selection, while interest can optionally use a synthetic cash security if no specific security is selected.
+
+#### Plaid investment label mapping
+
+When Plaid imports investment transactions, Sure maps Plaid's type and subtype fields to activity labels. Cash distributions from capital gains — both long-term and short-term — are mapped to the **Dividend** label, since they represent income paid in cash in the same way a dividend is. Cash transactions whose subtype Plaid does not classify are left unlabeled so Sure can detect the correct label from the transaction name instead.
 
 ### Setting Labels Manually
 
