@@ -578,6 +578,17 @@ Security prices are imported before exchange rates so the relevant currencies ar
 
 This means the portfolio cache can always convert each security price into your account currency without falling back to live per-day provider requests. Syncs that previously repeated hundreds of exchange rate lookups because rates were missing from the database complete in normal time after upgrading.
 
+### How foreign-currency journal entries are valued in returns
+
+When a position is recorded via a journal entry priced in a currency other than the account's currency, Sure converts the value in two steps rather than one:
+
+1. From the journal's currency into the account's currency, using the exchange rate on the date of the holding row the journal is valued from.
+2. From the account's currency into the family's currency, using the previous day's rate — the same step every other component takes.
+
+This two-step path matches the amount the balance actually moved. A single-step conversion at the previous day's rate would use a different rate for the first leg and report a different value from what the balance recorded.
+
+If the exchange rate is missing at either step, Sure flags that day rather than substituting an approximate rate. If you see flagged days on a foreign-currency journal position, check that exchange rates exist for the relevant currency pairs on the dates involved. You can add missing rates at **Settings → Exchange rates**.
+
 ## Crypto-Specific Features
 
 Crypto accounts work similarly to investment accounts but have unique characteristics:
