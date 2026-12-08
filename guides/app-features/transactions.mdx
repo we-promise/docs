@@ -81,6 +81,8 @@ When you edit a transaction through the app, Sure automatically marks it as user
 
 Edits through the API or AI assistant also lock the fields that changed, including date, amount, name, category, and merchant. These field locks protect the edited values while other unlocked fields can still be enriched. An API update with `user_modified: true` additionally protects the whole entry from provider sync updates.
 
+For investment trades, editing the activity label through the app also sets the user-modified flag. When the provider re-imports that trade, Sure keeps the label you set and ignores the provider's label for that entry.
+
 These protections last until they are explicitly removed. Re-enabling sync clears the entry's user-modified and import-lock flags and its field locks.
 
 Saving changes to **Name**, **Notes**, **Category**, **Merchant**, or **Tags** does not trigger a background account sync. Reports and budgets update immediately through the entries cache. Saving changes to **Amount**, **Date**, or **Account** does trigger an account sync to recalculate balances from the affected date forward.
