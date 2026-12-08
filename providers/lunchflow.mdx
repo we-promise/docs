@@ -39,6 +39,12 @@ After importing Lunch Flow accounts, Sure asks you to assign a type to each one 
 
 When selecting accounts, Sure displays each account's name, institution, currency, status, and — where available — the last four characters of the IBAN. The full IBAN is never shown.
 
+### Accounts without a name
+
+If Lunch Flow returns an account with no name, that account appears in the selection dialog with a "(No name)" placeholder, highlighted in red with a warning that you must configure the account name in Lunch Flow before it can be imported. The account's checkbox is disabled so it cannot be selected.
+
+The **Link selected accounts** button is disabled when every account in the list has no name. It becomes enabled as soon as at least one account has a name and can be selected. To import a nameless account, assign it a name in Lunch Flow and then re-open the account selection dialog.
+
 ### Account types
 
 Choose from the following types during setup:
