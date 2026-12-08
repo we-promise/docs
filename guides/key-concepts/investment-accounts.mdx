@@ -527,8 +527,34 @@ In each case Sure shows nothing rather than a fallback guess.
 
 A cash flow series that changes sign more than once can have two rates that both satisfy the equation — for example, a portfolio with a withdrawal between two deposits. Sure returns the rate the solver reaches from its starting point (10%), which matches the behaviour of Excel's XIRR function. The `ambiguous?` flag on the calculation is a conservative signal: `false` guarantees the figure is the only rate that fits; `true` means it may be one of several. Over-hedging a unique figure is a smaller error than presenting one of several as definitive.
 
-> [!NOTE]
-> The money-weighted return display in the UI is coming in a follow-up release. The calculation engine described here is already in place.
+### Performance section and Return index chart on the Portfolio page
+
+The Portfolio page shows a **Performance** section and a **Return index** chart between the Overview row and the portfolio value chart.
+
+**Performance cards**
+
+The Performance section displays six metric cards for the selected period:
+
+| Card | What it shows |
+| --- | --- |
+| Time-weighted return | What the investments did, with the effect of your contributions removed. Labelled "Value return" when any account in scope is valuation-tracked and its deposits cannot be removed. |
+| Annualised time-weighted | The same figure extrapolated to a full year, over calendar days. Not shown for periods under a year. |
+| Money-weighted return (period) | The internal rate of return of your actual cash flows over the period. Not shown for valuation-tracked scopes where deposits are not on record. |
+| Annualised money-weighted | The money-weighted return extrapolated to a full year. Not shown for periods under a year. |
+| Volatility | Annualised standard deviation of daily returns, using calendar days rather than trading days. |
+| Max drawdown | The largest peak-to-trough fall within the period. |
+
+A card reads "Not enough data" when the figure cannot be computed (for example, an annualised card for a period shorter than a year, or a money-weighted card when flows are unknown). An alert appears above the cards if an exchange rate was missing for part of the period or if any days were counted as a zero return because they could not be measured.
+
+**Return index chart**
+
+The Return index chart plots your portfolio rebased to 100 at the start of the period, with the effect of deposits and withdrawals removed. A level of 121 means the portfolio returned 21% over that period. The chart is hidden when fewer than two data points are available.
+
+When any account in scope is valuation-tracked — meaning its deposits are not on record — those deposits remain in the line and move it. The chart caption says so in that case.
+
+**Section order**
+
+For a user with no saved section order, Performance and Return index appear between Overview and Portfolio value. For a user with a saved order, the two new sections are appended at the end. You can drag them into any position from the Portfolio page.
 
 ## Understanding Gains and Losses
 
