@@ -123,7 +123,7 @@ All the default endpoints are free and shared, so they throttle. Per sync, per a
 |---|---|
 | Bitcoin | 1 + up to 10 history pages |
 | EVM | 1 summary + up to 10 pages of transfers + up to 10 pages of token transfers |
-| Solana | ~2 + up to 25 transaction reads |
+| Solana | ~4 + up to 25 transaction reads |
 | Polkadot | 1 (balance only) |
 
 History is capped by default at 10 pages per source and at 25 transactions for Solana. Wallets with more history than that keep their **current balance correct** — balances come from an address summary, never from history — but their oldest transfers are not imported.
@@ -144,13 +144,15 @@ The native coin is never affected, and anything already tracked keeps syncing re
 
 **A zero next to a token you know is worth something almost always means the provider does not list that token, not that the balance is wrong.** Check the quantity, which is read straight from the chain. Native coins (BTC, ETH, SOL, POL, XDAI) and large-cap tokens are the well-covered case.
 
-**DeFi positions are not seen at all.** Staked ETH, liquidity-pool tokens, lending positions, and Solana stake accounts are invisible. A wallet holding most of its value in a staking or lending protocol will report a fraction of it.
+**DeFi positions are not seen at all.** Staked ETH, liquidity-pool tokens, and lending positions are invisible. A wallet holding most of its value in a staking or lending protocol will report a fraction of it. Liquid staking tokens (JitoSOL, mSOL, and similar SPL tokens) are ordinary tokens and are read as such.
 
 **Cosmos Hub records balance only, not transfers.** The balance includes spendable, delegated (staked), and unbonding ATOM. Sure’s Cosmos integration reads balance and staking endpoints without importing transfer history.
 
 **Bitcoin is one address at a time.** Extended keys (`xpub`, `ypub`, `zpub`) are not supported and are rejected as addresses. Most Bitcoin wallets are HD wallets where one extended key derives thousands of addresses — tracking a single address of such a wallet reports only that address's balance.
 
 **Solana token names depend on a token list.** RPC returns mints, not names, so names come from Jupiter's token search — and only for mints it reports as *verified*. Unverified or unknown mints keep a label built from their mint address and are tracked by quantity only. Names are cached for 24 hours per mint.
+
+**Solana native staking counts towards the SOL balance.** Every stake account the address can withdraw from is added in full — activating, active, deactivating, or inactive — including the rewards the network compounds into it and the account's rent reserve. Staking, unstaking, and withdrawing back to the same wallet are not recorded as transfers, since the SOL never leaves the holder. Withdrawing stake to a different address is recorded as a transfer. Stake accounts whose withdraw authority belongs to another address (a custodian, for example) are not counted — SOL staked into one is recorded as sent. Handing a stake account's withdraw authority to someone else, or receiving one, changes the balance without an entry in the transfer history. Stake accounts are found with `getProgramAccounts`; on a `SOLANA_RPC_URL` node that does not serve that method, the SOL at the wallet address is still synced, staked SOL is left out, and the gap is written to **Settings → Debug logs**.
 
 **Polkadot tracks balance only.** Sure’s Polkadot integration reads the current DOT balance and does not import transfer history. The balance is free plus reserved, so staked DOT counts. Token assets on Polkadot Asset Hub (other than DOT itself) are not tracked.
 
