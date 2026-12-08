@@ -552,6 +552,42 @@ Fees are included in the calculation on both sides: the purchase fee is part of 
 
 The **Trend** indicator on each holding shows your unrealized gain or loss, calculated from your cost basis. If cost basis is unknown (no trades and no manual entry), the trend won't display.
 
+### Monthly realized gains report
+
+Sure groups your disposals by the month in which each gain was realized, so you can see when gains and losses crystallized over time rather than only the running total.
+
+For each calendar month that has at least one measurable disposal, Sure shows:
+
+- **Gains** — the sum of positive realized gains in that month
+- **Losses** — the sum of realized losses in that month (shown as a positive magnitude)
+- **Net** — gains minus losses for the month
+- **Trade count** — the number of disposals in that month
+
+Months with no disposals are omitted. A month with no net movement (every gain exactly offset by a loss) appears because that is a different fact from a month with no activity.
+
+**How foreign-currency gains are converted**
+
+Gains on securities priced in a different currency are converted into your selected reporting currency at the exchange rate for the sale date, or the nearest earlier rate up to 5 days before. Sure never uses a later date's rate or today's rate — a realized gain is fixed on the day it occurred. If no rate falls within that 5-day window, the disposal is excluded and counted (see below).
+
+**Excluded disposals**
+
+Some disposals cannot be measured and are excluded from the monthly totals rather than counted as zero:
+
+| Reason | What it means |
+| --- | --- |
+| **Gain unknown** | The cost basis could not be determined — for example, a FIFO sale whose lot records are incomplete, or a position with no stored cost basis |
+| **Missing exchange rate** | The gain is known, but no exchange rate exists on or within 5 days before the sale date to convert it into the reporting currency |
+
+Excluded disposals are listed separately with a count per reason. A period that had only unmeasurable disposals shows no monthly buckets but still surfaces the exclusion count so you know activity occurred.
+
+**What counts as a disposal**
+
+- **Sell** trades are disposals.
+- **Exchange** trades on securities are disposals (a security-for-security exchange can dispose of an appreciated asset).
+- **Transfer** trades are not disposals — moving shares to another account you own does not realize a gain.
+- Trades on excluded entries are not counted.
+- Trades on disabled accounts are only counted up to that account's cutoff date.
+
 Trades labeled **Transfer**, **Sweep In**, or **Sweep Out** are not counted as sales in the investment report. These labels mean the asset moved to another account you own, so no gain or loss is realized. The investment report excludes them and `realized_gain_loss` returns nothing for them.
 
 Trades labeled **Exchange** are included in the report. For cash this label means a currency exchange, which is internal. For a security it covers a security-for-security exchange, which can dispose of an appreciated asset. Because the two cases are not distinguishable by label alone, and because a missing realized gain is harder to spot than an extra line, exchange trades on securities remain visible so you can review them.
