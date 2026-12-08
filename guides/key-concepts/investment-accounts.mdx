@@ -493,6 +493,43 @@ Excluded entries, pending transactions, and valuation entries do not count in an
 
 Setting the correct activity label on an entry is the primary way you control how it affects your portfolio return figures. An unlabeled deposit transaction with no in-scope transfer counterpart is classified as an external inflow and excluded from the investment return; a dividend labelled as a contribution would be counted as a cash flow in rather than as income. Use the activity label selector in the entry detail view to correct misclassified entries.
 
+## Income by security
+
+The income summary breaks down dividend and interest income by the security that paid it. This lets you see which holdings generated the most income in a period and understand what could not be attributed.
+
+### How attribution works
+
+Sure runs a grouped query over the same entries, classifier, currency conversion, and cut-off window that the daily return rows use. Income from a qualifying entry is attributed to a security as follows:
+
+- **Trade-shaped dividend** (qty 0, price 0): the security is taken from the trade's security column.
+- **Transaction-shaped dividend** (for example, entries from Trading 212 or SimpleFIN): the security ID is read from the provider-supplied `extra` metadata, using the same two keys that `Transaction#activity_security_id` reads.
+
+Entries without a usable currency conversion rate are excluded, as they are from the daily rows. Split-parent entries and entries outside the period cut-offs are also excluded.
+
+### Attributed and unattributed income
+
+Not every dividend names a security — some providers omit it, and some entries name a security ID that is not in your install. These amounts are reported as **unattributed**:
+
+```
+unattributed = total − attributed
+```
+
+The table always adds up to the income total. A reversal with no security produces a negative unattributed remainder, which is expected.
+
+Rows are sorted from largest to smallest, then by ticker for a stable order. The `amount_for` method accepts either a Security object or its ID.
+
+### What the income summary covers
+
+| Included | Excluded |
+| --- | --- |
+| Dividends and interest on securities | Fees |
+| Provider-supplied security metadata (`extra` keys) | Split-parent transactions |
+| Foreign-currency income converted at the payment date's rate | Entries outside the period cut-offs |
+| Entries from both trade-shaped and transaction-shaped imports | Entries with no usable currency rate |
+
+> [!NOTE]
+> Security attribution is not available for periods that include liability accounts.
+
 ## Portfolio returns: time-weighted vs. money-weighted
 
 Sure tracks two different return figures for your investments, because no single number answers every question about performance.
