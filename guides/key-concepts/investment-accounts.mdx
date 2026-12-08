@@ -145,7 +145,7 @@ Each security can be classified by asset class, sub-class, sector, industry, and
 
 **Sector and industry** hold the vocabulary your data provider supplies. Because different providers use different taxonomies, these fields accept any string rather than a fixed list.
 
-**Region** is derived from the security's country code against a list Sure owns, so it uses a closed vocabulary. No provider writes this field directly.
+**Region** is derived from the security's listing country against a list Sure owns, so it uses a closed vocabulary. No provider writes this field directly. A country that is only a family's search hint — recorded when the security could not be matched to a provider and the resolver saved the searched country as a placeholder — does not drive the region. Region is only derived once a provider confirms the listing country, or when the security's exchange is located in that country.
 
 **Classification source** records who set the classification:
 
