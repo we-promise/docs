@@ -302,7 +302,7 @@ If a rule was created on an older version of Sure and includes a condition type 
 
 Sure validates recognized resource and action types before saving. The supported resource type is `transaction`; action types must be registered transaction actions. The web rule form returns a 422 response when validation fails. Other callers receive errors through their own API or import interface; direct database writes can bypass model validation.
 
-This validation does not repair previously stored invalid types. If a legacy rule prevents the Rules page from loading, a maintainer must repair the stored rule through an administrative path that does not depend on that page before it can be edited normally.
+This validation does not repair previously stored invalid types. A rule with an unrecognized action type (for example, one written by a plugin or an older version of Sure) can still be opened for re-apply: the confirmation dialog opens normally, and the unknown action is left to the runner's existing failure handling rather than preventing the dialog from loading. If such a rule causes run failures, the error is recorded in the debug log at **Settings → Debug**.
 
 AI actions such as auto-categorize and auto-detect merchants remain valid on existing rules even when the AI provider is not configured. Their execution still depends on the available categorization and LLM providers; absence of a configured LLM does not make the action type invalid.
 
@@ -434,6 +434,8 @@ Rules run automatically during account syncs. You can also apply rules manually 
 **Apply All** runs every rule in the family — including inactive ones — so their transaction changes (category, merchant, tags, and so on) take effect. Inactive rules skip the email notification action only: matches seen while a rule is off are not recorded and no digest email is sent. When you switch a rule back on, those unrecorded matches are picked up on the next run.
 
 When you re-apply a single rule, Sure first runs all active rules above it in order before applying the selected rule. This means the result matches what the rule would produce during a full run — for example, a rename applied by a higher rule is visible to a categorization rule below it.
+
+When a rule uses AI actions and an AI feature is unavailable (for example, categorization is not configured), a warning appears in the confirmation dialog naming the specific features that will not run — for example, "AI will not run for: Categories". If only some AI actions are unavailable, the dialog still opens and the available actions run normally.
 
 ## Transaction splits API
 
