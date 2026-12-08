@@ -435,6 +435,18 @@ Rules run automatically during account syncs. You can also apply rules manually 
 
 When you re-apply a single rule, Sure first runs all active rules above it in order before applying the selected rule. This means the result matches what the rule would produce during a full run — for example, a rename applied by a higher rule is visible to a categorization rule below it.
 
+## Create transaction API
+
+`POST /api/v1/transactions` requires `read_write` scope and write access to the target account. The endpoint returns specific error codes rather than a generic server error when the account lookup fails:
+
+| Status | Error code | Cause |
+| --- | --- | --- |
+| `403 Forbidden` | `forbidden` | The account exists and you can see it, but your share does not include write access (read-only or read-write share without full control). Nothing is created. |
+| `404 Not Found` | `not_found` | The `account_id` does not match any account accessible to your family, or it belongs to another family. |
+| `422 Unprocessable Entity` | `validation_failed` | Missing required fields, an invalid `nature`, or an unrecognised tag, category, or merchant id. |
+
+Who can create a transaction has not changed: owner and full-control shares work as before. Only the error response for blocked attempts changed from `500` to `403` or `404`.
+
 ## Transaction splits API
 
 The API exposes a nested resource for managing transaction splits programmatically:
