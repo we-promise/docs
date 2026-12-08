@@ -497,6 +497,20 @@ Setting the correct activity label on an entry is the primary way you control ho
 
 Sure tracks two different return figures for your investments, because no single number answers every question about performance.
 
+### How currency conversion works in daily returns
+
+Each day's change in family-currency value is split into a local component and an FX component. The local component covers flows, market moves, and revaluations, all converted at the **previous day's exchange rate**. The FX component is the closing local balance multiplied by the rate change that day.
+
+A journalled position priced in a foreign currency (for example, a journal entry in USD inside an EUR account that belongs to a GBP family) goes through two conversion steps instead of one:
+
+1. The holding's foreign currency converts into the **account's currency** at the exchange rate for the holding row's own date, matching the rate Balance uses when it moves the balance.
+2. The account's currency then converts into the **family's currency** at the previous day's rate, the same step every other flow takes.
+
+Before this two-step approach, all three journal FX laterals (`journal_fx`, `journal_prior_fx`, and `carry_fx`) converted directly at `date - 1`, which left the returns engine reading a different amount than the balance actually moved. The corrected conversion means the portfolio return figures align with the balance movements you see in the app.
+
+If an exchange rate is missing at either step, the day is flagged (`rate_missing`) rather than calculated with an incorrect rate.
+
+
 **Time-weighted return (TWR)** measures what the investments themselves did. It strips out the effect of your cash flow timing — when you added money or withdrew it — so you can compare your portfolio against a benchmark on equal terms.
 
 **Money-weighted return (MWR)** measures what you, the investor, got. It is the internal rate of return (IRR) of your actual cash flows: money you put in is negative, money you took out or the terminal value of the portfolio is positive. Two investors holding the same fund over the same year, one of whom bought most of their position the week before a large fall, did not have the same year — MWR captures that difference.
