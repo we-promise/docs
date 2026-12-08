@@ -468,7 +468,7 @@ Eligible trades and transactions in investment or crypto accounts are assigned o
 | **External outflow** | Money or assets leaving the scope (a withdrawal) |
 | **Income** | A dividend or interest payment |
 | **Fee** | An account fee or commission |
-| **Internal** | A buy, sell, reinvestment, sweep, exchange, or a transfer whose other leg sits inside the same scope |
+| **Internal** | A buy, sell, reinvestment, sweep, exchange, a cash-settled contribution or withdrawal trade, or a transfer whose other leg sits inside the same scope |
 
 Classification considers the entry type, activity label, transaction kind, attached transfer fees, and whether a transfer counterpart falls inside the scope being measured. A transfer between two of your brokerage accounts is **internal** when you are looking at your whole portfolio, but **external** (an outflow from one account and an inflow to the other) when you are looking at either account on its own.
 
@@ -485,11 +485,13 @@ Activity labels map to flow classes as follows:
 | Sweep In | Internal |
 | Sweep Out | Internal |
 | Exchange | Internal |
-| Contribution | External by direction; a linked cash transaction is internal when its counterpart is in scope |
-| Withdrawal | External by direction; a linked cash transaction is internal when its counterpart is in scope |
-| Transfer | Internal if the other leg is in scope; external by direction otherwise |
+| Contribution | Trade: internal if cash-settled (qty × amount > 0); external by direction otherwise. Transaction: internal when its counterpart is in scope, external by direction otherwise. |
+| Withdrawal | Trade: internal if cash-settled (qty × amount > 0); external by direction otherwise. Transaction: internal when its counterpart is in scope, external by direction otherwise. |
+| Transfer | Trade: internal if the security counterpart is in scope; external by direction otherwise. Transaction: internal when its counterpart is in scope, external by direction otherwise. |
 
-Excluded entries, pending transactions, and valuation entries do not count in any class. Contribution and Withdrawal labels on trades use quantity direction; the linked-counterpart exception in the table applies to cash transactions. Attached transfer-fee transactions are classified as fees before their activity label is considered.
+A Contribution or Withdrawal **trade** is cash-settled when its quantity and amount have the same sign — the balance calculators treat this as a buy or sale of units for cash, so nothing crosses the scope boundary. An in-kind Contribution or Withdrawal (amount 0) or a cash-only one (qty 0) remains external by direction.
+
+Excluded entries, pending transactions, and valuation entries do not count in any class. Attached transfer-fee transactions are classified as fees before their activity label is considered.
 
 Setting the correct activity label on an entry is the primary way you control how it affects your portfolio return figures. An unlabeled deposit transaction with no in-scope transfer counterpart is classified as an external inflow and excluded from the investment return; a dividend labelled as a contribution would be counted as a cash flow in rather than as income. Use the activity label selector in the entry detail view to correct misclassified entries.
 
@@ -529,6 +531,44 @@ A cash flow series that changes sign more than once can have two rates that both
 
 > [!NOTE]
 > The money-weighted return display in the UI is coming in a follow-up release. The calculation engine described here is already in place.
+
+## How Sure builds the daily return series
+
+Sure computes performance by producing one row per calendar day for a set of investment accounts. Each day captures the information needed to calculate a daily return and to decompose it into its components.
+
+### What each day contains
+
+| Field | Description |
+| --- | --- |
+| Opening value | The previous day's closing value in the family currency |
+| Closing value | The portfolio value at end of day |
+| External flow | Deposits and withdrawals that crossed the scope boundary |
+| Composition flow | Value that entered or left the scope because an account joined or was removed mid-period |
+| Income | Dividends and interest received |
+| Fees | Account fees and commissions |
+| Market movement | Change from price movements, converted at the previous day's exchange rate |
+| Revaluations | Manual or provider-supplied valuation adjustments |
+| Currency effect | Change attributable to exchange-rate movements |
+
+### How flows are timed
+
+External flows and composition flows are start-of-day: they join the opening value in the denominator. This means depositing your own money does not register as a return — the denominator already includes the deposit before the numerator is measured.
+
+The daily return for the day is:
+
+```
+r(t) = closing_value / (opening_value + external_flow + composition_flow) − 1
+```
+
+### Currency conversion
+
+Each local component (flows, income, fees, market movement, revaluations) converts into the family currency at the **previous day's exchange rate**, not today's. The currency effect captures the remaining change from the rate moving between the two days. Together, all components sum exactly to the day's total change in family-currency value.
+
+When a currency pair has no rate at all, the day is flagged rather than converted at parity. A day whose denominator is zero or negative is suppressed: it contributes a return of zero and is listed separately so the gap in the calendar is visible.
+
+### Accounts entering and leaving the scope
+
+When an account joins mid-period, the value it brings in is recorded as a composition inflow — not as a return. When an account leaves the scope, the value it takes out is a composition outflow. This prevents the mechanical arrival or departure of an account from appearing as a gain or a loss in the series.
 
 ## Understanding Gains and Losses
 
