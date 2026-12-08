@@ -56,7 +56,23 @@ For balance and cash views, the opening point uses the recorded opening anchor b
 
 The same scoping applies to the 30-day sparkline shown in the sidebar for investment and crypto account groups.
 
-## Recording Trades
+### Family-wide portfolio chart history
+
+The portfolio value, holdings value, and gains charts aggregate data across all your investment and crypto accounts using a historical scope that covers active accounts and preserves the history of accounts you have since disabled or removed.
+
+**How disabled brokers are handled**
+
+When you disconnect or disable a broker, Sure keeps its historical data up to the day before you disabled it. That history continues to appear in your portfolio charts so the chart does not show an artificial drop at the moment you switched providers.
+
+If you add a newer broker that covers the same period, Sure uses the newer broker's data from the point it has records. The older broker's history fills in the gap before the new one's first activity. If the two overlap, the newer broker takes precedence.
+
+**Chart start date**
+
+The portfolio chart starts from the earliest date any account has real history — including history from manual entries and valuation-only accounts, which can extend further back than provider-synced data. If the period you select ends before any account has history, the chart returns no data rather than plotting zeros.
+
+**When the last point may differ from your live portfolio value**
+
+The chart's most recent point can differ from the live portfolio value shown in the summary row. This happens when a disabled account had a non-zero final balance: the chart includes that account's last known balance up to its cutoff, but the live value reflects only currently active accounts.
 
 Investment accounts support manual trade entry to track your buy and sell activity.
 
