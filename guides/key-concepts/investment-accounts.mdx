@@ -493,6 +493,35 @@ Excluded entries, pending transactions, and valuation entries do not count in an
 
 Setting the correct activity label on an entry is the primary way you control how it affects your portfolio return figures. An unlabeled deposit transaction with no in-scope transfer counterpart is classified as an external inflow and excluded from the investment return; a dividend labelled as a contribution would be counted as a cash flow in rather than as income. Use the activity label selector in the entry detail view to correct misclassified entries.
 
+### How journalled security transfers are valued in portfolio returns
+
+A Transfer-labelled trade **with no cash amount** is called a journal. This is the typical form a security takes when it arrives from a broker outside your portfolio scope — Questrade, for example, writes these with `price: 0, amount: 0`.
+
+Because the trade carries no cash amount, Sure cannot value it at its cash amount the way it values deposits and withdrawals. Instead, Sure values a journal as an external flow equal to `quantity × that day's holding price`, converted at the previous day's exchange rate. The same value is subtracted from the market component so the arriving position is not double-counted.
+
+The key outcomes of this approach:
+
+- A security moved into an account from an outside broker is now reflected as a signed external flow in your daily return series. Without this, the arriving position landed in closing value with nothing in the denominator, and a position worth half the account read as a 50% day.
+- A Transfer-labelled trade **that carries a cash amount**, and Contribution- or Withdrawal-labelled trades, still flow at their cash amount. This change affects only journals with no cash.
+
+**When a journal cannot be valued**
+
+If Sure cannot value a journal, it suppresses that day's return rather than producing a misleading figure:
+
+| Missing data | Result |
+| --- | --- |
+| No holding price on the trade date | Day suppressed |
+| No exchange rate available | Day suppressed |
+| No quantity recorded | Day suppressed |
+
+**Carrying a journal to its first priced day**
+
+An inbound journal (quantity > 0) whose trade date has no positive holding price is not silently dropped. Sure carries it forward to the first later day in the period on which the account holds a positive price for that security. It is booked as a flow at that price, converted at the previous day's rate, and taken out of market. The original trade date remains suppressed.
+
+A carried journal is capped at the quantity still held on the carry date and adjusted for any stock splits between the trade date and the carry date. If the carry date cannot be valued either (no rate, no quantity), that day is also suppressed.
+
+Journals suppressed only for a missing rate or quantity are not carried. Outbound journals are not carried.
+
 ## Portfolio returns: time-weighted vs. money-weighted
 
 Sure tracks two different return figures for your investments, because no single number answers every question about performance.
