@@ -173,6 +173,37 @@ Tests function calling and response quality for the AI assistant.
 - `chat_golden_v1` - 50 samples
 - `chat_golden_v2` - routing and analytical tool scenarios; exercises CHAT classification (no tools), aggregate queries routed to `get_income_statement` / `get_balance_sheet`, and new analytical tool selection
 
+### Merchant enhancement
+
+Tests the AI's ability to find the website of a provider merchant from its name alone. The website is used to generate merchant logos and to deduplicate merchants that share a site, so a wrong website is more harmful than no answer.
+
+**Metrics:**
+- Accuracy
+- Precision (of the websites given, the share that were right)
+- Recall (of findable merchants, the share given a website)
+- Null accuracy (correctly returning null for private people, local businesses, and similar)
+- Wrong website count and rate
+- Not-bare-domain count (websites returned with a path or subdomain that would break deduplication)
+- Hard failures (a website given for a sample tagged `must_be_null`, such as a private person — fails the CI run regardless of overall accuracy)
+- Per-difficulty and per-tag breakdowns
+
+**Datasets:**
+- `merchant_enhancement_golden_v1` - 92 samples, covering global brands, regional brands, subsidiaries, local businesses, private persons, generics, bank text, and other categories
+
+**Running:**
+
+```bash
+bin/rails 'evals:run[merchant_enhancement_golden_v1,openai,gpt-4.1]'
+```
+
+**CI regression:**
+
+```bash
+EVAL_DATASET=merchant_enhancement_golden_v1 EVAL_MODEL=gpt-4.1 rake evals:ci_regression
+```
+
+The CI run fails on hard failures regardless of the accuracy threshold: any website given for a `must_be_null` sample (a private person or similar) is an unacceptable error.
+
 ### Naive Bayes categorizer
 
 The `naive-bayes` provider evaluates the family-trained Naive Bayes categorizer — the first stage of the auto-categorization cascade that runs before any paid provider sees a transaction. Pass `PROVIDER=bayes` to use the Bayes runner:
