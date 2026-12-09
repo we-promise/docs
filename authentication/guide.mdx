@@ -592,6 +592,16 @@ The time step is claimed atomically with a conditional database update, so two s
 
 Setting up or disabling two-factor authentication clears the recorded time step.
 
+### Desktop SSO origin validation
+
+The desktop app signs in through a one-time code exchange at `POST /sessions/desktop_exchange`. Sure now validates the `Origin` header on that request before the code is consumed:
+
+- If `Origin` is absent, the request is accepted (the desktop webview posts same-origin and may omit the header).
+- If `Origin` is present but does not exactly match the instance's own base URL, the request is refused and the code is left unclaimed, so the user can retry.
+- Lookalike origins (e.g. `http://www.example.com.evil.example` or the same host on a different port) are refused because the check requires an exact match.
+
+If you switch the desktop app to a different server mid-sign-in, the webview's origin changes and the exchange is refused. Starting the sign-in flow again resolves this.
+
 ### Issuer validation
 
 - OIDC identities store the issuer claim from ID token
