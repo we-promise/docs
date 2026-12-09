@@ -75,6 +75,12 @@ Every API response includes rate limit headers:
 Rate limiting only applies to hosted instances. Self-hosted deployments have no rate limit applied to API key requests.
 </Note>
 
+## Locale and timezone
+
+API responses use the authenticated user's saved locale for error messages and other user-facing strings. If the user has no saved locale, Sure checks the `Accept-Language` request header, then the family locale, then the app default. An `Accept-Language` value applies to that response only — it is not saved to the user's profile. Set a preferred language in **Settings → Preferences** to have it apply consistently to all API responses.
+
+Date-sensitive calculations — such as determining the current budget month — use the family's configured timezone. Set the family timezone in **Settings → Profile**.
+
 ## Exporting to Google Sheets
 
 The Reports section lets you fetch an updating transaction breakdown into Google Sheets using the `=IMPORTDATA()` formula and your API key.
