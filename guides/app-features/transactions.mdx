@@ -337,6 +337,14 @@ The **Is empty** and **Is not empty** operators do not require a value. The cond
 
 The tag condition supports all four select operators: **Equal to**, **Not equal to**, **Is empty**, and **Is not empty**. **Not equal to** matches transactions that do not carry the specified tag, including those with no tags at all. **Is not empty** matches any transaction that has at least one tag. When you combine multiple tag conditions with AND, each condition is evaluated independently, so a transaction with both tags will match correctly.
 
+### Condition groups
+
+The rule editor lets you nest conditions inside an **AND** or **OR** group. A group matches a transaction only when all of its sub-conditions match (AND) or when at least one sub-condition matches (OR).
+
+To add a group, click **Add condition group** in the rule editor and choose AND or OR. Add individual conditions inside the group as you would at the top level.
+
+To remove a group, click the trash icon on the group row. Removing a saved group also removes all of its sub-conditions when you save the rule. Removing an unsaved group discards it immediately without affecting any other saved conditions.
+
 ### Rule actions
 
 Rules can set:
