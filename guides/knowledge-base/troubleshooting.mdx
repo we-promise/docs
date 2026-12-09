@@ -607,6 +607,28 @@ When a user has access to many accounts (through family sharing or account group
   </Accordion>
 </AccordionGroup>
 
+## Principal-only loan balance stale after unlinking or rejecting a payment
+
+If a loan account that uses principal-only transfers shows a stale balance after you unlink or reject a matched payment, the loan was not re-synced when the transfer was removed.
+
+<AccordionGroup>
+  <Accordion title="What causes this issue?">
+    A loan with principal-only transfers replays a linked payment as principal only and an unlinked payment as a full instalment with interest deducted. Auto-matching re-synced the loan when it linked a payment, but unlinking a transfer (`DELETE /transfers/:id`) or rejecting a match (`PATCH status=rejected`) did not. The loan kept the principal-only replay until something else triggered a sync, so the balance appeared incorrect in the meantime.
+  </Accordion>
+
+  <Accordion title="How was it fixed?">
+    When a transfer is destroyed or its match is rejected, Sure now re-syncs each loan leg from the payment date. Only the loan leg is re-synced — the other account's balance does not depend on the link. If the loan already has a pending sync, Sure widens its window back to the payment date instead of creating a second sync.
+
+    This covers every removal path: unlinking from the transfers controller, rejecting a match, the auto-matches controller, the AI assistant's review and unmatch tools, and provider linkers such as Wise and Sharesight.
+
+    Upgrade to the latest release to get this fix. No configuration change is required.
+  </Accordion>
+
+  <Accordion title="What should I do if the balance is already stale?">
+    Trigger a manual sync on the loan account. Go to the account page and select **Sync now**, or go to **Settings → Providers** and sync the connected provider. The loan recalculates from the earliest affected payment date.
+  </Accordion>
+</AccordionGroup>
+
 ## Transactions disappear from income, spending, or budgets after a provider sync
 
 If one or more transactions vanish from your income, spending, or budget totals after a sync — without being deleted — one possible cause in older versions is a provider removing a transaction that was part of a confirmed transfer.
