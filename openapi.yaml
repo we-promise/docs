@@ -7659,7 +7659,9 @@ paths:
   "/api/v1/imports":
     get:
       summary: List imports
-      description: List all imports for the user's family with pagination and filtering.
+      description: List the family's imports the user can view, with pagination and
+        filtering. An import made from an account statement is as private as that
+        statement, so it is left out for users who cannot view the statement.
       tags:
       - Imports
       security:
@@ -7674,7 +7676,8 @@ paths:
       - name: per_page
         in: query
         required: false
-        description: 'Items per page (default: 25, max: 100)'
+        description: 'Items per page (default: 25, max: 100; larger values are capped
+          at 100)'
         schema:
           type: integer
       - name: status
@@ -7687,6 +7690,7 @@ paths:
           - pending
           - complete
           - importing
+          - cancelled
           - reverting
           - revert_failed
           - failed
@@ -7703,6 +7707,7 @@ paths:
           - MintImport
           - ActualImport
           - YnabImport
+          - MonarchImport
           - CategoryImport
           - RuleImport
           - MerchantImport
@@ -7716,6 +7721,12 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/ImportCollection"
+        '422':
+          description: invalid filter
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
     post:
       summary: Create import
       description: Create a new import from raw CSV content, inline Sure NDJSON content,
@@ -7741,7 +7752,8 @@ paths:
                 - "$ref": "#/components/schemas/ErrorResponse"
                 - "$ref": "#/components/schemas/ErrorResponseWithImportId"
         '422':
-          description: validation error or publish rejection
+          description: validation error, publish rejection, invalid_import_type, or
+            unsupported_type (MonarchImport)
           content:
             application/json:
               schema:
@@ -7780,15 +7792,29 @@ paths:
                   - PdfImport
                   - QifImport
                   - SureImport
-                  description: Import type (defaults to TransactionImport)
+                  description: Import type (defaults to TransactionImport when omitted).
+                    MonarchImport is created in the web app and the API refuses it
+                    with 422 unsupported_type. Any other type outside this list returns
+                    422 invalid_import_type.
                 account_id:
                   type: string
                   format: uuid
-                  description: Account ID to import into
+                  description: Account ID to import into. Must be an account the API
+                    user can write to
                 publish:
-                  type: string
-                  description: Set to "true" to automatically queue for processing
-                    if configuration is valid
+                  anyOf:
+                  - type: boolean
+                    nullable: true
+                  - type: integer
+                    enum:
+                    - 0
+                    - 1
+                  - type: string
+                    pattern: "^\\s*([Tt][Rr][Uu][Ee]|[Ff][Aa][Ll][Ss][Ee]|[01])\\s*$"
+                  description: 'true to queue the import for processing if its configuration
+                    is valid: true or false (also 1 or 0, any case); null is the same
+                    as leaving it out. Any other value returns 422 and creates no
+                    import.'
                 date_col_label:
                   type: string
                   description: CSV imports only. Header name for the date column
@@ -7891,15 +7917,29 @@ paths:
                   - PdfImport
                   - QifImport
                   - SureImport
-                  description: Import type (defaults to TransactionImport)
+                  description: Import type (defaults to TransactionImport when omitted).
+                    MonarchImport is created in the web app and the API refuses it
+                    with 422 unsupported_type. Any other type outside this list returns
+                    422 invalid_import_type.
                 account_id:
                   type: string
                   format: uuid
-                  description: Account ID to import into
+                  description: Account ID to import into. Must be an account the API
+                    user can write to
                 publish:
-                  type: string
-                  description: Set to "true" to automatically queue for processing
-                    if configuration is valid
+                  anyOf:
+                  - type: boolean
+                    nullable: true
+                  - type: integer
+                    enum:
+                    - 0
+                    - 1
+                  - type: string
+                    pattern: "^\\s*([Tt][Rr][Uu][Ee]|[Ff][Aa][Ll][Ss][Ee]|[01])\\s*$"
+                  description: 'true to queue the import for processing if its configuration
+                    is valid: true or false (also 1 or 0, any case); null is the same
+                    as leaving it out. Any other value returns 422 and creates no
+                    import.'
                 date_col_label:
                   type: string
                   description: CSV imports only. Header name for the date column
