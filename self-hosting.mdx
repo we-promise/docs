@@ -957,7 +957,7 @@ You can tune the AI status checks with these environment variables:
 | `AI_HEALTH_PROBE_TIMEOUT` | Per-request timeout in seconds for each live check | `5` |
 | `AI_HEALTH_PROBE_CACHE_TTL` | Seconds to cache probe results. Also deduplicates failure log entries | `60` |
 
-`AI_HEALTH_PROBE_TIMEOUT` is also configurable from the Settings UI without a restart. Go to **Settings → Self-Hosting**, scroll to the **Timeouts** section under AI Provider, and enter a value in the **Health Check Timeout in Seconds** field. The environment variable takes precedence over the UI setting when set to a positive value. Raise this value if PDF text or vision probes time out with a cloud model like gpt-4.1 — the PDF probes do a full extraction round trip that can take longer than the 5-second default, even when real PDF imports succeed.
+`AI_HEALTH_PROBE_TIMEOUT` is also configurable from the Settings UI without a restart. Go to **Settings → Self-Hosting**, scroll to the **Timeouts** section under AI Provider, and enter a value in the **Health Check Timeout in Seconds** field. The environment variable takes precedence over the UI setting when set to a positive value. When the field is locked by a positive env value, the Settings page shows that env value. Raise this value if PDF text or vision probes time out with a cloud model like gpt-4.1 — the PDF probes do a full extraction round trip that can take longer than the 5-second default, even when real PDF imports succeed.
 
 ### Config tab
 
@@ -1023,7 +1023,7 @@ You can configure the timeout in two ways:
 OPENAI_REQUEST_TIMEOUT=120   # raise for slow local models
 ```
 
-The minimum accepted value is 1 second. If both the environment variable and the UI setting are present, the environment variable wins.
+The minimum accepted value is 1 second. If both the environment variable and the UI setting are present, the environment variable wins. When the field is locked by the environment variable, the Settings page shows the value the runtime is using, not the stored setting.
 
 ### AI response timeout
 
@@ -1040,7 +1040,7 @@ You can configure the timeout in two ways:
 AI_RESPONSE_TIMEOUT=180   # raise for slow local models with multiple tool calls
 ```
 
-The minimum accepted value is 30 seconds. If both the environment variable and the UI setting are present, the environment variable wins.
+The minimum accepted value is 30 seconds. If both the environment variable and the UI setting are present, the environment variable wins. When the field is locked by the environment variable, the Settings page shows the value the runtime is using, not the stored setting.
 
 ### Extra HTTP headers for OpenAI-compatible requests
 
