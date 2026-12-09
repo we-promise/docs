@@ -59,6 +59,8 @@ If a DeFi position is fully unstaked or no longer returned by the API, its balan
 DeFi discovery runs during every wallet sync. New positions are added automatically and inactive positions are zeroed out.
 </Note>
 
+If DeFi discovery encounters an unexpected error, the entire DeFi refresh is marked as failed and the affected accounts are counted as unsuccessful in the sync result. The failure is recorded as a debug log entry visible under **Settings** > **Debug**, including the stage at which the error occurred, the affected wallet addresses, and the exception type.
+
 ## Connecting an exchange
 
 CoinStats supports syncing portfolios from centralized cryptocurrency exchanges:
