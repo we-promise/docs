@@ -186,4 +186,6 @@ The native coin is never affected, and anything already tracked keeps syncing re
 
 **Manage wallets says the history is incomplete.** The address has more transfers than one sync reads. Balances are unaffected. Raise `ONCHAIN_HISTORY_MAX_PAGES` if you need the full history and can afford the extra requests.
 
+**Two wallets sharing the same asset both synced at the same time and one failed.** When two on-chain syncs ran concurrently and both encountered a new asset with the same ticker for the first time, the slower sync could fail on a duplicate-ticker error. This race is resolved automatically — if the ticker was just created by the other sync, the asset is reused rather than re-created. If you see this error on a self-hosted instance that has not yet received the fix, retrying the sync manually is sufficient to clear it.
+
 **Balances are correct but nothing updates.** Every sync revalues all linked assets at the latest available price, even if the wallet did not move on chain. If the value still does not update, check **Settings → Providers** for the last sync time, and **Settings → Debug logs** filtered to the `onchain_wallet` provider for recorded failures.
