@@ -106,6 +106,12 @@ These tools appear only when the MCP user has opted into preview features under 
 
 These tools are designed for agents that maintain a document-backed record of a family's wealth over time.
 
+## Timezone and locale
+
+Each MCP request runs in the family's configured timezone and the authenticated user's saved locale. This means date-sensitive tools such as `get_budget` judge "today" and budget month boundaries by the family's clock, not UTC.
+
+If the user has no saved locale, Sure falls back to the `Accept-Language` request header, then the family locale, then the app default. An `Accept-Language` value is applied to that response only — it is not saved to the user's profile. Set a preferred language in **Settings → Preferences** to have it apply consistently to all MCP and API responses.
+
 ## Technical details
 
 Sure serves MCP over JSON-RPC 2.0 at the URL displayed in **Settings > MCP Server**. The endpoint supports `initialize`, `tools/list`, and `tools/call` over HTTP `POST` requests. MCP-compatible clients use this URL and handle browser-based sign-in and authorization with Sure.
