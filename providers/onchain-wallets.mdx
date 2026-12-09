@@ -144,13 +144,15 @@ The native coin is never affected, and anything already tracked keeps syncing re
 
 **A zero next to a token you know is worth something almost always means the provider does not list that token, not that the balance is wrong.** Check the quantity, which is read straight from the chain. Native coins (BTC, ETH, SOL, POL, XDAI) and large-cap tokens are the well-covered case.
 
-**DeFi positions are not seen at all.** Staked ETH, liquidity-pool tokens, lending positions, and Solana stake accounts are invisible. A wallet holding most of its value in a staking or lending protocol will report a fraction of it.
+**DeFi positions are not seen at all.** Staked ETH, liquidity-pool tokens, and lending positions are invisible. A wallet holding most of its value in a DeFi protocol will report a fraction of its true value. Solana natively staked SOL is an exception: Sure reads stake accounts and includes their balances in the SOL total.
 
 **Cosmos Hub records balance only, not transfers.** The balance includes spendable, delegated (staked), and unbonding ATOM. Sure’s Cosmos integration reads balance and staking endpoints without importing transfer history.
 
 **Bitcoin is one address at a time.** Extended keys (`xpub`, `ypub`, `zpub`) are not supported and are rejected as addresses. Most Bitcoin wallets are HD wallets where one extended key derives thousands of addresses — tracking a single address of such a wallet reports only that address's balance.
 
 **Solana token names depend on a token list.** RPC returns mints, not names, so names come from Jupiter's token search — and only for mints it reports as *verified*. Unverified or unknown mints keep a label built from their mint address and are tracked by quantity only. Names are cached for 24 hours per mint.
+
+**Solana transaction history supports version 0 and version 1 transactions.** Both share the same parsed shape, so both are read and recorded. If a transaction the node will not return — because it refuses the request or the ledger has been pruned — the history is marked incomplete rather than silently skipped, so a gap shows up as a truncated sync instead of an apparently complete one.
 
 **Polkadot tracks balance only.** Sure’s Polkadot integration reads the current DOT balance and does not import transfer history. The balance is free plus reserved, so staked DOT counts. Token assets on Polkadot Asset Hub (other than DOT itself) are not tracked.
 
