@@ -373,7 +373,7 @@ When the app cannot record a payment it shows an error message. Common reasons:
 - **Already applied** — the transaction is already applied to this bill. This can happen with a double submit or a stale browser tab.
 - **Missing exchange rate** — the transaction is in a different currency and no exchange rate is available for that date. Enter the amount explicitly to work around this.
 
-To remove a payment, use the unlink action in the payment history section of the drawer.
+To remove a payment, use the unlink action in the payment history section of the drawer. Unlinking a transaction-backed payment records a rejection for that bill and transaction pair, so the matching engine will not relink the same transaction to the same bill automatically. You can still attach the transaction again by hand; manual attachments bypass the rejection check. Payments recorded without a linked transaction (manual payments) have nothing to reject, so unlinking them leaves no rejection record.
 
 **Suggested payments** — the matching engine may automatically suggest a transaction for an open occurrence. You can confirm the suggestion to apply it or dismiss it. Dismissing a suggestion marks that transaction so it will not be suggested for the same bill again. Suggestions appear only for occurrences the overview currently lists; occurrences from ended bills or outside the visible window are not surfaced.
 
