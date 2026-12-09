@@ -161,6 +161,12 @@ Sure tracks your loan balance, which represents the remaining principal. As you 
 > [!TIP]
 > To track loan payments accurately, create a [transfer](./transfers.mdx) from your checking account to your loan account. This properly reflects the payment in both accounts.
 
+### How Sure syncs manual loan balances
+
+For manual amortizing loans with the loan preview on, Sure replays the full payment history from origination each time it calculates balances. This means the interest charged on each payment is based on what you actually owed at that point, not on a snapshot from a shorter sync window.
+
+The replay covers any loan that is amortizable, manually managed, and whose opening balance matches the loan's original principal on its origination date. Loans that don't meet those criteria continue to use the standard incremental calculation.
+
 ## Loan overview
 
 The **Overview** tab on a loan account shows a grid of summary cards and a repayment progress section.
