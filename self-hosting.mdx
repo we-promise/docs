@@ -38,10 +38,10 @@ cd ~/docker-apps/sure
 Download the sample compose file from the Sure repository:
 
 ```bash
-curl --fail --location --silent --show-error --output compose.yml https://raw.githubusercontent.com/we-promise/sure/main/compose.example.yml
+curl --fail --location --silent --show-error --output compose.yml https://github.com/we-promise/sure/releases/latest/download/compose.example.yml
 ```
 
-This creates a `compose.yml` file in your current directory with the default configuration.
+This fetches the compose file from the latest stable release, so it matches the `stable` image. The copy on `main` follows development and may require a newer image. This creates a `compose.yml` file in your current directory.
 
 ## Configuration
 
@@ -1244,9 +1244,9 @@ Sure ships a separate compose file for AI-related features: `compose.example.ai.
 
 ```bash
 # Download both compose files
-curl --fail --location --silent --show-error --output compose.yml https://raw.githubusercontent.com/we-promise/sure/main/compose.example.yml
-curl --fail --location --silent --show-error --output compose.ai.yml https://raw.githubusercontent.com/we-promise/sure/main/compose.example.ai.yml
-curl --fail --location --silent --show-error --output pipelock.example.yaml https://raw.githubusercontent.com/we-promise/sure/main/pipelock.example.yaml
+curl --fail --location --silent --show-error --output compose.yml https://github.com/we-promise/sure/releases/latest/download/compose.example.yml
+curl --fail --location --silent --show-error --output compose.ai.yml https://github.com/we-promise/sure/releases/latest/download/compose.example.ai.yml
+curl --fail --location --silent --show-error --output pipelock.example.yaml https://github.com/we-promise/sure/releases/latest/download/pipelock.example.yaml
 
 # Run with Pipelock (no local LLM)
 docker compose -f compose.ai.yml up -d
