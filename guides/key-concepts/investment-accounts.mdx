@@ -25,7 +25,25 @@ The holdings list shows a rounded share count for readability. When you open the
 
 The Investments panel on the dashboard and in reports aggregates your holdings by security across all investment accounts. If you hold the same security in multiple accounts — for example, Apple shares split between a brokerage and an IRA — Sure sums those positions into a single row rather than listing each account separately.
 
+The account cards on the Portfolio page follow the same order you set for your sidebar: name A–Z or Z–A, balance low-to-high or high-to-low, or manual drag-and-drop order. In manual order, Investment accounts appear before Crypto accounts, matching the sidebar's group arrangement. You can change your account order in **Settings → Preferences**.
+
 Portfolio weight shown in the top holdings table and in the allocation view is calculated as a percentage of your total portfolio value (including cash). Both views share the same denominator, so the same security always shows the same weight in both places.
+
+### Sorting the holdings table
+
+You can sort the holdings table by clicking any column header. The available sort columns are:
+
+- **Security** — alphabetical by name
+- **Value** — total current value, largest first by default
+- **Weight** — portfolio allocation percentage; ties in the rounded display weight break by the underlying value, so two rows showing the same percentage are still ordered consistently
+- **Return** — unrealized gain or loss
+- **Day change** — price change over the most recent trading day
+
+When you sort the table on a page you opened with a custom date range, the sort link keeps that range. Clicking a header does not reset the page to your default period.
+
+Within each row, positions across accounts are listed by value, largest first.
+
+Names sort by their base letter, ignoring case and accent marks, so "Épargne" appears with the E entries rather than after Z. Special characters (Æ, Œ, Ø, ß, Ł, and others) are treated as the letters they represent.
 
 ### Provider-synced holdings
 
