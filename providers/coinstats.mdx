@@ -129,3 +129,11 @@ This is why USD storage is the preferred approach and will remain the standard f
 - Subject to CoinStats API rate limits
 - All values are stored in USD (see currency storage approach above)
 - DeFi position discovery depends on CoinStats DeFi API coverage for each blockchain and protocol
+
+### Investment activity labels not available
+
+CoinStats does not provide activity labels for transactions — labels like Buy, Sell, and Dividend are not available from the CoinStats API. When you have linked accounts, Sure records a data quality warning in the sync summary to let you know. The warning reads:
+
+> Investment data from this provider is limited. Activity labels (Buy, Sell, Dividend) are not available, which may affect budget accuracy. Consider creating rules to exclude or categorize investment transactions.
+
+This warning does not indicate a sync failure. Your transactions and balances sync normally. To keep investment transactions from affecting your budget, create rules under **Settings > Rules** to exclude or categorize them by name pattern.
