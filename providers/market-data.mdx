@@ -125,7 +125,9 @@ You can tune the throttle with these environment variables:
 | Variable | Default | Description |
 | --- | --- | --- |
 | `TWELVE_DATA_MAX_REQUESTS_PER_MINUTE` | `7` | Maximum API credits consumed per minute |
-| `TWELVE_DATA_MIN_REQUEST_INTERVAL` | `1.0` | Minimum seconds between consecutive requests |
+| `TWELVE_DATA_MIN_REQUEST_INTERVAL` | `1.0` | Minimum seconds between consecutive requests; set to `0` to disable per-call pacing |
+
+A blank value or an invalid value for either variable is ignored and the default applies. Sure logs a warning naming the variable when it falls back.
 
 ### Tiingo
 
@@ -135,6 +137,14 @@ Tiingo provides end-of-day and intraday price data for US and international equi
 - **Coverage**: US stocks, international equities, ETFs, mutual funds
 - **API key**: Required — get one at [tiingo.com](https://www.tiingo.com)
 
+You can override the hourly request cap with an environment variable:
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `TIINGO_MAX_REQUESTS_PER_HOUR` | `1000` | Maximum API requests per hour |
+
+A blank value or an invalid value (non-positive, non-integer, or hex/scientific notation) is ignored and the default applies. Sure logs a warning naming the variable when it falls back.
+
 ### EODHD
 
 EODHD (End of Day Historical Data) provides end-of-day prices across 70+ global exchanges.
@@ -142,6 +152,14 @@ EODHD (End of Day Historical Data) provides end-of-day prices across 70+ global 
 - **Rate limits**: 20 API requests per day (free tier)
 - **Coverage**: 70+ exchanges worldwide, stocks, ETFs, mutual funds, bonds
 - **API key**: Required — get one at [eodhd.com](https://eodhd.com)
+
+You can override the daily request cap with an environment variable:
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `EODHD_MAX_REQUESTS_PER_DAY` | `20` | Maximum API requests per day |
+
+Setting this above 20 signals to Sure that you have a paid key. Sure uses that to extend how far back it fetches historical data. A blank value or an invalid value is ignored and the default applies. Sure logs a warning naming the variable when it falls back.
 
 #### Warsaw Exchange (GPW) securities
 
@@ -155,6 +173,14 @@ Alpha Vantage provides free stock, ETF, and technical data for global markets.
 - **Coverage**: Global stocks, ETFs, technical indicators
 - **API key**: Required — get one at [alphavantage.co](https://www.alphavantage.co)
 - **History**: Free tier returns approximately 100 trading days of historical data
+
+You can override the daily request cap with an environment variable:
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `ALPHA_VANTAGE_MAX_REQUESTS_PER_DAY` | `25` | Maximum API requests per day |
+
+A blank value or an invalid value is ignored and the default applies. Sure logs a warning naming the variable when it falls back.
 
 ### MFAPI
 
@@ -193,6 +219,14 @@ Mansa API provides current quote data for securities listed on the Nigerian Exch
 - **Coverage**: NGX (Nigerian Exchange) only
 - **API key**: Required — get one at [mansaapi.com](https://mansaapi.com)
 - **History**: The free tier returns today's quote only. Historical OHLCV data requires a paid Mansa Pro plan.
+
+You can override the daily request cap with an environment variable:
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `MANSA_MAX_REQUESTS_PER_DAY` | `100` | Maximum API requests per day |
+
+A blank value or an invalid value is ignored and the default applies. Sure logs a warning naming the variable when it falls back.
 
 <Note>
 Because the free tier has no historical endpoint, NGX holdings sync with today's price rather than building full price history. A date range that doesn't include today will return an error rather than empty data.
