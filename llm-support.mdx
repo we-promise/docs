@@ -24,6 +24,17 @@ Sure has two separate AI systems that operate independently. Understanding this 
 
 **Merchant detection (background)** — uses the preferred configured LLM provider (OpenAI-compatible or native Anthropic). Selecting Jev for categorization does not route merchant detection to Jev.
 
+### Data sent to the provider
+
+Each background feature sends a fixed set of transaction fields. No other account data, balances, or user information are included.
+
+| Feature | Data sent to provider |
+| --- | --- |
+| Auto-categorization | Transaction names, transaction notes, transaction amounts, whether each transaction is income or an expense, merchant names, your category names |
+| Merchant detection | Transaction names, transaction notes, transaction amounts, whether each transaction is income or an expense, merchant names |
+
+The consent screen in Sure shows these fields before you enable background AI for your family. A family admin can review the disclosure at any time in **Settings → Self-Hosting**.
+
 | Setting | Chat assistant | Auto-categorization | Merchant detection |
 | --- | --- | --- | --- |
 | `ASSISTANT_TYPE=builtin` (default) | Uses the LLM provider | Bayes first, then LLM provider or Jev | Uses the LLM provider |
