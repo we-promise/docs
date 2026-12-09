@@ -164,6 +164,10 @@ MFAPI is a free, open-source API for Indian mutual fund NAV (Net Asset Value) da
 - **Coverage**: Indian mutual funds only (BSE-listed schemes)
 - **API key**: Not required
 
+#### How NAV date lookup works
+
+When fetching a price for a specific date, Sure uses the most recent NAV that falls on or before the requested date, within a 7-day lookback window. If no such NAV exists — for example, the scheme launched after the requested date, or the lookback window contains only future-dated entries — the request fails with "No NAV found for scheme \<code\> on or before \<date\>". Sure never returns a later day's NAV for an earlier requested date.
+
 ### MOEX
 
 MOEX (Moscow Exchange) is a free provider for Russian-listed securities via the ISS public API. It requires no API key.
