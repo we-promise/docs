@@ -1,0 +1,74 @@
+---
+title: Retirement planning
+description: Track your FIRE number, progress towards financial independence, and your savings rate
+---
+
+Sure's retirement planner gives you a per-user view of the simple FIRE (Financial Independence, Retire Early) figures: an FI number, your progress towards it, and a derived savings rate.
+
+The plan is **per user, not per family**. Every figure is built from the accounts you count in your own finances, so each family member gets an independent view.
+
+## How it works
+
+### The FI number
+
+The FI number is the portfolio size that would fund your living costs in retirement at your chosen safe withdrawal rate.
+
+```
+FI number = annual living costs ÷ safe withdrawal rate
+```
+
+**Annual living costs** are the median monthly expense over the 12 whole calendar months before the reference date, multiplied by 12. Two categories are excluded from this figure because they represent money you will not need in retirement:
+
+- **Investment contributions** — money moved into investments is saving, not spending.
+- **Loan payments** — a loan ends when it is paid off, so the payment does not persist into retirement.
+
+If you have no recorded expenses in the lookback window, Sure cannot compute an FI number and shows no value.
+
+### Progress
+
+```
+Progress = current assets ÷ FI number
+```
+
+Current assets are the latest balances of your Depository, Investment, and Crypto accounts on or before the reference date, converted to your family currency at the exchange rate for that date. Property, vehicles, and other illiquid asset types are excluded because a safe withdrawal rate cannot be applied to them.
+
+If an account's currency has no exchange rate for the reference date, it is left out of the total and Sure shows how many accounts were excluded so the figure is not silently low.
+
+Progress can exceed 100% — that is what financial independence looks like.
+
+### Savings rate
+
+The savings rate feeds any future year-by-year projection. Sure derives one automatically from your income and expenses, or you can enter your own.
+
+**Derived savings rate:**
+
+```
+savings rate = (annual income - annual expenses) ÷ annual income
+```
+
+Both medians use all available history, not just the living-costs window. Annual expenses here **include** loan payments, because until a loan is paid off that money is not available for saving. The derived rate is clamped at zero — spending more than you earn does not produce a negative savings rate.
+
+**Manual savings rate:** Enter a percentage to override the derived figure. Leave the field blank to return to the derived rate.
+
+## Plan settings
+
+The retirement plan stores four settings:
+
+| Setting | Description | Default |
+|---|---|---|
+| Safe withdrawal rate | The percentage of the portfolio drawn each year in retirement | 4% |
+| Expected annual return | The expected growth rate of the portfolio (used by future simulation features) | varies |
+| Savings rate | Your target savings rate; blank means derive it from income and expenses | blank (derived) |
+| Retirement date | An optional target date (used by future simulation features) | none |
+
+Percent fields accept numeric input only. Non-numeric input is refused with an error rather than silently read as zero.
+
+`RetirementPlan.for(user)` loads the saved plan, or returns an unsaved plan with the column defaults if none exists yet. Opening the page never creates a database row on its own.
+
+## Notes and limitations
+
+- The reference date for balances and the living-costs window is today. Passing a past date retrieves historical balances, but the income and spending medians still use all history up to now, so a past date is not a historical forecast.
+- Accounts with no exchange rate on the reference date are excluded from the asset total. Sure reports the excluded count so the figure is transparent.
+- Investment contributions are excluded from the FI number's living-cost calculation regardless of your family's "Count investing as spending" setting. That setting affects budgets and cash-flow reports; the retirement planner treats contributions as saving in all cases.
+- The savings rate behind the savings-rate figure does **include** loan payments (unlike the FI number), because until a loan is paid off that money is not being saved.
+- The year-by-year simulation and compound-growth chart are planned for a subsequent release.
