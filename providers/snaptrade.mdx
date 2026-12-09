@@ -143,6 +143,21 @@ If SnapTrade reports an amount but no price, Sure derives the price from the rep
 
 When a trade cannot be imported — for example because SnapTrade omitted both quantity and amount — it is also recorded in the debug log with the reason, so support can identify the gap without requiring a full sync replay.
 
+### Split-fill deduplication
+
+Some brokers fill a single order in two lots and report both to SnapTrade as separate activities. Each copy carries the whole order's units and amount, which causes Sure to import the order twice — doubling the position and corrupting balance history.
+
+Sure detects and collapses these pairs automatically. Two BUY or SELL rows are treated as one order when all of the following match:
+
+- activity type, ticker, exchange, trade time, price, and amount are equal
+- one row's units are the other's units rounded or truncated to its own precision (rows with identical units are left alone, since two equal orders can legitimately share every other field)
+
+The full-precision row is imported. If you have already edited, locked, or excluded the earlier copy, Sure treats your version as authoritative and keeps it; the full-precision row is not imported alongside it.
+
+If the earlier copy is already stored and is superseded, Sure removes it after the replacement is confirmed in the account. If the earlier copy is the lot source of a sale, that sale is repointed to the replacement in the same operation. A removal that fails is logged as a sync error and counted in the sync summary; the rest of the sync continues.
+
+Rows with no trade time, a bare date, or a type other than BUY/SELL are not affected.
+
 ### Background activity import
 
 Fresh brokerage connections may take a little longer to finish importing activity history. Sure continues fetching account activity in the background after the initial connection when needed.
