@@ -592,6 +592,14 @@ The time step is claimed atomically with a conditional database update, so two s
 
 Setting up or disabling two-factor authentication clears the recorded time step.
 
+### Desktop SSO origin validation
+
+The desktop app completes sign-in by opening the system browser for OIDC, then exchanging the resulting single-use PKCE-bound code for a session inside the app's own webview. Because the webview cannot carry a CSRF token, Sure validates the HTTP `Origin` header on that exchange request instead.
+
+The rule is: a missing `Origin` is allowed (the webview submits a plain form with no cross-origin context), but any `Origin` value that is present must equal the instance's own base URL. A request whose `Origin` is anything else — a different server, a lookalike domain, or the literal value `null` — is refused before the code is claimed. The one-time code remains valid after a refusal, so the user can try again.
+
+This check applies only to the desktop code-exchange endpoint. The mobile and web OIDC endpoints are unaffected.
+
 ### Issuer validation
 
 - OIDC identities store the issuer claim from ID token
