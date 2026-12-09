@@ -50,6 +50,6 @@ title: "FAQ"
 
     Once rates are available — after configuring or re-enabling an exchange rate provider and triggering a sync — the previously skipped entries are included in the next balance calculation.
 
-    Holdings without a rate are still counted at a 1:1 rate to prevent phantom cash from appearing, and the occurrence is logged alongside the entry warning.
+    Holdings in a currency with no exchange rate are listed in the portfolio with their quantity and native cost, but their value and portfolio weight show as unavailable. Sure does not fall back to a 1:1 conversion, so your total portfolio value and allocation percentages are not distorted. See [Holdings without an exchange rate](/guides/key-concepts/investment-accounts#holdings-without-an-exchange-rate) for details on how each view handles unrated positions.
   </Accordion>
 </AccordionGroup>

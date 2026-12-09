@@ -27,6 +27,22 @@ The Investments panel on the dashboard and in reports aggregates your holdings b
 
 Portfolio weight shown in the top holdings table and in the allocation view is calculated as a percentage of your total portfolio value (including cash). Both views share the same denominator, so the same security always shows the same weight in both places.
 
+### Holdings without an exchange rate
+
+If you hold a security whose currency has no exchange rate to your family currency, Sure still lists the position rather than hiding it. The holding appears with its quantity and average cost in the native currency. Its value and portfolio weight show as unavailable because Sure does not fall back to a 1:1 conversion — a fictitious value would distort your total portfolio figures.
+
+The same applies to a position that has a quantity on record but no computed value.
+
+How this affects related views:
+
+- **Portfolio weight and allocation** — Unvalued positions are excluded from the weight denominator. All valued positions still sum to 100%.
+- **Dashboard top holdings and investment report** — Unvalued rows are listed with no amount or weight. When a security has some positions with a rate and others without, the value shown is the sum of the rated positions; a note indicates how many positions were left out.
+- **Average cost** — Covers every position with a known cost. If all positions convert to the family currency, the average is shown in that currency. If they share a single native currency but do not convert, the average is shown in that currency instead.
+- **Return, trend, and day change** — Calculated only from positions that could be priced. Unvalued positions do not contribute a zero; they are simply omitted from these figures.
+- **Account cash** — An account holding an unrated position carries no cash figure, so the position is not counted twice as cash.
+
+To resolve unavailable values, add or enable an exchange rate provider in **Settings → Self-Hosting** and trigger a sync. Once Sure has a rate for the currency pair, the position's value and weight appear automatically.
+
 ### Provider-synced holdings
 
 When a provider (such as SimpleFIN, SnapTrade, or CoinStats) imports your holdings, it delivers a snapshot of your positions on a specific day. Sure tracks which day each snapshot came from and only shows holdings from the **most recent provider import day** in investment views. Holdings from earlier snapshots are excluded so that stale positions do not appear alongside your current portfolio.
