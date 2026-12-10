@@ -529,6 +529,14 @@ REDIS_PASSWORD=your-redis-password
 
 If `REDIS_SENTINEL_HOSTS` is set but no valid hosts can be parsed from it, Sure falls back to `REDIS_URL` and logs a warning.
 
+### PgBouncer connection pooling
+
+Sure uses session-level Postgres advisory locks for several background operations, including serializing concurrent syncs of the same account, item, or family, as well as insight generation, FinanceKit downstream processing, and demo data refresh. Session-level locks require the database connection to stay open for the full duration of the operation.
+
+PgBouncer in **session mode** is compatible. PgBouncer in **transaction mode** is not: it can release the connection between statements, breaking the lock. If you run PgBouncer in transaction mode, background jobs that hold advisory locks will behave incorrectly — syncs may interleave and produce wrong or missing balances.
+
+Connect Sure directly to Postgres, or use PgBouncer in session mode.
+
 ### Analytics (PostHog)
 
 Sure can send product analytics events to a PostHog instance. This is off by default and only activates when `POSTHOG_KEY` is set.
