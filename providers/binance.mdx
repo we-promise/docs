@@ -107,9 +107,13 @@ Sure creates a daily holding record for each asset, including:
 - Price data from Binance market data
 - Valuations converted to your family's preferred currency
 
+Each asset resolves to its own USD-priced security. Wrapped tokens such as WETH are kept separate from their underlying asset (ETH). Previously, a provider search could match a trading pair such as BNBBRL for BNB, leaving trades priced in the wrong currency or attached to a security that could not be priced. That resolution path is no longer used when the crypto price provider is active.
+
 When Binance reports that an asset is no longer in your wallet, Sure removes it from today's holdings so your portfolio stays accurate. Assets are removed based on what the latest sync reports, not on individual price lookups — a temporary pricing outage does not cause a holding to disappear.
 
 If one of the Binance sources (spot, margin, or earn) is temporarily unavailable during a sync, Sure carries forward the last known positions for that source rather than treating the silence as an empty wallet. The held positions are refreshed as soon as that source responds again.
+
+If an asset symbol cannot be resolved to a security at all, Sure logs a warning to **Settings** > **Debug** once per account per day for that symbol. The holding is skipped for that sync and retried on subsequent syncs.
 
 ### Trade syncing
 
@@ -132,6 +136,12 @@ Trades are synced incrementally — only new trades are fetched on subsequent sy
 
 New Binance exchange accounts have a zero historical opening anchor, separate from the current balance imported from the provider. After importing entries, Sure moves that zero anchor to the day before the earliest entry only if it is not already earlier. Existing nonzero opening anchors are preserved.
 
+## Self-hosted instances
+
+Connecting Binance on a self-hosted instance automatically enables the crypto price provider (`binance_public`). This provider is required for direct asset resolution — without it, Sure falls back to a provider search, which can match a trading pair instead of the asset itself and cause incorrect pricing.
+
+If `SECURITIES_PROVIDERS` is set as an environment variable on your instance, make sure `binance_public` is included, or leave the variable unset so Sure can manage providers from the UI. See [market data providers](/providers/market-data) for details.
+
 ## Security
 
 ### Credential encryption
@@ -150,6 +160,10 @@ Sure only requires read permissions on your Binance API key. No withdrawal or tr
 All Binance API requests include a 30-second timeout to prevent hanging connections.
 
 ## Syncing
+
+### Legacy security repair
+
+If your account previously imported trades or holdings while the crypto price provider was inactive, those entries may have been stored against a trading-pair security (such as BNBBRL) or an offline fallback. On the first sync after the provider becomes active, Sure repairs those entries in a single pass — moving them to the asset's own security and removing duplicate holding rows. No manual action is needed.
 
 ### Manual sync
 
@@ -194,6 +208,10 @@ If balances are missing:
 4. Verify the account is linked in Sure
 
 If a source such as margin or Earn is temporarily unavailable, Sure preserves the last known positions for that source and logs the issue to **Settings** > **Debug** against the connection. Check there for details on any sync warnings.
+
+### Trades priced in the wrong currency
+
+If trades appear priced in a non-USD currency (such as BRL or ETH), the asset was previously resolved to a trading pair instead of its own security. After connecting Binance and running a sync with the crypto price provider active, Sure repairs affected trades automatically. If trades still show the wrong currency after a sync, check **Settings** > **Debug** for any warnings logged against the connection.
 
 ### Missing trades
 
