@@ -828,6 +828,70 @@ sh sure-backup recover backups/<version>/<backup>   # Restore into a new folder
 
 For create and restore, the script finds an existing `web` container and runs itself from that exact image with its volumes and database settings. The app must have been started at least once. Automatic version detection requires a valid runtime stamp or matching embedded version and schema metadata; otherwise it asks for `--version`.
 
+### Upgrading to PostgreSQL 18
+
+The current example Compose file runs PostgreSQL 18. Earlier versions ran PostgreSQL 16, and PostgreSQL 18 cannot read a PostgreSQL 16 data directory. Nothing changes for you until you change the `db` service in your own `compose.yml`:
+
+- **Keep running PostgreSQL 16:** leave your `db` service as it is. Updating Sure with `docker compose pull` does not touch it, and backups keep working.
+- **Move to PostgreSQL 18:** change the `db` service as described below, then run the upgrade command.
+
+Before you change it:
+
+- **Update Sure first, still on PostgreSQL 16.** The upgrade needs a Sure release whose image ships the PostgreSQL 18 tools: `docker compose run --rm --no-deps --entrypoint pg_dump web --version` should print 18 or newer. Set `SURE_IMAGE_TAG` to that release (or run `docker compose pull` if you follow `stable`) and run `docker compose up -d` once with your PostgreSQL 16 setup, so Sure migrates the database and records its version. Coming from 0.7.5 or older this step is required; the command stops and tells you if it was skipped.
+- **Check the free disk space.** The upgrade keeps the old data until you remove it, writes a backup, and restores a second copy, so it needs about 1.2 times the database's size free in the volume, plus room for the backup in `backups/` (or `BACKUP_DIR`). It checks this before it stops Sure.
+
+The image, the volume mount, and the `depends_on` of the `db` service change, and the `db-version-check` service is new. Copy them from [`compose.example.yml` on `main`](https://github.com/we-promise/sure/blob/main/compose.example.yml). The image is set once near the top and used by both services:
+
+```yaml
+x-db-image: &db_image postgres:18               # was postgres:16
+
+  db:
+    image: *db_image
+    depends_on:                                 # new: the guard runs first
+      db-version-check:
+        condition: service_completed_successfully
+    volumes:
+      - postgres-data:/var/lib/postgresql       # was /var/lib/postgresql/data
+```
+
+`db-version-check` runs before the database, from the same image, and checks that the data in the volume belongs to that PostgreSQL version. The `depends_on` block ensures `db` only starts after `db-version-check` exits successfully — without it, the guard runs alongside the database instead of before it and protects nothing. If you start Sure at this point without running the upgrade command, it stops with a message rather than letting PostgreSQL 18 start on (or beside) the old data. Your data is untouched.
+
+Run the upgrade from the folder with your `compose.yml`:
+
+```bash
+curl --fail --location --silent --show-error --output sure-backup https://raw.githubusercontent.com/we-promise/sure/main/bin/sure-backup
+sh sure-backup upgrade-postgres
+```
+
+It asks you to confirm that this PostgreSQL server is used only for Sure, then:
+
+1. Stops Sure and takes a full backup (kept under `backups/`, marked `pre-upgrade`, never pruned).
+2. Sets the PostgreSQL 16 data aside inside the same volume, in a `pg16-old` folder. Nothing is deleted.
+3. Starts PostgreSQL 18, restores the backup into it, and starts Sure.
+
+If the command fails or is interrupted before step 2, your data is unchanged but Sure stays stopped. Fix the problem and run the command again, or set the image and mount back to PostgreSQL 16 and run `docker compose up -d`. If it fails during step 2 or 3, it prints the commands that put the old data back. Until then `db-version-check` keeps the database from starting, and running `upgrade-postgres` again prints those recovery commands instead of upgrading.
+
+Once you are satisfied with the result, free the space:
+
+```bash
+docker run --rm -v <volume>:/v alpine rm -rf /v/pg16-old   # the upgrade command prints the volume name
+```
+
+**Going back to PostgreSQL 16**
+
+While `pg16-old` is still there, you can put the old database back. Anything written since the upgrade is not in it; restore a backup afterward to recover that data.
+
+```bash
+docker compose stop
+docker run --rm -v <volume>:/v alpine sh -c 'rm -rf /v/18 && mv /v/pg16-old/* /v/pg16-old/.[!.]* /v/ 2>/dev/null; rmdir /v/pg16-old'
+# In compose.yml set x-db-image back to postgres:16 AND the db mount back to /var/lib/postgresql/data
+docker compose up -d
+```
+
+<Warning>
+Change the image and the mount together. PostgreSQL 16 with the new mount, or PostgreSQL 18 with the old one, finds no database where it looks and starts an empty cluster.
+</Warning>
+
 ### Upgrading from the database-only backup service (v0.7.5)
 
 Sure v0.7.5 shipped a `backup` service that ran `bin/db-backup.sh` and uploaded database-only dumps via rclone. To upgrade to the full-instance backup service:
