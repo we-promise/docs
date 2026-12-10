@@ -21,6 +21,16 @@ Each holding tracks:
 
 The holdings list shows a rounded share count for readability. When you open the detail drawer for a holding, the **Shares** field displays the exact quantity with up to 8 decimal places, so you can see the precise position size for fractional shares or crypto holdings.
 
+### Filtering the portfolio page by account
+
+The portfolio page shows all your investment and crypto accounts combined by default. When you have more than one investment account, an account picker appears next to the period picker so you can narrow the page to a single account.
+
+Picking an account filters every section: the overview totals, performance figures, the return index, the value chart, holdings, and the account cards at the bottom all update to reflect only that account. The selection is carried in the URL (`?account_id=`), so it persists when you change the period or sort the holdings. It is not saved as a preference.
+
+The picker appears when you have more than one investment account, or whenever an account is currently selected. When the heading row is narrow, the two pickers wrap onto a second line.
+
+Selecting an account that does not belong to your portfolio (another family's account, a non-investment account, or a malformed id) is ignored; the unfiltered page is shown instead.
+
 ### Cross-account holdings roll-up
 
 The Investments panel on the dashboard and in reports aggregates your holdings by security across all investment accounts. If you hold the same security in multiple accounts — for example, Apple shares split between a brokerage and an IRA — Sure sums those positions into a single row rather than listing each account separately.
