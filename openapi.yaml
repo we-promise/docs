@@ -2634,6 +2634,7 @@ components:
       - total_count
       - linked_count
       - unlinked_count
+      - linked_account_ids
       properties:
         total_count:
           type: integer
@@ -2644,6 +2645,17 @@ components:
         unlinked_count:
           type: integer
           minimum: 0
+        linked_account_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+          uniqueItems: true
+          description: Sure account UUIDs accessible to the authenticated user that
+            are linked to this connection. An account may appear under multiple connections.
+            Unlinked connections return an empty array. Counts remain connection-wide
+            and may exceed the number of visible IDs when accounts are private or
+            linked to multiple connections.
     ProviderConnectionSyncLatest:
       type: object
       required:
@@ -8448,7 +8460,10 @@ paths:
       summary: Lists provider connection status summaries
       description: List safe provider connection status metadata for the authenticated
         user's family without exposing credentials, raw provider payloads, or raw
-        sync errors.
+        sync errors. Each connection includes accounts.linked_account_ids — unique,
+        sorted Sure account UUIDs accessible to the caller, including legacy Plaid
+        and SimpleFIN links. An account may appear under multiple connections. Unlinked
+        connections return an empty array.
       tags:
       - Provider Connections
       security:
