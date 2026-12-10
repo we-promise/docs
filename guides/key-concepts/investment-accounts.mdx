@@ -168,6 +168,18 @@ Sure applies a split at the open of its ex-date, before that day's trades. If yo
 
 Splits are applied from your account's start date through today. A split with a future ex-date takes effect when that date arrives — it is not applied early.
 
+### Manual splits and provider precedence
+
+Split data can come from two sources: a provider such as SnapTrade, or a split you record manually. Manual entries take precedence. When a provider supplies a split for a date where you have already recorded one manually, Sure keeps your manual entry. If the provider's terms differ from yours, Sure logs the discrepancy for support review but does not change what you entered.
+
+A provider-supplied split can replace another provider's split on the same ex-date. Only a manual entry cannot be overwritten by an automated source.
+
+### Holdings rebuild after a split
+
+When a split is recorded or changed, Sure queues a background job to rebuild the holdings and balances of every account that holds or has traded the security — across all families on the instance. The rebuild runs in each account's own time zone and re-applies any provider-reported balance overrides after recalculating.
+
+If an account has a sync actively running when the rebuild job starts, the job waits rather than rebuilding under the sync. It retries every 30 seconds for up to 20 attempts. If the sync is still running when the attempts are exhausted, the job schedules itself again five minutes later. A sync that is pending (not yet started) does not block the rebuild.
+
 ### Splits on provider-synced accounts
 
 When a provider snapshot is older than the ex-date, Sure carries the snapshot forward through any splits that occurred between the snapshot date and today before applying it to your portfolio. This ensures your current holdings reflect the correct post-split share count even when a sync is delayed or the provider's data is stale.
