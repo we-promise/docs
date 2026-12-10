@@ -11,11 +11,12 @@ See [Transaction history and import limits](/providers/transaction-history) for 
 
 Sure authenticates to Trade Republic using the same web login flow as the Trade Republic web app. After you confirm the login on your phone, Sure stores an encrypted session token and uses it for all future syncs. Your PIN or password is never stored. It is used only to start a new login session and is discarded immediately after. The credential is also filtered from request logs so it never appears in server-side log output.
 
-Sure discovers up to three accounts from your Trade Republic connection:
+Sure discovers up to four accounts from your Trade Republic connection:
 
 - **Portfolio account** — holds your securities positions (stocks, ETFs, bonds, private market instruments) and tracks their current value
 - **Cash account** — holds your Trade Republic cash balance and records deposits, withdrawals, card payments, interest, and dividends
 - **Crypto account** — holds your crypto positions and their trade history; created automatically once the portfolio holds or has traded crypto
+- **PEA account** — a French Plan d'Épargne en Actions (equity savings plan); created automatically when Trade Republic reports a tax-wrapper account pair on your connection
 
 ## Logging in
 
@@ -45,7 +46,7 @@ Use the QR login if you prefer not to enter your PIN or password in Sure, or if 
 4. After a successful login, click **Sync** to discover your accounts
 5. Once the sync finishes, click **Set up accounts** to link the discovered accounts to Sure accounts
 
-Sure discovers a Portfolio account and a Cash account for every connection. If your portfolio holds or has traded crypto, a Crypto account is also discovered and shown in the account setup flow.
+Sure discovers a Portfolio account and a Cash account for every connection. If your portfolio holds or has traded crypto, a Crypto account is also discovered and shown in the account setup flow. If your Trade Republic account includes a PEA, a PEA account is discovered and shown as well.
 
 If you already have a manual investment account in Sure, you can link the discovered Trade Republic portfolio account to it instead of creating a new one. A Crypto provider account can be linked to an existing Crypto (exchange) or Investment account.
 
@@ -64,6 +65,7 @@ If you complete a login and Sure detects that the Trade Republic account is alre
 | Portfolio | Investment | Securities positions (excluding crypto once the Crypto account is linked) and their current value |
 | Cash | Depository | Cash balance, deposits, withdrawals, card payments, interest, dividends |
 | Crypto | Crypto (exchange) | Crypto positions and trade history; only created when the portfolio holds or has traded crypto |
+| PEA | Investment (pea subtype) | PEA positions, PEA cash balance, and PEA-specific activity; only created when Trade Republic reports a tax-wrapper account pair |
 
 The portfolio account subtype follows the non-crypto assets held. Sure maps Trade Republic's portfolio categories to account subtypes:
 
@@ -112,13 +114,28 @@ Until you link the Crypto provider account to a Sure account, crypto positions a
 - Crypto trade history (buys, sells, round-up settlements) moved over from the portfolio once the Crypto account is linked
 - Trades the user has not edited are moved automatically; edited trades stay on the Portfolio
 
-When all three accounts are linked:
+### PEA account
+
+The PEA (Plan d'Épargne en Actions) account is a single Investment account that holds both positions and cash for the PEA. It is created automatically the first time a sync detects a tax-wrapper account pair on your Trade Republic connection.
+
+- PEA securities positions with quantities and market values
+- PEA cash balance
+- PEA trade history (buys and sells)
+- PEA funding transfers: each `PEA_DEPOSIT_DEBIT` event books as a contribution on the PEA and a matching withdrawal on the primary Cash account
+- Dividends, fees, and other activity booked on the PEA cash account
+
+The first time the PEA account is linked, Sure refetches the full timeline once so that any PEA trades previously recorded on the primary Portfolio account are moved to the PEA. Trades you edited on the primary account are preserved and not moved. While that one-time backfill is running, the PEA receives its events normally and the primary timeline is not trimmed.
+
+If a sync cannot reach the account pairs data, the PEA keeps its last known positions and cash balance and continues to receive timeline events routed by the cash account number recorded from the previous sync.
+
+When all three main accounts and the PEA are linked:
 
 - Non-crypto buy and sell trades are recorded on the Portfolio account. Each trade also produces a corresponding entry on the Cash account: buys appear as uncategorized investment contributions and sale proceeds appear as funds movements.
 - Crypto buys, sells, and round-up settlements are recorded on the Crypto account. Each trade produces a corresponding Cash entry linked to it as a confirmed transfer.
 - Cash movements (deposits, withdrawals, card payments, interest, dividends) are recorded on the Cash account only.
 - Saveback events and Stock Bonus events are recorded as Portfolio trades only, with no cash leg on either account.
 - Round Up events produce a trade on whichever account holds the position (Portfolio or Crypto) and a corresponding cash outflow linked by a confirmed transfer.
+- PEA trades, dividends, fees, and cash activity are recorded on the PEA account. PEA funding transfers (`PEA_DEPOSIT_DEBIT`) appear as a withdrawal on the primary Cash account and a contribution on the PEA.
 
 ## Trade names
 
@@ -246,3 +263,5 @@ If the panel shows a rate-limit or outage alert, wait a moment and then click **
 - **Session expiry**: Trade Republic login sessions expire after 24 hours and may require login sooner if the server revokes the session. A new login is required once the session ends.
 - **Unpriced positions**: Some securities (particularly private market instruments) may not have a current price available from Trade Republic.
 - **No options or derivatives**: Derivative instruments are not imported.
+- **One PEA per connection**: Trade Republic allows at most one PEA per login. Sure reflects this — only one PEA account is created per Trade Republic connection.
+- **PEA is France-only**: The PEA is a French tax wrapper. It appears only on French Trade Republic accounts.
