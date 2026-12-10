@@ -103,6 +103,8 @@ These tools appear only when the MCP user has opted into preview features under 
 | `create_bill` | Create a bill, subscription, installment plan, or income schedule; confirm key details with the user before calling |
 | `update_bill` | Update one bill's configuration; amount changes apply from today forward and status accepts `active` or `paused` |
 | `record_bill_payment` | Record a partial or full payment against a bill's open occurrence |
+| `prepare_trade_import` | Map a broker's trade CSV to a pending trade import using automatic column mapping and date-format detection. Reports the mapping, detected separator and date format, invalid rows with row numbers, and a sample of parsed rows. The import is left pending — no entry, trade, or security is written until it is published from the Imports page |
+| `suggest_security_classification` | Propose an asset class, sub-class, sector, and region for held securities. Records a proposal for a person to approve; securities classified by hand or locked are skipped |
 
 These tools are designed for agents that maintain a document-backed record of a family's wealth over time.
 
