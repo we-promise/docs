@@ -122,10 +122,34 @@ This is why USD storage is the preferred approach and will remain the standard f
 
 - **Normalized charts**: Investment charts are automatically normalized and linked across all CoinStats accounts
 
+## Sync errors and warnings
+
+When a sync completes, Sure reports any refresh failures in the provider sync summary so you can see exactly what succeeded and what did not.
+
+### Wallet balance refresh failed
+
+If the CoinStats bulk wallet fetch fails (for example, when you have reached the 406 credits limit), Sure keeps the last known balances and records the following warning in the sync summary:
+
+> Wallet balances could not be refreshed from CoinStats. Existing balances were kept.
+
+No balance data is lost. The sync still completes and existing wallet snapshots are preserved until the next successful refresh.
+
+### DeFi position refresh failed
+
+If the DeFi refresh fails for one or more wallets, Sure records a warning per affected wallet:
+
+> DeFi positions could not be fully refreshed for `<blockchain>:<masked address>`. Some positions may be out of date.
+
+If the failure prevented Sure from determining which wallets were in scope (for example, an unexpected error during wallet discovery), a single summary warning is shown instead:
+
+> DeFi positions could not be fully refreshed. Some positions may be out of date.
+
+In both cases, the sync completes. Existing DeFi position balances are preserved and the error appears in the provider sync summary. Wallet addresses are masked in all warnings and debug logs.
+
 ## Limitations
 
 - CoinStats integration is currently in beta
 - Requires a valid CoinStats API key
-- Subject to CoinStats API rate limits
+- Subject to CoinStats API rate limits and credits limits
 - All values are stored in USD (see currency storage approach above)
 - DeFi position discovery depends on CoinStats DeFi API coverage for each blockchain and protocol
