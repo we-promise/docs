@@ -312,6 +312,10 @@ If Sure didn't automatically match a transfer:
 - The dates may be too far apart
 - You can manually create a transfer to link them
 
+### Transfer not rematched after unlinking or rejecting
+
+When you unlink or reject a transfer, the freed transactions are not automatically rematched right away. Syncs started by saving or editing a transaction use a date window, so they only look for new matches around that date. The freed transactions are picked up on the next full sync, which runs daily. If you need the transactions rematched sooner, edit either transaction to trigger a sync around its date, or manually create a transfer to link them.
+
 ### Wrong Transfer Type
 
 If a transfer is categorized incorrectly:
