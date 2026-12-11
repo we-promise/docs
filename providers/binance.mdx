@@ -111,6 +111,16 @@ When Binance reports that an asset is no longer in your wallet, Sure removes it 
 
 If one of the Binance sources (spot, margin, or earn) is temporarily unavailable during a sync, Sure carries forward the last known positions for that source rather than treating the silence as an empty wallet. The held positions are refreshed as soon as that source responds again.
 
+#### Quote handling during outages
+
+Each asset is priced once per sync using the same quote for both the account total and individual holdings, so the two figures always agree.
+
+Sure tries to price each asset with a live USD quote against USDT, BUSD, or FDUSD. When a live quote is unavailable, Sure falls back to the most recent known quote — either from the previous sync or from the security's stored price — provided it is no more than seven days old. This means a temporary Binance market data outage does not cause holdings to drop to zero or be treated as sold.
+
+Quotes older than seven days are not reused, so a delisted asset does not keep its last price indefinitely.
+
+If no usable quote exists at all for an asset, the holding is still imported with its reported quantity and a price of zero. Sure records a warning in **Settings** > **Debug** for that asset once per day until a quote becomes available again.
+
 ### Trade syncing
 
 Sure syncs your spot trade history, including:
@@ -207,9 +217,9 @@ If trades are missing:
 
 If a sold asset continues to appear in your portfolio, manually trigger a sync. Sure removes holdings that Binance no longer reports as part of the wallet during each sync.
 
-### Stale rate warnings
+### Holdings show zero value
 
-If you see stale rate warnings on certain holdings, this means Sure couldn't find a recent exchange rate for that asset. This can happen with low-liquidity tokens.
+If a holding shows a zero value, Sure could not find a usable quote for that asset — no live price was available from Binance, and no quote from the previous seven days exists in the stored price history. Check **Settings** > **Debug** for a warning entry showing which asset is affected. The warning is recorded once per day per asset. The holding will show its correct value again once Binance resumes quoting the asset or a price within the seven-day window becomes available.
 
 ### Account linking issues
 
