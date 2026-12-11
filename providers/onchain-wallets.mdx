@@ -29,7 +29,7 @@ Because a transfer is not an acquisition, Sure cannot know what the asset cost y
 
 On-chain data sources report **quantities, not values**. Prices come from Sure's market data providers, and the only provider that can quote bare crypto symbols is **Binance public** (keyless).
 
-If no crypto-capable market data provider is enabled, every on-chain wallet is tracked by quantity and **valued at zero**. This is by far the most common support report for this feature, and it is a settings issue rather than a sync failure.
+If no crypto-capable market data provider is enabled, on-chain wallets are tracked by quantity and **valued at zero**, except EVM tokens that can fall back to the indexer's own price (see "Limitations"). Native coins, other tokens, and transfer cost basis still require a provider. This is by far the most common support report for this feature, and it is a settings issue rather than a sync failure.
 
 The settings panel and the linking modal both warn you before you link anything, and on a self-hosted instance an admin can fix it from the warning itself with **Enable crypto prices** — that adds `binance_public` to the enabled providers and leaves the others alone. Otherwise, enable it under **Settings → Self hosting → Market data providers**, or set `SECURITIES_PROVIDERS` to a comma-separated list including `binance_public`.
 
@@ -58,6 +58,7 @@ This is separate from tracking ETH as an investment holding. An account denomina
 | Optimism | Blockscout (`optimism.blockscout.com`) | No | `BLOCKSCOUT_OPTIMISM_URL` |
 | Polygon | Blockscout (`polygon.blockscout.com`) | No | `BLOCKSCOUT_POLYGON_URL` |
 | Gnosis | Blockscout (`gnosis.blockscout.com`) | No | `BLOCKSCOUT_GNOSIS_URL` |
+| Avalanche C-Chain | Routescan (`api.routescan.io`) | No | `ROUTESCAN_AVALANCHE_URL` |
 | Solana | Public JSON-RPC (`api.mainnet-beta.solana.com`) | No | `SOLANA_RPC_URL` |
 | Solana token names | Jupiter token search (`lite-api.jup.ag`) | No | `SOLANA_TOKEN_LIST_URL` |
 | Polkadot | Parity Asset Hub Sidecar (`polkadot-asset-hub-public-sidecar.parity-chains.parity.io`) | No | `POLKADOT_SIDECAR_URL` |
@@ -122,7 +123,8 @@ All the default endpoints are free and shared, so they throttle. Per sync, per a
 | Network | Requests per sync |
 |---|---|
 | Bitcoin | 1 + up to 10 history pages |
-| EVM | 1 summary + up to 10 pages of transfers + up to 10 pages of token transfers |
+| EVM (non-Avalanche) | 1 summary + up to 10 pages of transfers + up to 10 pages of token transfers |
+| Avalanche C-Chain | 1 balance + up to 10 pages of token balances + up to 10 pages of transfers + up to 10 pages of token transfers |
 | Solana | ~2 + up to 25 transaction reads |
 | Polkadot | 1 (balance only) |
 
@@ -136,13 +138,24 @@ Raise both caps with `ONCHAIN_HISTORY_MAX_PAGES` (default 10, maximum 200). The 
 
 Real addresses are airdrop dumping grounds: a well-known Ethereum address holds close to 8,000 ERC-20 tokens. One read surfaces at most **200 tokens** per address, settable with `ONCHAIN_MAX_TOKENS_PER_ADDRESS` (maximum 5,000).
 
-The native coin is never affected, and anything already tracked keeps syncing regardless. On EVM networks the tokens kept are ranked by the market cap the indexer reports, so real assets survive the cap and airdrops fall off the end.
+The native coin is never affected, and anything already tracked keeps syncing regardless. On EVM networks the tokens kept are ranked by the market cap the indexer reports, then by holding value where it reports a price but no market cap (Routescan on Avalanche), so real assets survive the cap and airdrops fall off the end. Avalanche's token list is itself paginated: when it stops on the page cap, a tracked token missing from the pages read keeps its last known balance rather than being zeroed.
 
 ## Limitations
 
 **Only tokens the crypto price provider quotes get a value, and it quotes by symbol.** Valuation goes through a `CRYPTO:<SYMBOL>` ticker, and a symbol is not a token's identity — its contract is. In practice the provider covers major assets and little else: measured on a real Ethereum address, of its ten largest token positions it quoted two. The other eight — including holdings worth roughly $406,000, $141,000 and $74,000 — showed a value of zero while their quantities were tracked correctly.
 
-**A zero next to a token you know is worth something almost always means the provider does not list that token, not that the balance is wrong.** Check the quantity, which is read straight from the chain. Native coins (BTC, ETH, SOL, POL, XDAI) and large-cap tokens are the well-covered case.
+**A zero next to a token you know is worth something almost always means the provider does not list that token, not that the balance is wrong.** Check the quantity, which is read straight from the chain. Native coins (BTC, ETH, SOL, POL, XDAI, AVAX) and large-cap tokens are the well-covered case. On EVM networks, an unlisted token can fall back to the indexer's own price (see below).
+
+**Fallback on EVM networks: the indexer's own price.** The EVM indexer (Blockscout, or Routescan on Avalanche) reports a USD price per token alongside balance data. When neither the crypto price provider nor an imported price has ever quoted a token (for example, stETH on Binance), that price is stored as today's **provisional** price for the token and used to value the holding. Provider quotes always take precedence: provisional prices are replaced as soon as the provider returns a real quote, so a token the provider starts listing switches to provider prices automatically, and a token it quoted once keeps its last provider price rather than the indexer's. A few caveats apply:
+
+- Only today's price is known, so the value history of such a token starts the day it was first synced — earlier days stay at zero rather than being guessed.
+- While the wallet does not change, the price is read once a day, on the first sync of the day; a sync that sees the wallet change stores the latest price with it; a day the indexer could not be read keeps the last known price instead of restamping it.
+- Transfers are still priced only from provider data, so their cost basis stays display-only until a real quote appears.
+- The indexer's price is rounded to 4 decimal places; a token whose price rounds to zero (below 0.00005 USD), or is too large to store (10^15 USD or more), stays unpriced.
+- Securities are shared by symbol across networks and families: two different tokens with the same symbol share one price record.
+- Solana mints are not covered by this fallback.
+
+The indexer's price is kept outside the change digest, so an idle wallet stores it at most once a day per token and assets valued this way are revalued on sync when their price moves, even with no on-chain change.
 
 **DeFi positions are not seen at all.** Staked ETH, liquidity-pool tokens, lending positions, and Solana stake accounts are invisible. A wallet holding most of its value in a staking or lending protocol will report a fraction of it.
 
@@ -164,9 +177,9 @@ The native coin is never affected, and anything already tracked keeps syncing re
 
 ## Troubleshooting
 
-**Every wallet shows a value of zero.** Either no crypto-capable market data provider is enabled, or your family currency is not USD and no exchange rate provider is configured. Both are covered above, and the linking UI says which one applies.
+**Every wallet shows a value of zero.** Either no crypto-capable market data provider is enabled, or your family currency is not USD and no exchange rate provider is configured. Both are covered above, and the linking UI says which one applies. Without a crypto provider, only EVM tokens that have an indexer price (see "Limitations") can still show a value.
 
-**One token shows zero while the others in the same wallet are fine.** The price provider does not quote that token. Pricing is by symbol and covers major assets, so long-tail tokens are tracked by quantity and valued at zero.
+**One token shows zero while the others in the same wallet are fine.** The price provider does not quote that token. Pricing is by symbol and covers major assets, so long-tail tokens are tracked by quantity and valued at zero. On EVM networks the indexer's own price is used as a fallback when it has one (see "Limitations"); a token neither of them prices is tracked by quantity and valued at zero.
 
 **A Bitcoin balance is much lower than my wallet app shows.** You are tracking one address of an HD wallet. See "Limitations" above.
 
