@@ -118,6 +118,14 @@ If you see separate holdings for what should be one position — for example, BT
 
 If a currency like EUR or USD appears in your holdings list, the balance was imported before Sure began excluding fiat from the holdings snapshot. Current imports skip fiat holdings. This does not guarantee removal of fiat holding records already stored by an older import.
 
+### Balance chart shows cash spent but no asset bought on the day of a trade
+
+The nightly sync writes a snapshot of your Kraken holdings dated the moment it runs, usually early in the morning. If you buy or sell a crypto asset later that same day, the snapshot records your cash balance after the trade but before the new holding is counted. The chart then shows the cash gone with nothing received until the next day's snapshot.
+
+Sure now detects when a trade, spend, receive, deposit, or withdrawal of a crypto asset happened after the snapshot was written, and drops that day's snapshot for the affected asset. The day's holdings are then recalculated from the trade history instead, so the chart reflects both sides of the trade correctly. Staking rewards, wallet transfers, and fiat moves are not counted as qualifying activity. Snapshot rows you have locked are left unchanged.
+
+This correction runs automatically on each sync. No re-import or manual action is needed.
+
 ### Trade quantities or cash amounts look slightly off
 
 Kraken can charge a trade's fee in either the base asset (for example, BTC on a BTC/USD buy) or the quote currency. When the fee comes out of the base asset, TradesHistory reports the gross quantity with no indication that units were taken as a fee.
