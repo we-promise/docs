@@ -122,6 +122,12 @@ This is why USD storage is the preferred approach and will remain the standard f
 
 - **Normalized charts**: Investment charts are automatically normalized and linked across all CoinStats accounts
 
+## Disabled accounts
+
+Accounts you disable or mark for deletion are excluded from every sync. Sure skips fetching balances, transactions, and DeFi positions for those accounts. This means disabled accounts no longer consume CoinStats API credits.
+
+The filter applies to both wallet accounts and DeFi position accounts — only accounts that are visible on your balance sheet are included in each sync.
+
 ## Limitations
 
 - CoinStats integration is currently in beta
