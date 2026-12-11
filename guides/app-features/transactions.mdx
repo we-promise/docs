@@ -452,6 +452,8 @@ Amounts use the same sign convention as the transaction endpoints: positive for 
 
 Read requests need read scope and access to the account. Split writes need `read_write` scope and owner or full-control permission on the account. Use `amount_decimal` from the split response for exact amounts; inputs are rounded to four decimal places before checking their sum. See the [OpenAPI spec](https://docs.sure.am/openapi.yaml) for full request and response schemas.
 
+The assistant and any connected MCP client can also split and unsplit transactions using the `split_transaction` and `unsplit_transaction` tools. These tools accept positive part amounts (magnitudes) rather than signed amounts, and each part inherits the original transaction's direction. See the [MCP tools reference](/development/mcp#create-update-and-import) for full parameter details.
+
 ## Bill allocations
 
 When a transaction has been applied to one or more bill occurrences, an **Applied to** section appears at the bottom of the transaction detail view. Each entry shows the bill name (linked to the bill's detail page), the amount applied, and the due date of the occurrence.
