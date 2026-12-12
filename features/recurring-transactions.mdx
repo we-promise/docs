@@ -490,6 +490,24 @@ Each section reports `items`, `count`, and `truncated` (capped at 20 items). The
 
 Only manually declared income series (bill type `income`) define pay periods. Automatically detected bank inflows do not.
 
+**`get_recurring_transactions`** — lists all detected and manually created recurring series (subscriptions, salaries, recurring bills, and transfers) with expected amounts and next expected dates. Accepts optional filters:
+
+| Filter | Description |
+|---|---|
+| `status` | Series lifecycle: `active` (default), `inactive`, or `all` |
+| `upcoming_within_days` | Only include items whose next expected date falls within this many days (1–365). Overdue items appear only in unwindowed calls. |
+
+Reading a row: `amount` is the signed expected amount — income series (such as a salary) carry a negative amount. The `classification` field on each row says `"income"` or `"expense"`, matching the same field returned by `get_transactions`.
+
+The response includes two separate currency totals, each excluding transfer series (money moving between the user's own accounts):
+
+- `totals_by_currency` — sums the expected amounts of active expense series only (amount ≥ 0), reported as positive amounts. Use this to answer "how much recurring spend do I have?".
+- `income_totals_by_currency` — sums the expected amounts of active income series, reported as positive amounts. Use this to answer "how much recurring income do I have?".
+
+Income is never netted against spend. If no income series are active, `income_totals_by_currency` is an empty object.
+
+The list is capped at 200 rows; `truncated: true` signals when the full set exceeds that limit. The totals are always computed over the complete filtered scope, not just the displayed rows, so a truncated list never reports a partial sum.
+
 ### Write tools
 
 All write tools confirm their arguments strictly and return a clear error rather than guessing at ambiguous input.
