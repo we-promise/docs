@@ -1,0 +1,115 @@
+---
+title: "Retirement planner"
+description: "Project your portfolio year by year, track your financial independence number, and choose which accounts fund your plan in Sure"
+---
+
+# Retirement planner
+
+The retirement planner projects your portfolio year by year from today to the age you plan to. It calculates your financial independence (FI) number from your actual spending, shows how your savings rate measures up, and runs a Monte Carlo simulation to show the probability that the money lasts.
+
+<Note>
+The retirement planner requires preview features to be enabled. Go to **Settings → Preferences** and turn on **Enable preview features** to access it.
+</Note>
+
+## Opening the planner
+
+Navigate to **Plan → Retirement planner** from the main navigation. If you have not saved any settings yet, the planner opens with defaults you can adjust.
+
+## Settings
+
+Open **Settings** (the gear icon in the top right of the planner page) to configure the plan. Settings are saved per user, not per family.
+
+### Funding accounts
+
+By default, the plan draws on all cash, investment, and crypto accounts you count in your finances. The **Fund the plan from** list lets you pick a specific subset instead.
+
+- Tick the accounts your plan should draw on.
+- With no accounts ticked, the plan uses all eligible accounts — the same as the default behavior.
+- Only accounts you count in your own finances appear in the list; accounts belonging to other family members you have not shared are excluded.
+- When you save, the selected accounts replace the previous selection. A failed save leaves no accounts linked.
+
+### Core settings
+
+| Setting | What it does |
+| --- | --- |
+| Safe withdrawal rate (%) | The share of your portfolio you plan to live on each year. 4% is the common rule of thumb. |
+| Expected annual return (%) | Your yearly compound return before inflation. |
+| Savings rate (%) | Leave blank to derive it automatically from your tracked income and spending. Enter a value to override it. |
+| Retirement date | The plan counts you as retired from 1 January of this date's year. |
+
+### Year-by-year planner
+
+| Setting | What it does |
+| --- | --- |
+| Plan to | **Retire on my retirement date** projects from your retirement date. **Retire as early as the money allows** (FIRE mode) finds the earliest year the money lasts. |
+| Year of birth | Used to show your age at each point in the plan. |
+| Plan to age | The age the plan runs to. |
+| Inflation (%) | Used to express future values in today's money. |
+| Return volatility (%) | How far a year's return typically strays from the expected one. 12% is roughly a balanced portfolio. |
+| Confidence target (%) | The minimum probability of success the Monte Carlo simulation targets when finding the earliest FIRE retirement year. |
+
+## Financial independence number
+
+Your FI number is the portfolio size at which your safe withdrawal rate covers your living costs. It is calculated from your median monthly spending over the last 12 whole months, leaving out loan payments and investment contributions.
+
+The summary at the top of the planner shows:
+
+- Your FI number and how it is calculated
+- Your current portfolio value across all funding accounts
+- How far along you are as a percentage
+- Your savings rate, either derived from your income and spending or the value you set
+
+If no spending is tracked yet, the FI number cannot be calculated and the planner prompts you to add some spending first.
+
+## Year-by-year projection
+
+The projection table shows your portfolio at the end of each year, with columns for:
+
+- **Paid in** — contributions from your savings rate
+- **Taken out** — withdrawals from spending and income streams
+- **Growth** — investment return for the year
+- **End of year** — portfolio value at year end
+- **In today's money** — the same value adjusted for inflation
+
+All figures are on expected returns, not a forecast. Returns are before tax. Growth uses a single yearly rate across all your funding accounts.
+
+### Milestones
+
+The planner marks key milestones in the projection:
+
+| Milestone | Meaning |
+| --- | --- |
+| 25% / 50% / 75% of FI number | Intermediate progress points |
+| Financial independence | The year your portfolio reaches your FI number |
+| Coast FI | The year your savings alone, with nothing more added, would grow to your FI number by the end of the plan |
+
+## Monte Carlo simulation
+
+The Monte Carlo section shows the probability that the money lasts to the end of the plan, running thousands of simulated market paths. It includes:
+
+- **Chance the money lasts** — the share of simulations in which the money holds out
+- **If the worst years come first** — the same simulations with each scenario's worst returns moved to the start of retirement
+- **Earliest retirement at target confidence** — for FIRE mode, the earliest year that meets your confidence target
+- A heatmap showing success probability across different expected return and savings rate combinations
+
+The simulation uses yearly returns that vary around your expected return with the volatility you set, independently each year.
+
+## Spending and income streams
+
+Streams are the spending and income lines that drive your plan year by year. Sure seeds your plan with your living costs and loan repayments the first time you save your settings.
+
+You can add, edit, or remove streams from the **Spending and income** section at the bottom of the planner.
+
+| Stream type | Meaning |
+| --- | --- |
+| Spending | A recurring expense from the given year to the end year |
+| Income | A recurring income source, such as a pension |
+| One-off | A single payment in the from year |
+
+Each stream can be set to rise with inflation or kept as a fixed amount. The FI number is worked out from your actual spending, so changing a stream moves the plan projection but does not change that number.
+
+## Missing exchange rates
+
+If an account or stream is in a currency with no exchange rate available for today, it is left out of the plan and the planner shows a warning. The warning counts how many accounts or streams are excluded.
+
+A missing rate for a stream is noted in the year-by-year table alongside the affected line.
