@@ -90,7 +90,11 @@ Sure maps Trading 212 cash transaction types to the following labels:
 
 ## Multi-currency accounts
 
+Trading 212 reports a currency on each item it sends to Sure. Sure uses that reported currency for trades, cash transactions (deposits, withdrawals, interest, fees), and dividends. Items without a reported currency fall back to the account currency you configured.
+
 If your Trading 212 account holds instruments listed in a different currency from your account currency, Sure books each trade in the instrument’s currency. It derives a trade-level exchange rate when a usable net wallet value is available in the account currency; otherwise no trade-level rate is recorded. For example, a EUR-account holder buying a USD stock will see the trade recorded in USD with a rate derived from the wallet movement when those values are available.
+
+The same logic applies to cash transactions and dividends. For example, EUR interest received in a CHF account is imported with the EUR amount in EUR, not relabelled as CHF. If a cash transaction or dividend had already been imported under the wrong currency before this fix, the next sync corrects it automatically, unless the entry has been edited, import-locked, or excluded. Protected entries keep their existing currency and can be corrected manually in the entry editor.
 
 Sure also converts prices for instruments quoted in pence (GBX) — such as London-listed stocks — to pounds (GBP) to match the convention used by market data providers.
 
