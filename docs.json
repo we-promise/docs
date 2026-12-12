@@ -141,7 +141,8 @@
             "openapi": "/openapi.yaml",
             "pages": [
               "GET /api/v1/accounts",
-              "GET /api/v1/accounts/{id}"
+              "GET /api/v1/accounts/{id}",
+              "PATCH /api/v1/accounts/{id}"
             ]
           },
           {

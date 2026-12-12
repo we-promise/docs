@@ -11,11 +11,12 @@ See [Transaction history and import limits](/providers/transaction-history) for 
 
 Sure authenticates to Trade Republic using the same web login flow as the Trade Republic web app. After you confirm the login on your phone, Sure stores an encrypted session token and uses it for all future syncs. Your PIN or password is never stored. It is used only to start a new login session and is discarded immediately after. The credential is also filtered from request logs so it never appears in server-side log output.
 
-Sure discovers up to three accounts from your Trade Republic connection:
+Sure discovers up to four accounts from your Trade Republic connection:
 
 - **Portfolio account** — holds your securities positions (stocks, ETFs, bonds, private market instruments) and tracks their current value
 - **Cash account** — holds your Trade Republic cash balance and records deposits, withdrawals, card payments, interest, and dividends
 - **Crypto account** — holds your crypto positions and their trade history; created automatically once the portfolio holds or has traded crypto
+- **PEA account** — available for French customers who hold a Plan d'Épargne en Actions; synced as a separate investment account with its own positions, cash, and trade history
 
 ## Logging in
 
@@ -64,6 +65,15 @@ If you complete a login and Sure detects that the Trade Republic account is alre
 | Portfolio | Investment | Securities positions (excluding crypto once the Crypto account is linked) and their current value |
 | Cash | Depository | Cash balance, deposits, withdrawals, card payments, interest, dividends |
 | Crypto | Crypto (exchange) | Crypto positions and trade history; only created when the portfolio holds or has traded crypto |
+| PEA | Investment (PEA subtype) | French Plan d'Épargne en Actions — positions, cash, and trade history in a tax-advantaged wrapper |
+
+### PEA account
+
+French Trade Republic customers who hold a PEA (Plan d'Épargne en Actions) get a separate investment account in Sure for their PEA positions and cash. Sure reads the PEA from Trade Republic's `accountPairs` websocket topic and routes each timeline event to the correct account using the cash account number.
+
+PEA deposits appear on both sides: a withdrawal on the primary cash account and a contribution on the PEA account. If the first sync after setup detects stored trades on the wrong account, Sure moves them automatically to the PEA account. User-edited trades remain where they are.
+
+If the PEA account information is temporarily unavailable during a sync, the PEA account keeps its last known positions and cash.
 
 The portfolio account subtype follows the non-crypto assets held. Sure maps Trade Republic's portfolio categories to account subtypes:
 
