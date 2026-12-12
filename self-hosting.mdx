@@ -1377,6 +1377,42 @@ The button is disabled when there is no current registration, APNs is unconfigur
 | **Could not enqueue** | Check Sidekiq and Redis availability, then retry after the 30-second cooldown |
 | **Expired without final result** | The request outlived the send window; check worker connectivity and request a fresh test |
 
+## Browser push notifications
+
+Browser Web Push (VAPID) works on both managed and self-hosted installations. It delivers proactive insight notifications to desktop browsers and installed PWAs without requiring a native app. It is a separate preview feature from iOS APNs push and does not require an Apple Developer account.
+
+To enable browser push on a self-hosted instance, make sure you have run all pending database migrations and then configure the VAPID key pair using one of the two methods below. When an environment variable is set it takes precedence over any value stored in the app, and the corresponding field is disabled in the UI.
+
+### Configure with environment variables
+
+Set the following variables for both the `web` and `worker` services:
+
+| Variable | Description |
+| --- | --- |
+| `WEB_PUSH_VAPID_PUBLIC_KEY` | URL-safe Base64 public VAPID key |
+| `WEB_PUSH_VAPID_PRIVATE_KEY` | URL-safe Base64 private VAPID key — keep server-side only |
+| `WEB_PUSH_VAPID_SUBJECT` | Operator contact URI, such as `mailto:operator@example.com` or an HTTPS URL |
+
+Generate the key pair once using `WebPush.generate_key` from a Rails console. Use the same pair on all web and worker processes, and across deploys. Never commit the private key.
+
+### Configure from the app (no shell required)
+
+If you prefer not to use environment variables, go to **Settings → Self-Hosting → Browser notifications** and select **Generate key pair**. The private key is stored encrypted in the instance settings. The contact URI defaults to your instance URL, or to the administrator's `mailto:` address when the request arrives over plain HTTP (for example, behind a TLS-terminating proxy).
+
+Regenerating the key pair requires users to re-enable browser notifications on their devices.
+
+The **Generate key pair** button is unavailable while either key environment variable is set.
+
+### Enable notifications as a user
+
+1. Turn on **Enable preview features** under **Settings → Preferences**.
+2. Select **Enable this device** in **Browser notifications** under **Settings → Preferences**.
+3. Use **Test this device** to confirm delivery.
+
+On iPhone and iPad, use Safari's **Share → Add to Home Screen**, open the installed app, sign in, and enable notifications there. Web Push requires iOS/iPadOS 16.4 or later.
+
+The app must be served over HTTPS. Workers must be able to reach the browser push services over outbound TLS on port 443: `fcm.googleapis.com`, `updates.push.services.mozilla.com`, subdomains of `push.apple.com`, and subdomains of `notify.windows.com`.
+
 ## Getting help
 
 If you find bugs or have feature requests:
