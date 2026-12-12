@@ -443,12 +443,12 @@ The API exposes a nested resource for managing transaction splits programmatical
 | --- | --- | --- |
 | `GET /api/v1/transactions/:transaction_id/split` | `read` | Return the child transactions of a split. Returns 404 when the transaction has not been split. |
 | `POST /api/v1/transactions/:transaction_id/split` | `read_write` | Split a transaction for the first time. Children must sum exactly to the parent amount. |
-| `PATCH /api/v1/transactions/:transaction_id/split` | `read_write` | Replace all children of an existing split. The previous children are deleted and the new ones are created. |
+| `PATCH /api/v1/transactions/:transaction_id/split` | `read_write` | Replace all children of an existing split. The previous children are deleted and the new ones are created. Send each child in full, including its `notes`, `merchant_id`, and `tag_ids`. |
 | `DELETE /api/v1/transactions/:transaction_id/split` | `read_write` | Unsplit a transaction. The children are deleted and the parent is restored. |
 
 A split-child transaction ID resolves to its parent, so you can address either transaction to reach the split resource.
 
-Amounts use the same sign convention as the transaction endpoints: positive for expenses, negative for income. This differs from the web split editor, which handles sign conversion internally.
+Each child in the request body accepts an optional `notes` field (a string; blank values are stored as empty). Non-string values return a 422 `invalid_notes` error. Amounts use the same sign convention as the transaction endpoints: positive for expenses, negative for income. This differs from the web split editor, which handles sign conversion internally.
 
 Read requests need read scope and access to the account. Split writes need `read_write` scope and owner or full-control permission on the account. Use `amount_decimal` from the split response for exact amounts; inputs are rounded to four decimal places before checking their sum. See the [OpenAPI spec](https://docs.sure.am/openapi.yaml) for full request and response schemas.
 
