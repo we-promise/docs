@@ -1,14 +1,14 @@
 ---
 title: On-chain wallets
-description: Track self-custody Bitcoin, EVM, Solana, Polkadot, and Cosmos Hub wallets by public address — no keys required.
+description: Track self-custody Bitcoin, EVM, Solana, Polkadot, and Cosmos SDK wallets by public address — no keys required.
 ---
 
-Sure can track wallets you hold the keys to — Bitcoin, six EVM networks, Solana, Polkadot, and Cosmos Hub — from their **public addresses only**. Nothing is signed, no key or seed phrase is ever entered, and no API key is required for any chain.
+Sure can track wallets you hold the keys to — Bitcoin, six EVM networks, Solana, Polkadot, and six Cosmos SDK chains — from their **public addresses only**. Nothing is signed, no key or seed phrase is ever entered, and no API key is required for any chain.
 
 See [Transaction history and import limits](/providers/transaction-history) for initial sync defaults, history limits, and options for older transactions.
 
 <Note>
-Cosmos Hub (ATOM) tracks balance only — spendable plus staked plus unbonding. Sure’s Cosmos integration does not request transaction history, so no transfers are imported.
+Cosmos SDK chains (Cosmos Hub, Osmosis, Injective, dYdX, Neutron, and Celestia) track balance only — spendable plus staked plus unbonding. Sure’s Cosmos integration does not request transaction history, so no transfers are imported.
 </Note>
 
 ## What gets tracked
@@ -61,7 +61,12 @@ This is separate from tracking ETH as an investment holding. An account denomina
 | Solana | Public JSON-RPC (`api.mainnet-beta.solana.com`) | No | `SOLANA_RPC_URL` |
 | Solana token names | Jupiter token search (`lite-api.jup.ag`) | No | `SOLANA_TOKEN_LIST_URL` |
 | Polkadot | Parity Asset Hub Sidecar (`polkadot-asset-hub-public-sidecar.parity-chains.parity.io`) | No | `POLKADOT_SIDECAR_URL` |
-| Cosmos Hub | Public Cosmos SDK REST (`cosmos-rest.publicnode.com`) | No | `COSMOS_REST_URL` |
+| Cosmos Hub | publicnode (`cosmos-rest.publicnode.com`) | No | `COSMOS_REST_URL` |
+| Osmosis | publicnode (`osmosis-rest.publicnode.com`) | No | `OSMOSIS_REST_URL` |
+| Injective | publicnode (`injective-rest.publicnode.com`) | No | `INJECTIVE_REST_URL` |
+| dYdX | publicnode (`dydx-rest.publicnode.com`) | No | `DYDX_REST_URL` |
+| Neutron | Polkachu (`neutron-api.polkachu.com`) | No | `NEUTRON_REST_URL` |
+| Celestia | publicnode (`celestia-rest.publicnode.com`) | No | `CELESTIA_REST_URL` |
 
 Every override expects the base URL of a compatible instance, without a trailing slash — useful if you run your own indexer or node, or if a public endpoint rate limits you.
 
@@ -124,6 +129,7 @@ All the default endpoints are free and shared, so they throttle. Per sync, per a
 | Bitcoin | 1 + up to 10 history pages |
 | EVM | 1 summary + up to 10 pages of transfers + up to 10 pages of token transfers |
 | Solana | ~2 + up to 25 transaction reads |
+| Cosmos SDK (all chains) | 3 (balance, staking delegations, unbonding) |
 | Polkadot | 1 (balance only) |
 
 History is capped by default at 10 pages per source and at 25 transactions for Solana. Wallets with more history than that keep their **current balance correct** — balances come from an address summary, never from history — but their oldest transfers are not imported.
@@ -146,7 +152,7 @@ The native coin is never affected, and anything already tracked keeps syncing re
 
 **DeFi positions are not seen at all.** Staked ETH, liquidity-pool tokens, lending positions, and Solana stake accounts are invisible. A wallet holding most of its value in a staking or lending protocol will report a fraction of it.
 
-**Cosmos Hub records balance only, not transfers.** The balance includes spendable, delegated (staked), and unbonding ATOM. Sure’s Cosmos integration reads balance and staking endpoints without importing transfer history.
+**Cosmos SDK chains record balance only, not transfers.** The balance includes spendable, delegated (staked), and unbonding amounts for each chain’s native coin. Sure’s Cosmos integration reads balance and staking endpoints without importing transfer history. Injective and dYdX use 18-decimal native coins (INJ and DYDX). Staking rewards paid in a different denomination (such as dYdX’s USDC rewards) are not the native coin and are not tracked. Neutron reads from Polkachu’s public node because publicnode does not serve it.
 
 **Bitcoin is one address at a time.** Extended keys (`xpub`, `ypub`, `zpub`) are not supported and are rejected as addresses. Most Bitcoin wallets are HD wallets where one extended key derives thousands of addresses — tracking a single address of such a wallet reports only that address's balance.
 
