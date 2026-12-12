@@ -58,12 +58,24 @@ components:
                     description: Defaults to the parent name when omitted
                   amount:
                     type: string
-                    description: Positive for expenses and negative for income, matching the stored
-                      transaction amount. Inputs are rounded to four decimal places
-                      before the sum is checked.
+                    description: Same sign convention as the transaction amount
+                  notes:
+                    type: string
+                    nullable: true
+                    description: Optional notes for this child transaction
                   category_id:
                     type: string
                     nullable: true
+                  merchant_id:
+                    type: string
+                    nullable: true
+                    description: Omitted or null, the child takes the parent's merchant
+                  tag_ids:
+                    type: array
+                    items:
+                      type: string
+                    nullable: true
+                    description: No tags when omitted
                   excluded:
                     type: boolean
                     nullable: true
@@ -9459,7 +9471,9 @@ paths:
       security:
       - apiKeyAuth: []
       description: Replaces the children of an existing split. The previous children
-        are destroyed, so anything set on them afterwards is not carried over.
+        are destroyed, so anything set on them afterwards is not carried over. Send
+        each child in full, including its notes, merchant_id and tag_ids. A child
+        without a merchant_id takes the parent's merchant.
       parameters: []
       responses:
         '200':
