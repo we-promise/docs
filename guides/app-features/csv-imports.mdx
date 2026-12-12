@@ -213,6 +213,17 @@ A QIF file exported from Quicken can contain multiple accounts in a single file 
 
 When the QIF file does not contain account metadata, you must select a target account before publishing, as with a standard single-account import.
 
+### Amount format detection
+
+Sure reads QIF amount fields (transaction totals, opening balances, and investment prices, quantities, and amounts) and automatically handles both US and European number formats:
+
+- **US format** — period as decimal mark, comma as thousands separator: `1,234.56`
+- **European format** — comma as decimal mark, period as thousands separator: `1.234,56`
+
+Sure treats a comma as the decimal mark when it is followed by one or two digits (e.g. `12,50`, `2.500,5`) or when it appears after a period (e.g. `1.234,56`). All other amounts are read with the US convention, so `1,234` and `1,234,567.89` continue to parse as US-formatted numbers.
+
+You do not need to configure the number format when importing a QIF file — detection is automatic per field.
+
 ### Date format detection
 
 Sure automatically detects the date format used in your QIF file by sampling the D-fields and selecting the best match. You can review and change the detected format on the Select step before proceeding. The default fallback is MM/DD/YYYY (US convention).
