@@ -737,6 +737,20 @@ Overriding the chat prompt gives up prefix caching for that family. The static h
 
 The categorizer and merchant parsers expect a specific JSON structure (`{"categorizations": [...]}` or `{"merchants": [...]}`). Sure also asks for those keys in a per-request message that your override cannot replace, so rewording the example is generally safe. Parsing breaks when an override contradicts the output format — for example, asking for reasoning before the answer, using a different wrapper key, or requesting YAML instead of JSON.
 
+The default merchant detection prompt (`detect_merchants`) includes an explicit example of the expected wrapper:
+
+```json
+{"merchants": [{"transaction_id": "txn_001", "business_name": "Amazon", "business_url": "amazon.com"}]}
+```
+
+The default merchant enhancement prompt (`enhance_merchants`) includes a similar example for its output shape:
+
+```json
+{"merchants": [{"merchant_id": "id_001", "business_url": "amazon.com"}]}
+```
+
+Without a JSON schema (`LLM_JSON_MODE=none` or `json_object`), a model must infer the wrapper from the prompt example. An unwrapped answer is unusable and causes the merchant to be skipped. Keep the example JSON in any custom prompt override to avoid silent failures on models that do not receive a strict schema.
+
 Smaller local models tend to follow the system prompt over the per-request instruction. For that reason, the editor warns when a custom OpenAI override removes the example JSON block, even though the request-level fallback usually covers it.
 
 ## External AI assistant
