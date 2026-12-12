@@ -55,8 +55,10 @@ DeFi accounts are named using the pattern **TOKEN (Protocol Action)**, for examp
 
 If a DeFi position is fully unstaked or no longer returned by the API, its balance is automatically set to zero.
 
+If the CoinStats DeFi API returns a response that is missing the `protocols` array, Sure treats it as a failed fetch rather than an empty wallet. Existing DeFi positions are preserved and the failure is counted and recorded in the debug log. This prevents a malformed or incomplete API response from incorrectly zeroing out your DeFi accounts.
+
 <Note>
-DeFi discovery runs during every wallet sync. New positions are added automatically and inactive positions are zeroed out.
+DeFi discovery runs during every wallet sync. New positions are added automatically and inactive positions are zeroed out. If a sync response is malformed, existing positions are preserved until a valid response is received.
 </Note>
 
 ## Connecting an exchange
