@@ -111,6 +111,8 @@ Use the trash icon to permanently remove a recurring transaction record.
 
 You can rename a bill from the bill drawer (Edit → name field). Renaming updates its display name without changing its matching identity. For bills matched by transaction name, Sure preserves the original detected name separately and shows it in the "How this bill is matched" section of the drawer as "Matches transactions named {name}". This hint only appears when the detected name differs from the bill's current display name, and is hidden for merchant-backed bills (which match by merchant ID regardless of transaction name). Bills linked to a merchant continue to match by merchant ID. Renaming alone does not cause a bill to be suggested again.
 
+When a bill has no merchant ID — for example, one created using **Create a bill** from a transaction — matching compares both the charge's bank text and the charge's merchant name against the bill's declared names. This means a bill declared as "Netflix" will match a charge whose bank text reads "NETFLIX.COM 866-579-7172 CA" as long as that charge's merchant is "Netflix". Learned aliases (bank texts the matcher has associated with the bill over time) are compared against bank text only, not merchant names, so a merchant the bill was never declared after is not picked up inadvertently.
+
 #### Mark as recurring
 
 You can manually mark any individual transaction as recurring from the transaction detail view. Click **Mark as Recurring** to create a manual recurring transaction. The system automatically calculates amount variance from the past 6 months of similar transactions, allowing it to track recurring charges that vary in amount (like utility bills). For expense transactions, the transaction's category is copied to the new series. The new income series does not receive the transaction's category.
@@ -124,6 +126,8 @@ Two manual recurring entries for the same payee are allowed as long as their amo
 With preview features enabled, **Create a bill** appears alongside **Mark as Recurring** in the detail view for a transaction that is not a split child. It opens the declaration dialog with the merchant name (or transaction name when there is no merchant name), absolute amount, account, currency, category (for expense transactions), and a projected next due date filled in. These fields can be adjusted before saving. An income transaction opens an income declaration instead of a bill, and income declarations do not prefill a category.
 
 This is the fastest path for declaring a bill you can already see in your transaction history. The dialog requires preview features to be enabled under **Settings → Preferences**.
+
+A bill created this way is saved with the merchant name as its declared name but no merchant ID. The matching engine compares charges against that name using both the charge’s bank text and the charge’s merchant name, so the bill links to future charges from the same merchant even when the bank text differs from the merchant name.
 
 **Duplicate bill prevention** — when you open "Create a bill" from a transaction that is already covered by an existing bill or recurring income series, the dialog shows that series rather than the blank form. A warning names the covering series with a link to open it, and the form is hidden behind a "Create a separate bill anyway" disclosure. This prevents accidentally creating a second bill for the same payment.
 
