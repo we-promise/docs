@@ -158,6 +158,18 @@ Each security can be classified by asset class, sub-class, sector, industry, and
 
 **Classification locked** is a boolean flag. When `true`, no automated source — provider, AI, or default — can overwrite the classification. Sure sets this automatically when you change a security's classification manually.
 
+### Classification and constituents during security deduplication
+
+Sure periodically merges duplicate security rows (for example, two entries for the same ticker from different providers) into a single canonical row. When this happens, Sure uses the classification source ranking to decide which classification to keep:
+
+- A `manual` classification outranks an `ai` one, which outranks any provider-sourced or default classification.
+- If the source security's classification outranks the target's, Sure copies the source's asset class, sub-class, sector, industry, region, classification source, and lock onto the target — provided the target's classification is not locked.
+- If the source has no asset class, its classification is not carried over.
+- When the source and target share the same asset class but the source has no sub-class, the target keeps its own sub-class (the same rule that applies when approving a classification proposal).
+- For ETFs and mutual funds, Sure clears the region field if the source has no region of its own and the target's region was implied by its listing country rather than explicitly set.
+
+For fund constituents (the underlying holdings of an ETF or mutual fund), Sure moves the source's constituent rows to the target when the target has not yet been answered by the data provider. If the target already has its own constituent data — even an empty list — it keeps it, and the source's rows stay with the source security until it is removed. An empty constituent answer is not transferred: doing so would mark the target as answered and prevent a later source's rows from being applied.
+
 ## Stock splits
 
 A stock split changes a security's share count without a trade. A 2-for-1 split turns 10 shares into 20; a 1-for-10 reverse split turns 100 into 10. The money invested does not change, so the cost per share moves by the inverse of the ratio.
