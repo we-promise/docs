@@ -94,7 +94,7 @@ This approach ensures all investment income is properly tracked while maintainin
 Trades support an optional **fee** field to track transaction costs:
 
 - Fees are included in the total amount calculation: `qty × price + fee`
-- Fees default to 0 if not specified
+- The fee field starts empty (displaying a `0` placeholder). Leave it blank to record no fee.
 - Useful for tracking brokerage commissions, exchange fees, or other trading costs
 
 For example:
@@ -103,7 +103,7 @@ For example:
 
 To add a fee to a trade:
 1. Open the trade form (create or edit)
-2. Enter the fee amount in the fee field
+2. Enter the fee amount in the **Fee** field
 3. The total amount updates automatically to include the fee
 
 For acquisitions, the fee is folded into the per-share cost basis: a $5 fee on 10 shares adds $0.50 to the cost of each newly acquired share before that lot is combined with any existing position. Disposal fees do not affect the cost basis of shares you still hold.
@@ -336,7 +336,7 @@ Some providers — including Trading 212, Interactive Brokers, Questrade, SnapTr
 All trades support an optional fee field to track transaction costs:
 
 - Fees are included in the total amount calculation: `total = (qty × price) + fee`
-- Fees default to 0 if not specified
+- The fee field starts empty (displaying a `0` placeholder). Leave it blank to record no fee.
 - A purchase fee is added to the lot cost, so it reduces your unrealized gain while you hold the position
 - A disposal fee is deducted from the sale proceeds before the realized gain is measured
 
@@ -373,16 +373,20 @@ All trades support an optional **fee** field to track transaction costs like bro
 ### How fees work
 
 - Fees are included in the total transaction amount: `Total = (Quantity × Price) + Fee`
-- Fees default to 0 if not specified
+- The fee field starts empty (displaying a `0` placeholder). Leave it blank to record no fee.
 - A purchase fee is added to the lot cost. This raises your cost basis per share, so unrealized gain is lower while you hold the position.
 - A disposal fee is deducted from the sale proceeds before the realized gain is calculated.
+
+### Price precision in the trade drawer
+
+When you open a trade to edit its fee, the price field displays the full stored value — for example, `3.224201` rather than the currency-rounded `3.22`. Saving only the fee leaves the price exactly as stored, so no precision is lost.
 
 ### Adding fees to trades
 
 When creating or editing a trade:
 
 1. Enter the quantity and price as usual
-2. Add the fee amount in the **Fee** field
+2. Enter the fee amount in the **Fee** field (leave it blank if there is no fee)
 3. The total amount updates automatically to include the fee
 4. Save the trade
 
