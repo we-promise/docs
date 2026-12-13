@@ -527,8 +527,24 @@ In each case Sure shows nothing rather than a fallback guess.
 
 A cash flow series that changes sign more than once can have two rates that both satisfy the equation — for example, a portfolio with a withdrawal between two deposits. Sure returns the rate the solver reaches from its starting point (10%), which matches the behaviour of Excel's XIRR function. The `ambiguous?` flag on the calculation is a conservative signal: `false` guarantees the figure is the only rate that fits; `true` means it may be one of several. Over-hedging a unique figure is a smaller error than presenting one of several as definitive.
 
-> [!NOTE]
-> The money-weighted return display in the UI is coming in a follow-up release. The calculation engine described here is already in place.
+### Performance cards on the portfolio page
+
+The Portfolio page shows a **Performance** section with six cards:
+
+| Card | What it shows |
+| --- | --- |
+| Time-weighted return | Period TWR, or value return when cash flows are unknown |
+| Annualised time-weighted | Extrapolated to a full year; hidden for periods under one year |
+| Money-weighted return (period) | Period MWR |
+| Annualised money-weighted | Extrapolated to a full year; hidden for periods under one year |
+| Volatility | Annualised standard deviation of daily returns |
+| Max drawdown | Largest peak-to-trough fall within the period |
+
+Any card whose figure cannot be calculated shows "Not enough data" rather than a zero or an estimate.
+
+**Annualised money-weighted return under one year**
+
+For periods shorter than one year, annualising the MWR would produce an unreliable extrapolation, so that card shows no figure. If the cash flow series is ambiguous (more than one rate fits the flows), the period MWR card adds a note saying the figure shown may be one of several rates. The annualised card shows this note only when it has a figure to hedge — it does not show the note when the figure is withheld.
 
 ## Understanding Gains and Losses
 
