@@ -53,6 +53,8 @@ bin/rails test
 
 The suite should report zero failures and zero errors. If you are using the devcontainer, the PostgreSQL connection is configured with `username:` (the Rails-documented key), so no authentication errors should appear.
 
+**PDF tests on macOS** — PDF page rendering (`DocumentFile::PageImagesTest`, `Ai::PdfReadingTest`, `AiHealth::ProbeTest`, `AiOcrLiveTest`) works on macOS. The address-space limit (`RLIMIT_AS`) passed to `pdftoppm` is now skipped on macOS, which rejects it with `EINVAL`; Linux and Docker deployments keep the 1 GB limit. The CPU limit (60 s) and timeout apply on all platforms.
+
 The devcontainer runs `pgvector/pgvector:pg16-trixie` as its database image rather than plain `postgres:16`. This is a drop-in replacement that ships the `vector` extension, which supplies the vector-storage prerequisite for document import. You still need to configure the chosen vector-store and embedding provider; PDF statement processing also requires a suitable AI provider.
 
 After running `bin/setup`, you can optionally load demo data with:
