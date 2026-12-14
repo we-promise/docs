@@ -589,6 +589,24 @@ When you delete an account, Sure marks it as pending deletion and then runs a ba
   </Accordion>
 </AccordionGroup>
 
+## Dashboard money-flow chart is slow on cache miss
+
+When the dashboard money-flow chart loads after a cache miss, earlier versions ran six separate income statement queries — one for each of the six monthly bars — rather than a single grouped query. On instances with many transactions or large families, this caused the dashboard to pause noticeably each time the chart rendered without a warm cache.
+
+<AccordionGroup>
+  <Accordion title="What caused this issue?">
+    `PagesController#build_money_flow_data` iterated over the last six months and called `income_statement.totals_for(period, account_ids:)` individually for each one. On cache misses, this executed the full income statement totals query — including category sums and currency conversions — six times per request.
+  </Accordion>
+
+  <Accordion title="How was it fixed?">
+    `IncomeStatement#monthly_income_expense_totals` was extended to accept an optional `account_ids:` filter, matching the scoping behavior of `totals_for`. The memoization key for `@monthly_income_expense_totals` now includes the account IDs so cached totals do not carry over across different account filters.
+
+    `build_money_flow_data` now computes all six monthly bar values in a single grouped query via `monthly_income_expense_totals`, while keeping the single `totals_for` call only for the selected month's summary statistics.
+
+    This fix was merged in [Sure PR #6441](https://github.com/we-promise/sure/pull/6441). Upgrade to the latest release to get this fix. No configuration change is required.
+  </Accordion>
+</AccordionGroup>
+
 ## Dashboard loads slowly with many accounts
 
 When a user has access to many accounts (through family sharing or account groups), earlier versions issued a separate database query to load accessible accounts on each access during a single request. This caused the dashboard to slow down noticeably as the account count grew.
