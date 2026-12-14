@@ -373,6 +373,16 @@ This is expected behavior. The import still proceeds; affected transactions refe
 
 If the import file contains a `ProviderMerchant` that does not exist on the instance at all, Sure creates a family-owned merchant (a `FamilyMerchant`) for the importing family instead of registering a new shared provider merchant. The transactions in the import are linked to that family-owned merchant, and the import proceeds normally.
 
+### Sure NDJSON import restored incorrect cost basis for trades with fees or foreign-currency rates
+
+Before the fix in [#6435](https://github.com/we-promise/sure/pull/6435), a Sure export written trade fees and exchange rates to the file, but the importer never read them back. After a restore, a trade's cost basis and cash balance were recalculated without those values.
+
+For example, a buy of 10 shares at $100 with a $10 fee came back with a cost basis of $1,000 instead of $1,010. A foreign-currency trade or transaction that carried its own exchange rate was converted using the exchange-rate table instead of the recorded rate, so the imported amount could differ from the original.
+
+The importer now restores the fee on trades and the exchange rate on trades, transactions, and split lines. A re-import of the same file also updates these fields (the same rule that applies to price and amount). A file exported before these fields existed, which contains no fee or rate keys, leaves the existing values on the record unchanged.
+
+If you imported a Sure export on an older version and your investment cost basis or foreign-currency balances look wrong, re-export from the source instance and import again. The re-import will restore the correct fee and exchange rate values.
+
 ### Sure NDJSON import reports missing merchants as warnings instead of errors
 
 Exports taken before provider-merchant support was added (before version containing [#3113](https://github.com/we-promise/sure/pull/3113)) did not include `ProviderMerchant` rows. When you import such a file, Sure cannot resolve the merchant references. The import now treats unresolvable `merchant_id` values as warnings rather than blocking errors — the affected transactions and recurring transactions import without a merchant assigned. The confirm screen shows the count of affected records.
