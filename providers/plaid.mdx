@@ -315,21 +315,45 @@ Consider these alternatives to Plaid:
 
 ## Transaction refresh behavior
 
-Sure requests a fresh transaction pull from Plaid before reading new data in several situations, not only during manual syncs. The refresh is asynchronous: Sure sends a refresh request to Plaid, then polls for an updated transaction cursor, then triggers a follow-up sync once the cursor advances.
+Sure can request a fresh transaction pull from Plaid before reading new data. This is distinct from the regular cursor-based `/transactions/sync` call, which is included in Plaid's monthly Transactions subscription at no per-request cost. The `/transactions/refresh` endpoint is billed per request on Plaid's Pay As You Go plan.
+
+The refresh is asynchronous: Sure sends a refresh request to Plaid, then polls for an updated transaction cursor, then triggers a follow-up sync once the cursor advances.
+
+### Controlling when refreshes run
+
+You can control when Sure calls Plaid's billable `/transactions/refresh` endpoint from **Settings → Self-Hosting → Sync Settings** using the **Plaid on-demand transaction refresh** selector. The setting has three modes:
+
+| Mode | Behavior |
+|------|----------|
+| `never` | Never calls `/transactions/refresh`. All syncs use only `/transactions/sync`. |
+| `manual` (default) | Calls `/transactions/refresh` on explicit user-triggered syncs only (manual sync buttons). Automatic and scheduled syncs use only `/transactions/sync`. |
+| `all` | Also calls `/transactions/refresh` on automatic and scheduled syncs, in addition to manual syncs. |
+
+The default is `manual`. Deployments that relied on automatic refreshes from before this setting was introduced must switch to `all` to restore the previous behavior.
+
+You can also set the mode with an environment variable, which takes precedence over the UI setting and disables the selector in the UI while set:
+
+```txt
+PLAID_TRANSACTIONS_REFRESH_MODE=never|manual|all
+```
 
 ### When automatic refreshes run
 
-A transaction refresh is requested automatically in the following cases:
+Automatic and scheduled syncs request `/transactions/refresh` only when the refresh mode is `all`:
 
 - **Scheduled sync** — the nightly background job that syncs all families
 - **Provider-wide sync** — triggered when you sync all accounts from Settings or the accounts page
 - **Login sync** — when auto-sync on login is enabled and Sure detects a family has not synced today
 
-In all three cases, Sure fires the refresh request alongside the normal sync. Because Plaid processes the refresh asynchronously, the baseline sync may run first with existing data. A follow-up sync is queued automatically once Plaid finishes refreshing and the cursor advances, so the latest transactions are imported even if the first sync completes before Plaid is ready.
+When the mode is `manual` or `never`, these syncs run without a refresh request and rely on Plaid's built-in institution polling (1–4 times per day) to surface new transactions.
+
+When the mode is `all`, Sure fires the refresh request alongside the normal sync. Because Plaid processes the refresh asynchronously, the baseline sync may run first with existing data. A follow-up sync is queued automatically once Plaid finishes refreshing and the cursor advances, so the latest transactions are imported even if the first sync completes before Plaid is ready.
 
 ### Manual sync behavior
 
-Manual syncs also request a transaction refresh before fetching data. After sending the refresh request, Sure polls Plaid for the updated cursor and syncs once new data arrives. If no new transactions appear within the polling window (roughly 3 minutes), Sure falls back to a normal sync with whatever data Plaid currently has.
+When the refresh mode is `manual` or `all`, manual syncs request a transaction refresh before fetching data. After sending the refresh request, Sure polls Plaid for the updated cursor and syncs once new data arrives. If no new transactions appear within the polling window (roughly 3 minutes), Sure falls back to a normal sync with whatever data Plaid currently has.
+
+When the mode is `never`, manual syncs skip the refresh request and use only `/transactions/sync`.
 
 ### Coalescing and the cache store requirement
 

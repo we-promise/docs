@@ -501,6 +501,13 @@ AUTO_SYNC_TIME="02:22"
 # IANA timezone for the scheduled sync time (default: UTC)
 # Example: "America/New_York", "Europe/London", "Asia/Tokyo"
 AUTO_SYNC_TIMEZONE="UTC"
+
+# Controls when Sure calls Plaid's billable /transactions/refresh endpoint (default: manual)
+# never  — never call /transactions/refresh; rely solely on /transactions/sync for all syncs
+# manual — only call /transactions/refresh on explicit user-triggered syncs (default)
+# all    — also call /transactions/refresh on automatic and scheduled syncs
+# When set, this takes precedence over the UI selector in Settings → Self-Hosting → Sync Settings.
+PLAID_TRANSACTIONS_REFRESH_MODE="manual"
 ```
 
 The scheduler uses the configured local wall-clock time and IANA timezone rather than a fixed UTC offset. For example, a sync set to `02:22 America/New_York` runs at 07:22 UTC in winter and 06:22 UTC in summer.
