@@ -45,7 +45,7 @@ helm repo update
 This installs CloudNativePG operator with a Postgres cluster and Redis managed by the OT redis-operator.
 
 <Warning>
-For production stability, use immutable image tags (for example, `image.tag=v1.2.3`) instead of `latest`.
+For production stability, use immutable image tags (for example, `image.tag=v0.7.6-hotfix.1`) instead of `latest`.
 </Warning>
 
 <Warning>
@@ -60,7 +60,7 @@ kubectl create ns sure || true
 SECRET_KEY_BASE=$(openssl rand -hex 32)
 cat > values-quickstart.yaml <<EOF
 image:
-  tag: v1.2.3
+  tag: v0.7.6-hotfix.1
 rails:
   secret:
     enabled: true
@@ -401,7 +401,7 @@ helm repo update sure
 
 # Update the deployment with a new image tag
 helm upgrade sure sure/sure -n sure \
-  --set image.tag=v1.2.4 \
+  --set image.tag=v0.7.8-alpha.4 \
   -f your-values.yaml
 ```
 
