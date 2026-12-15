@@ -1,0 +1,106 @@
+---
+title: Retirement planner
+description: Plan your path to financial independence with a year-by-year portfolio projection
+---
+
+## Overview
+
+The retirement planner projects your portfolio year by year from today to the age you plan to, based on your current assets, spending, income, and expected returns. It calculates your financial independence (FI) number — the portfolio size at which a safe withdrawal rate covers your living costs — and shows how your savings track against it.
+
+The planner is per user, not per family. Each member's plan draws on the accounts they can see, so two members of the same family can run separate plans over different account sets.
+
+## Settings
+
+Open the planner from the main navigation and go to **Settings** to configure it.
+
+### Safe withdrawal rate
+
+The share of your portfolio you plan to draw each year in retirement. The FI number is your annual living costs divided by this rate. The common rule of thumb is 4%.
+
+### Expected annual return
+
+Your expected compound annual return before inflation. The planner uses this as a single yearly growth rate across all your funding accounts. Figures are before tax.
+
+### Savings rate
+
+Leave this blank to let the planner derive a savings rate from your tracked income and spending. When blank, Sure reads your median monthly income and median monthly spending over the last 12 complete months before today and calculates the share of income you save.
+
+Using the same 12-month window for both income and spending means the derived rate is consistent: it reflects what you actually earn and spend now, not a long-run average that can be pulled down by sparse early months with little activity.
+
+If you prefer to plan with a specific rate — for example, to model a target you are working toward — enter it here. An explicit rate overrides the derived one entirely.
+
+Investment contributions are always excluded from the spending behind the derived rate, whether or not you count investing as spending in your preferences. Loan payments are included, because they are money you have to find each month until the loan is paid off.
+
+**When the derived rate is zero:** If your tracked spending equals or exceeds your tracked income over the last 12 months, the derived rate is 0% and the plan adds nothing from income. Set an explicit savings rate to plan with one.
+
+**When no income is tracked:** If no income lands in your tracked accounts in the last 12 whole months, the savings rate section says so and the plan adds nothing from income regardless of the rate. The planner counts income that arrives in your accounts — deposits, salary credits, and similar inflows.
+
+### Retirement date
+
+The date you plan to retire. The planner works in calendar years, so you count as retired from 1 January of the year in this date.
+
+### Year-by-year planner settings
+
+| Setting | What it does |
+|---|---|
+| **Plan to** | Choose between retiring on your retirement date (Traditional) or retiring as early as the money allows (FIRE). |
+| **Year of birth** | Required for the year-by-year table and milestone ages. |
+| **Plan to age** | The plan runs to this age. Must be between 50 and 120. |
+| **Inflation (%)** | Used to convert future portfolio values to today's money. The expected return is real (before inflation); this adjusts the display. |
+| **Return volatility (%)** | How far a year's return typically strays from the expected return, used in Monte Carlo simulations. 12% is roughly a balanced portfolio. |
+| **Confidence target (%)** | The minimum success rate the Monte Carlo simulation must reach when finding the earliest confident retirement year. |
+
+### Funding accounts
+
+By default the plan counts all your cash, investment, and crypto account balances. Tick specific accounts under **Fund the plan from** to restrict it to those accounts. Property and vehicle accounts are not eligible — the planner treats the portfolio as assets you can draw down at a withdrawal rate, not illiquid wealth.
+
+## Financial independence number
+
+The FI number is your annual living costs divided by your safe withdrawal rate. Living costs are your median monthly spending over the last 12 complete months, excluding investment contributions and loan payments. Loan payments are excluded because they stop when the loan is paid off and are not costs a retirement portfolio has to fund indefinitely.
+
+The FI number and the savings rate both read the same 12-month window, so they stay consistent with each other.
+
+## Year-by-year planner
+
+The planner table shows your portfolio at the end of each year, in today's money. Each row shows what was paid in (contributions from income), taken out (retirement spending), and grown (investment return), and the end-of-year balance.
+
+The chart and table require a year of birth and either a retirement date (Traditional mode) or the FIRE mode setting.
+
+### Spending and income lines
+
+The planner drives its year-by-year projection from explicit spending and income lines rather than the flat FI number. Sur seeds these lines the first time you save your settings:
+
+- **Living costs** — your median monthly spending over the last 12 months, annualised, excluding loan payments and investment contributions.
+- **One line per active loan** — each loan's monthly repayment, running until the expected payoff date.
+
+You can add, edit, and delete lines from the **Spending and income** section. Changes to lines move the year-by-year projection but not the FI number, which is always calculated from your tracked spending history.
+
+### Modes
+
+**Traditional** — projects your portfolio to your retirement date and beyond, showing whether the money lasts to your end age.
+
+**FIRE (Retire as early as the money allows)** — finds the earliest year in which retiring would leave the money lasting to the end of the plan on expected returns.
+
+## Monte Carlo simulation
+
+The Monte Carlo panel simulates thousands of possible market paths by varying returns around your expected return with the configured volatility. Each simulation is independent year to year.
+
+| Output | Meaning |
+|---|---|
+| **Chance the money lasts** | Share of simulated markets in which the money lasts to the end of the plan, retiring in the selected year. |
+| **If the worst years come first** | The same return paths, but each simulation's worst years moved to the start of retirement — a stress-test view. |
+| **Earliest retirement at X% confidence** | The earliest year that reaches the confidence target across all simulations. |
+
+The heatmap shows success rates across a range of expected returns and savings rates, so you can see how sensitive the outcome is to each assumption.
+
+## Milestones
+
+The milestones panel shows the year and age at which the plan reaches:
+
+| Milestone | What it means |
+|---|---|
+| 25%, 50%, 75% of FI number | Intermediate portfolio targets on the way to full financial independence. |
+| Financial independence | The year your portfolio is projected to reach the FI number. |
+| Coast FI | The year after which your savings alone — with nothing more added — would grow to the FI number by your retirement date. |
+
+All milestones are shown in today's money.
