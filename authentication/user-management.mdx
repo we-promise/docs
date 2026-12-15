@@ -64,6 +64,7 @@ You cannot change a user's family and set their password in the same submission.
 For users who authenticate with a local password, super admins can set a new password from the actions popover. The password must meet all registration criteria:
 
 - At least 8 characters
+- At most 72 bytes (multibyte characters such as accented letters and emoji count as more than one byte)
 - At least one uppercase and one lowercase letter
 - At least one digit
 - At least one special character (`!@#$%^&*(),.?":{}|<>`)

@@ -576,6 +576,18 @@ This is a generic message that does not expose internal database index names or 
 - If you enable custom keys on an existing self-hosted instance, run `bin/rails security:backfill_encryption` once to rewrite older plaintext values
 - If users suddenly see "invalid username or password" after encryption changes, restore the previous `SECRET_KEY_BASE` or previous `ACTIVE_RECORD_ENCRYPTION_*` values first, then rerun the backfill task if you intentionally moved to dedicated keys.
 
+### Password policy
+
+The same password rules apply to every flow that sets a local password: initial sign-up, the admin password reset, the API signup endpoint, self-service password change (`PATCH /password`), and emailed password reset. Passwords must be:
+
+- At least 8 characters
+- At most 72 bytes (multibyte characters such as accented letters and emoji count as more than one byte — bcrypt silently ignores everything past byte 72)
+- At least one uppercase and one lowercase letter
+- At least one digit
+- At least one special character (`!@#$%^&*(),.?":{}|<>`)
+
+A blank new password is rejected on the password-change and password-reset forms. The form re-renders with validation errors when a submission fails either the complexity rules or the current-password check.
+
 ### MFA password re-authentication
 
 Enabling or disabling two-factor authentication requires the user's current password before the change is applied. This prevents anyone who reaches an unlocked browser from stripping or adding a second factor without knowing the password.
