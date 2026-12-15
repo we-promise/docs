@@ -161,6 +161,32 @@ Sure tracks your loan balance, which represents the remaining principal. As you 
 > [!TIP]
 > To track loan payments accurately, create a [transfer](./transfers.mdx) from your checking account to your loan account. This properly reflects the payment in both accounts.
 
+## Credit card overview
+
+The **Overview** tab on a credit card account shows summary cards and two forward-looking lines that help you understand what your next statement will cost and how to avoid interest.
+
+### Next statement forecast
+
+The **Since Last Statement** card shows a forecast line: "Next statement about $X if nothing more is paid or charged, due [date]." The forecast is what your next statement will come to if you make no further payments or charges before the next close. It is built from:
+
+- The unpaid portion of the current statement balance (if any)
+- Charges posted since the last statement
+- The interest the open billing cycle will add by its next close, calculated on a daily basis
+
+The forecast is hidden when the cycle's interest cannot be determined — for example, if balance records are too stale to compute an accurate accrual. Cards with no APR show a forecast without an interest component.
+
+### Grace period line
+
+The **Statement Balance** card shows a grace period reminder when it applies: "Pay $[remaining] by [due date] and the purchases since owe no interest." This line appears only when all of the following are true:
+
+- The card has an APR above 0% today, or the rate will be above 0% before the next close (so a 0% intro that outlasts the cycle suppresses it)
+- Something is still owed on the current statement
+- The due date is today or in the future
+- The cycle's interest is known
+- The billing cycle is not in a residual interest state
+
+Once the statement is paid in full, the grace line disappears and the forecast reflects only new charges.
+
 ## Loan overview
 
 The **Overview** tab on a loan account shows a grid of summary cards and a repayment progress section.
