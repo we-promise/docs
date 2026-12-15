@@ -161,6 +161,18 @@ Sure tracks your loan balance, which represents the remaining principal. As you 
 > [!TIP]
 > To track loan payments accurately, create a [transfer](./transfers.mdx) from your checking account to your loan account. This properly reflects the payment in both accounts.
 
+### How Sure allocates interest to payments
+
+For manual loans with an origination date and original balance, Sure replays the loan ledger to calculate exactly how much of each payment went to interest and how much reduced principal.
+
+Interest is charged once per scheduled period, on the principal the period opened with. A payment made between two due dates pays the period's interest first, then reduces principal.
+
+When a balance update falls in the same period as an early payment, Sure allocates interest to the early payment only for the days up to the balance update. Any interest the payment would have covered beyond that date is reclassified as principal. The balance update then starts a fresh interest charge from its own date, so each day's interest is counted once.
+
+A payment recorded as principal-only (linked transfers on loans with that option enabled) tracks its interest separately and is not affected by this reallocation.
+
+This calculation drives the principal/interest split shown in the repayment progress section of the loan overview, as well as individual payment breakdowns.
+
 ## Loan overview
 
 The **Overview** tab on a loan account shows a grid of summary cards and a repayment progress section.
