@@ -3,6 +3,28 @@ title: "Troubleshooting"
 ---
 
 
+## `db:prepare` fails on December 2025 schemas with a missing `rule_runs` column
+
+When upgrading a self-hosted instance that was last updated in or around December 2025, the startup migration can fail with an error like:
+
+```
+PG::UndefinedColumn: ERROR: column "pending_jobs_count" does not exist
+```
+
+This happens because the December 2025 schema snapshot for some installations recorded `CreateRuleRuns` without its `rule_name`, `transactions_queued`, and `pending_jobs_count` columns. The subsequent AI consolidation migration (`ConsolidateAiPlumbing`) tries to read `pending_jobs_count` before those columns exist, so `db:prepare` aborts.
+
+<AccordionGroup>
+  <Accordion title="What caused this issue?">
+    Some December 2025 schema loads omitted three columns from the `rule_runs` table: `rule_name`, `transactions_queued`, and `pending_jobs_count`. The AI consolidation migration that runs immediately after reads `pending_jobs_count` and fails when the column is absent.
+  </Accordion>
+
+  <Accordion title="How was it fixed?">
+    A new migration, `RestoreMissingRuleRunColumns`, was added to run before `ConsolidateAiPlumbing`. It adds the three columns with `if_not_exists: true`, so they are created only when absent. Missing counts default to zero; existing data is preserved. Rolling back the migration leaves the columns in place to avoid data loss.
+
+    Upgrade to a build containing [Sure PR #6458](https://github.com/we-promise/sure/pull/6458). No configuration change is required. After pulling the new image, `docker compose up -d` runs `db:prepare` automatically on startup.
+  </Accordion>
+</AccordionGroup>
+
 ## Sparklines not visible in the account sidebar
 
 Account trend sparklines — the small charts next to account groups and individual account rows in the sidebar — did not render in some versions. The charts appeared blank even though the sparkline data had loaded correctly.
