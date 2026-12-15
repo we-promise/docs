@@ -93,6 +93,30 @@ In earlier versions, Sure used the oldest entry of any type to anchor the All pe
   </Accordion>
 </AccordionGroup>
 
+## Chart tooltip shows a change when no transaction happened on that date
+
+When you hover over a point on a net worth, cash, or holdings chart, the tooltip shows the balance change for that date. In earlier versions, the tooltip could report a non-zero change on dates when no transaction occurred — particularly for accounts that had been inactive for some time.
+
+<AccordionGroup>
+  <Accordion title="What caused this issue?">
+    For each chart point, Sure looks up the most recent balance row on or before that date and uses its start balance as the "previous value" for the tooltip's change calculation. When an account had no balance row on the point's exact date, Sure carried forward a row from an earlier day. That earlier row's start balance — the balance at the start of that earlier day — was then used as the previous value for every later point. Any account that had reached zero and stopped producing balance rows kept adding its last non-zero opening balance to the previous value of every subsequent point, making the tooltip show a change that did not actually happen on those dates.
+
+    Chart values and the overall series trend (first value vs. last value) were not affected. Only the per-point tooltip was wrong.
+  </Accordion>
+
+  <Accordion title="How was it fixed?">
+    The previous value for a chart point now uses the start columns only when a balance row is dated on the point's exact date. A row carried forward from an earlier day contributes its end columns instead, because that level was already reached before the date began. As a result:
+
+    - A point on a date with its own balance row still compares against that row's start balance.
+    - A point that only carries an earlier balance forward shows no change for that account.
+    - Chart values are unchanged.
+
+    Currency conversion and the account active-until cutoff behave as before.
+
+    Upgrade to a build containing [Sure PR #6384](https://github.com/we-promise/sure/pull/6384). No configuration change is required.
+  </Accordion>
+</AccordionGroup>
+
 ## Mixed-currency arithmetic produces wrong totals silently
 
 Earlier versions of Sure allowed arithmetic operations (`+`, `-`, `/`, `<=>`) between `Money` objects in different currencies. The result kept the left operand's currency and discarded the right operand's — so `200 USD - 180 EUR` returned `20 USD` with no error or log line. This affected syncs, transfer matching, insight generators, and some report pages for families that hold accounts in more than one currency.
