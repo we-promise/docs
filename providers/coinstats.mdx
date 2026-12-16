@@ -122,6 +122,18 @@ This is why USD storage is the preferred approach and will remain the standard f
 
 - **Normalized charts**: Investment charts are automatically normalized and linked across all CoinStats accounts
 
+## Sync warnings
+
+If a sync cannot refresh all balances or DeFi positions — for example, because your CoinStats API credits are exhausted or a DeFi fetch fails — Sure keeps the existing balances and shows a warning on the connection card:
+
+> Last sync completed with errors — some balances or DeFi positions were not refreshed (see sync summary)
+
+The warning appears below the last-synced timestamp, in the same location where SimpleFIN shows its sync warnings. It is not shown while a sync is running or when the connection needs to be reconnected; those states take precedence.
+
+To see which accounts or positions were affected, expand the sync summary section below the account list on the connection card.
+
+The warning disappears automatically once a later sync completes without errors.
+
 ## Limitations
 
 - CoinStats integration is currently in beta
