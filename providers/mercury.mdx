@@ -58,7 +58,9 @@ The token must have **Read Only** access. Tokens created with write access or no
 
 ### Expired credentials
 
-Mercury tokens can be revoked from the developer settings. When Mercury rejects the token with a 401 or 403, Sure marks the connection as requiring an update and the sync fails — the connection card shows a **Reconnect** prompt instead of a green "Connected" status. Generate a new token and update the connection in **Settings → Providers → Mercury**.
+Mercury tokens can be revoked from the developer settings. When Mercury rejects the token with a 401 or 403 — either during the accounts fetch or while fetching transactions — Sure marks the connection as requiring an update and the sync fails. The connection card shows a **Reconnect** prompt instead of a green "Connected" status. Generate a new token and update the connection in **Settings → Providers → Mercury**.
+
+Once a valid token is in place, the "requires update" status clears automatically after the next sync that fetches accounts and all transactions without any authentication errors. You do not need to remove and re-add the connection. A sync that fetches accounts successfully but fails on a transaction fetch with a 401 or 403 leaves the status unchanged until a fully clean import completes.
 
 ### Connection fails with a network error
 
