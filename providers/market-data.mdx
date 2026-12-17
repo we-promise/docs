@@ -67,6 +67,10 @@ Sure fetches chart and price data from Yahoo Finance without sending authenticat
 
 If Yahoo returns a 401 for a specific symbol (either a hard HTTP 401 or a 200 response with an `Unauthorized` error code), Sure automatically retries that request once with a fresh cookie and crumb. If the retry also fails with a 401, Sure raises an authentication error and stops retrying. Cookie and crumb authentication is still used for security detail lookups (the `quoteSummary` endpoint), which require it.
 
+#### Share class symbols with spaces
+
+IBKR Flex reports write share class separators as spaces — for example, `BRK B` for Berkshire Hathaway Class B. Yahoo Finance uses a dash for these (`BRK-B`, `CSH-UN.TO`). Sure normalizes any whitespace in a symbol to a dash before sending it to Yahoo Finance, so IBKR-imported share class holdings resolve correctly and receive full price history.
+
 #### European and other non-US exchanges
 
 Sure automatically appends Yahoo Finance's required exchange suffix when fetching prices for securities listed on European and other international exchanges. The following venues are supported:
