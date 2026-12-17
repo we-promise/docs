@@ -487,6 +487,21 @@ ONCHAIN_MAX_TOKENS_PER_ADDRESS="200"
 
 To enable crypto pricing for on-chain wallets, include `binance_public` in `SECURITIES_PROVIDERS`. If your family currency is not USD, also set `EXCHANGE_RATE_PROVIDER` to a provider that needs no API key (e.g. `frankfurter`). See [on-chain wallets](/providers/onchain-wallets) for details.
 
+### Linked-account balance anchoring
+
+By default, when Sure syncs a linked account and finds a stale provider-reported balance, it keeps the old balance as a reconciliation waypoint labeled "Manual balance update". Set `BALANCE_REUSE_EXPLAINED_ANCHOR=1` to change this behavior: when the transactions imported in the same sync fully explain the move from the old balance to the new one, Sure moves the anchor forward in place instead of creating a waypoint.
+
+```txt
+# Optional: move explained stale balance anchors forward instead of keeping them as reconciliation waypoints (default: off)
+BALANCE_REUSE_EXPLAINED_ANCHOR=1
+```
+
+This only applies to cash accounts. Investment and crypto accounts, and providers that update balances directly such as SimpleFIN and Lunchflow, are unaffected.
+
+<Warning>
+Enabling this flag can revise historical chart values and overwrites explained anchors — this cannot be undone. Take a database backup before enabling it. Turning the flag off restores the old behavior for future syncs but does not restore any anchor that was already overwritten.
+</Warning>
+
 ### Scheduled account sync
 
 Sure can automatically sync all families' bank connections on a recurring schedule. The schedule is configured in **Settings → Self-Hosting**. Environment variables supply defaults for settings that have not been saved in the application.
