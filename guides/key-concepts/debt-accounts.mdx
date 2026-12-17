@@ -90,7 +90,7 @@ Loan accounts support additional fields:
 | Rate Type | Fixed, variable, or adjustable |
 | Term | Loan duration (months) |
 | Start date | Date the loan was drawn down (optional). When you enter an original principal, a start date within the supported range overrides the form's opening balance date. A date on or before the cutoff 30 years ago keeps the form's opening balance date instead; the start date still drives the amortization schedule. |
-| Down payment | What you paid upfront. Not part of the amortization, but used to calculate your leverage ratio on the overview. |
+| Down payment | What you paid upfront. Not part of the amortization, but used to calculate your leverage ratio and loan-to-value percentage on the overview. |
 | Insurance rate | Annual insurance premium rate, charged monthly alongside the repayment. |
 | Insurance type | How the premium is calculated: **Level term** charges the rate on the original balance each month (constant premium); **Decreasing** charges it on the outstanding balance (falls as you repay). |
 | Interest basis | How each monthly period is measured against a year. **30/360** charges a flat one-twelfth each month and is the default. **Actual/365** charges by the actual number of days in the month divided by 365 — standard for UK and Australian mortgages. **Actual/actual** charges by actual days divided by the number of days in the calendar year, splitting periods that cross a year boundary. |
@@ -178,7 +178,7 @@ The **Overview** tab on a loan account shows a grid of summary cards and a repay
 | Type | Fixed, variable, or adjustable |
 | Total Cost | Total principal plus interest over the life of the loan. When an insurance rate is recorded the card is labeled **Total Cost incl. Insurance** and includes the premium total. |
 | Insurance | Only shown when an insurance rate is recorded. Displays the total premium if a schedule is available, or the annual rate if not. |
-| Leverage | Only shown when a down payment is recorded. Displays the loan-to-deposit ratio and a band (Conservative, Moderate, or High). |
+| Leverage | Only shown when a down payment is recorded. Displays the initial loan-to-deposit ratio and a band (Conservative, Moderate, or High). When an original principal is also recorded, a second line shows the current loan-to-value percentage: today's balance as a percentage of the purchase price (original principal plus down payment). The LTV line is omitted when the original principal is not recorded or the balance is unknown. |
 
 ### Repayment progress
 
