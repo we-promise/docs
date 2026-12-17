@@ -72,11 +72,13 @@ Invitations are never emailed on a self-hosted instance, even with SMTP set up. 
 | `SSL_CA_FILE` | Path inside the container to a CA certificate (PEM) for verifying a server with a self-signed or internal certificate. The file must be mounted into the containers; see **Using a custom CA certificate** below. | None |
 | `EMAIL_SENDER` | Address that emails are sent from, for example `sure@example.com`. | `sender@sure.local` |
 | `APP_DOMAIN` | Host name your instance is reached at, for example `sure.example.com`. Used to build links in emails. | None |
+| `APP_PROTOCOL` | `https` or `http`: the scheme used in email links. Emails are built outside any web request, so links cannot take the scheme from it. Set to `https` when a proxy serves Sure over HTTPS while `RAILS_FORCE_SSL` and `RAILS_ASSUME_SSL` are both `"false"`. | `https` when `RAILS_FORCE_SSL` or `RAILS_ASSUME_SSL` is on, otherwise `http` |
 
 A few things to watch:
 
 - `SMTP_TLS_ENABLED` and `SMTP_TLS_SKIP_VERIFY` are on only when the value is exactly the string `true`. `True`, `1`, or `yes` all count as off.
 - If `EMAIL_SENDER` is not set, email goes out from `sender@sure.local`, which many mail servers reject. Set it to an address your SMTP server is allowed to send from.
+- Email links use `https://` automatically when `RAILS_FORCE_SSL` or `RAILS_ASSUME_SSL` is `"true"`. If your proxy serves Sure over HTTPS while both are `"false"` (a common Tailscale or internal-proxy setup), set `APP_PROTOCOL=https` in `.env` and pass it to the containers with `APP_PROTOCOL: ${APP_PROTOCOL}` in the `x-rails-env` anchor.
 
 **Passing the settings to the containers**
 
