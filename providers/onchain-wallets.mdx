@@ -58,6 +58,7 @@ This is separate from tracking ETH as an investment holding. An account denomina
 | Optimism | Blockscout (`optimism.blockscout.com`) | No | `BLOCKSCOUT_OPTIMISM_URL` |
 | Polygon | Blockscout (`polygon.blockscout.com`) | No | `BLOCKSCOUT_POLYGON_URL` |
 | Gnosis | Blockscout (`gnosis.blockscout.com`) | No | `BLOCKSCOUT_GNOSIS_URL` |
+| Avalanche C-Chain | Routescan (`api.routescan.io`) | No | `ROUTESCAN_AVALANCHE_URL` |
 | Solana | Public JSON-RPC (`api.mainnet-beta.solana.com`) | No | `SOLANA_RPC_URL` |
 | Solana token names | Jupiter token search (`lite-api.jup.ag`) | No | `SOLANA_TOKEN_LIST_URL` |
 | Polkadot | Parity Asset Hub Sidecar (`polkadot-asset-hub-public-sidecar.parity-chains.parity.io`) | No | `POLKADOT_SIDECAR_URL` |
@@ -142,7 +143,16 @@ The native coin is never affected, and anything already tracked keeps syncing re
 
 **Only tokens the crypto price provider quotes get a value, and it quotes by symbol.** Valuation goes through a `CRYPTO:<SYMBOL>` ticker, and a symbol is not a token's identity — its contract is. In practice the provider covers major assets and little else: measured on a real Ethereum address, of its ten largest token positions it quoted two. The other eight — including holdings worth roughly $406,000, $141,000 and $74,000 — showed a value of zero while their quantities were tracked correctly.
 
-**A zero next to a token you know is worth something almost always means the provider does not list that token, not that the balance is wrong.** Check the quantity, which is read straight from the chain. Native coins (BTC, ETH, SOL, POL, XDAI) and large-cap tokens are the well-covered case.
+**A zero next to a token you know is worth something almost always means the provider does not list that token, not that the balance is wrong.** Check the quantity, which is read straight from the chain. Native coins (BTC, ETH, SOL, POL, XDAI, AVAX) and large-cap tokens are the well-covered case.
+
+**Fallback on EVM networks: the indexer's own price plus DefiLlama history.** When neither the crypto price provider nor an imported price has ever quoted a token (stETH on Binance, for example), Sure uses the EVM indexer's USD price as today's **provisional** price. Provider quotes always take precedence: provisional prices are replaced as soon as a provider returns a real quote. For days in the past, Sure fills missing price history by contract from [DefiLlama](https://defillama.com)'s keyless coins API (`coins.llama.fi`, overridable with `DEFILLAMA_COINS_URL`). This turns what would have been display-only deposit entries into priced trades retroactively. A few caveats:
+
+- DefiLlama prices are provisional and are replaced if a real provider quote arrives later.
+- Points below DefiLlama's confidence threshold of 0.5 are ignored; a day DefiLlama does not know stays unpriced.
+- Transfers are priced only from provider or DefiLlama data, never from the indexer's spot price — a transfer on a day neither knows stays display-only.
+- Solana and non-EVM chains are not covered by this fallback.
+
+**Rebasing growth is booked as a received movement dated today.** A token like stETH accrues balance without emitting transfers. When the balance the transfers on record do not explain is under 25% of the position and the transfer history is complete, Sure books that growth as one received movement dated today, at today's price. Beyond the 25% threshold, or when the transfer history is truncated, nothing is booked and the unexplained balance is absorbed silently.
 
 **DeFi positions are not seen at all.** Staked ETH, liquidity-pool tokens, lending positions, and Solana stake accounts are invisible. A wallet holding most of its value in a staking or lending protocol will report a fraction of it.
 
@@ -166,7 +176,9 @@ The native coin is never affected, and anything already tracked keeps syncing re
 
 **Every wallet shows a value of zero.** Either no crypto-capable market data provider is enabled, or your family currency is not USD and no exchange rate provider is configured. Both are covered above, and the linking UI says which one applies.
 
-**One token shows zero while the others in the same wallet are fine.** The price provider does not quote that token. Pricing is by symbol and covers major assets, so long-tail tokens are tracked by quantity and valued at zero.
+**One token shows zero while the others in the same wallet are fine.** The price provider does not quote that token. Pricing is by symbol and covers major assets, so long-tail tokens are tracked by quantity and valued at zero. On EVM networks, Sure also tries the indexer's price as a fallback and fills historical days from DefiLlama — if the token still shows zero, neither source has a price for it.
+
+**A rebasing token (such as stETH) shows a balance that is higher than the sum of transfers.** This is expected. The balance growth without a corresponding transfer is booked as one received movement dated today, provided it is under 25% of the position and the transfer history is complete. If the growth exceeds that threshold, or if the transfer history is truncated, the accrual is not booked.
 
 **A Bitcoin balance is much lower than my wallet app shows.** You are tracking one address of an HD wallet. See "Limitations" above.
 
