@@ -845,7 +845,34 @@ gunzip -c backup_<timestamp>.sql.gz | docker compose exec -T db psql -U <POSTGRE
 ```
 
 
-## SSL certificate configuration
+## SSL and HTTPS configuration
+
+### Inbound HTTPS settings
+
+Two environment variables control how Sure handles HTTPS for inbound requests:
+
+- `RAILS_FORCE_SSL` — redirects HTTP to HTTPS and marks session cookies as secure. Set to `false` on plain-HTTP deployments that have no TLS-terminating proxy in front of them. Defaults to `true` in the official image.
+- `RAILS_ASSUME_SSL` — tells Rails to treat every inbound request as HTTPS, so it generates `https://` URLs and sets the `Secure` cookie attribute. Use this when a TLS-terminating proxy (such as Cloudflare Tunnel, Nginx, or Caddy) handles HTTPS and forwards requests to Sure over plain HTTP. The proxy must redirect or reject HTTP before forwarding; if it passes raw HTTP through, browsers will receive insecure redirects.
+
+For a plain-HTTP deployment with no TLS-terminating proxy, set both variables to `false`:
+
+```txt
+RAILS_FORCE_SSL=false
+RAILS_ASSUME_SSL=false
+```
+
+**Docker Compose users:** both variables are already set in the sample compose files (`compose.example.yml` and `compose.example.ai.yml`). Values you put in `.env` do not reach the containers for these two variables — change them in the Compose file's `x-rails-env` anchor instead.
+
+### APP_PROTOCOL
+
+`APP_PROTOCOL` sets the scheme used in links generated for emails (password reset, confirmations, etc.). It defaults to `https` when `RAILS_FORCE_SSL` or `RAILS_ASSUME_SSL` is on, and `http` otherwise. Set it explicitly when a proxy serves Sure over HTTPS while both flags are off, for example with Tailscale Serve:
+
+```txt
+APP_PROTOCOL=https
+```
+
+### SSL certificate configuration
+
 
 For outbound HTTPS connections that use Sure’s SSL configuration, `SSL_CA_FILE` adds trust for a custom certificate authority. Mount a readable PEM file into both `web` and `worker` and pass its container path through the shared `x-rails-env` anchor, as shown in [Using a custom CA certificate](#using-a-custom-ca-certificate) above.
 
