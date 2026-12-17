@@ -3,6 +3,30 @@ title: "Troubleshooting"
 ---
 
 
+## Mercury connection stuck on "Reconnect" after updating the token
+
+If a Mercury connection still shows the **Reconnect** prompt after you update the API token, the connection has not completed a fully successful sync yet.
+
+<AccordionGroup>
+  <Accordion title="What causes this?">
+    When Mercury returns a 401 or 403 — either during the accounts fetch or while fetching transactions — Sure marks the connection as `requires_update`. Earlier versions never cleared this flag, even after a later sync that worked correctly.
+  </Accordion>
+
+  <Accordion title="How was it fixed?">
+    Sure now resets the connection status to `good` once a sync fetches accounts and all account transactions without any 401 or 403 errors. A sync that lists accounts successfully but fails on a transaction fetch with an authentication error leaves the status unchanged until a fully clean import completes.
+
+    After saving a new token, trigger a manual sync from the connection panel in **Settings → Providers**. If the sync completes without any authentication errors, the Reconnect prompt disappears automatically. No configuration change is required.
+
+    This fix is in builds containing [Sure PR #6003](https://github.com/we-promise/sure/pull/6003).
+  </Accordion>
+
+  <Accordion title="The prompt still shows after a manual sync — what do I check?">
+    The sync may be authenticating successfully for accounts but hitting a 401 or 403 when fetching transactions for a specific account. Check **Settings → Debug** filtered by the `sync` or `provider_sync` category for entries related to the Mercury connection. A 401 or 403 on any transaction fetch keeps the status as `requires_update` until every account's transactions fetch cleanly.
+
+    If the token was recently regenerated, verify it has **Read Only** access and that your server's IP address is still in the Mercury API token allowlist.
+  </Accordion>
+</AccordionGroup>
+
 ## Sparklines not visible in the account sidebar
 
 Account trend sparklines — the small charts next to account groups and individual account rows in the sidebar — did not render in some versions. The charts appeared blank even though the sparkline data had loaded correctly.
