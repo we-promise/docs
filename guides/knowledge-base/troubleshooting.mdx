@@ -1183,6 +1183,24 @@ Sure caches AI-generated results to avoid redundant API calls and costs. Once a 
 
 </AccordionGroup>
 
+## Trade entry leaves an orphaned security when it fails to save
+
+In earlier versions, creating a trade (buy, sell, dividend, interest, or fee) that failed validation — for example, a blank date — could leave behind a new security record with no trade, holding, or price attached to it. Provider-backed orphan securities were also picked up by the nightly price job, causing unnecessary lookups.
+
+<AccordionGroup>
+  <Accordion title="What caused this issue?">
+    `Trade::CreateForm` resolved and saved the security before it validated and saved the trade entry. When the entry then failed validation or was abandoned, the security record remained in the database with nothing attached to it.
+  </Accordion>
+
+  <Accordion title="How was it fixed?">
+    Security resolution and entry save now happen inside a single transaction (`requires_new: true`). If the entry does not save — because of a validation error or any other failure — the security created for that entry is rolled back with it. Existing securities are reused as before; valid trades behave unchanged.
+
+    As part of this fix, entering a malformed or unresolvable ticker now returns the error "A security (ticker) is required" instead of raising an internal error.
+
+    Upgrade to a build containing [Sure PR #6460](https://github.com/we-promise/sure/pull/6460). No configuration change is required.
+  </Accordion>
+</AccordionGroup>
+
 ## Drawer close button missing on mobile, or two Customize buttons visible on the dashboard
 
 On mobile, certain drawers (transactions, trades, transfers, holdings, and valuations) showed no close button because the responsive close button was configured to appear only at large screen widths. On the dashboard, the desktop Customize button appeared alongside the mobile button because `hidden` was not overriding the component's `inline-flex` display.
