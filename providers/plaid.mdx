@@ -375,6 +375,16 @@ Sure now gates the liabilities fetch on `billed_products` and `consented_product
 
 After upgrading, retry the institution's sync from **Accounts** using its refresh control. If it still fails, inspect the remaining sync error; this fix addresses the unconsented liabilities call.
 
+### Depository link fails when the bank reports a brokerage account it cannot provide
+
+If you connected a bank through a Depository Link flow and the sync failed with an error from Plaid — especially if the bank reports a brokerage account alongside your checking or savings accounts — the entire item import may have been rolled back and no accounts were imported.
+
+Depository Link sessions request `investments` as an additionally consented product. This causes `PlaidItem#supports_product?("investments")` to return `true` even for institutions that do not actually offer investments. When such a bank also reports a brokerage account, Sure called `/investments/holdings/get`, Plaid returned `PRODUCTS_NOT_SUPPORTED`, and the error rolled back the import for every account on the item.
+
+Sure now handles this the same way it handles unavailable liability products. While `investments` is not yet in `billed_products`, Sure rescues `PRODUCTS_NOT_SUPPORTED`, `ACCESS_NOT_GRANTED`, and `NO_INVESTMENT_ACCOUNTS`, logs a debug entry, and skips the investments data without failing the sync. The remaining depository accounts are imported normally. Once investments is billed, those errors still raise, so stored holdings are not silently dropped.
+
+After upgrading to a build containing [Sure PR #6549](https://github.com/we-promise/sure/pull/6549), trigger a manual sync from the account page. All accounts on the item will import and the investments step will be skipped cleanly if the institution cannot provide investment data.
+
 ### Retracted transactions not removed
 
 When Plaid removes a transaction (for example, a pending transaction that never settled, or a duplicate Plaid later corrects), Sure deletes the matching entry from your account during the next sync.
