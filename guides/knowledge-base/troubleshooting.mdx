@@ -500,6 +500,24 @@ If you sold securities during a period but the investment card on the Reports pa
   </Accordion>
 </AccordionGroup>
 
+## Portfolio "Net contributions" card is slow to load
+
+When a portfolio spans several years or includes accounts with tens of thousands of entries, the **Net contributions** card on the Portfolio page could take several seconds to appear. For a five-year portfolio with 32 accounts — one holding 80,000 entries — load time reached 6.7 seconds on a four-thread NAS.
+
+<AccordionGroup>
+  <Accordion title="What caused this issue?">
+    The Net contributions figure adds the value of securities transferred into or out of the portfolio to cash contributions. That value previously came from the full daily-returns query (`Portfolio::DailyReturns#query`), which reads every day's balances and every entry of every account, classifies and prices them, and then discards everything except one sum. Nothing cached the result, so every page view paid the full query cost.
+  </Accordion>
+
+  <Accordion title="How was it fixed?">
+    `Portfolio::DailyReturns#net_security_transfers` now reads only the two CTEs that carry security transfer flows. With `journals_only: true`, the flows CTE is restricted to security journals, so Postgres evaluates only the parts of the query the statement reads.
+
+    The same period that previously took 6.7 seconds now takes 1.1–1.3 seconds with the same value. A cache was considered but rejected: an on-chain wallet sync runs every hour whether or not holdings changed, which would expire a cache on each sync and leave the first view after each sync as slow as before.
+
+    Upgrade to the latest release to get this fix. No configuration change is required.
+  </Accordion>
+</AccordionGroup>
+
 ## Holdings list is slow with many securities
 
 When an investment account holds a large number of securities, opening the holdings list in the web app could be noticeably slow in earlier versions.
