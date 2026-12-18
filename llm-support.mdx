@@ -34,7 +34,11 @@ If you use an external agent for chat, auto-categorization and merchant detectio
 
 ## Where AI jobs run (Sidekiq lanes)
 
-AI work runs in the Sidekiq `worker` in its own capsule ("lane"), so a slow model can't hold up syncs, balance recalculation, and scheduled jobs. Both lanes are defined in `config/sidekiq.yml`:
+AI work runs in the Sidekiq `worker` in its own capsule ("lane"), so a slow model can't hold up syncs, balance recalculation, and scheduled jobs. Both lanes are defined in `config/sidekiq.yml`.
+
+The capsule tracks whether the current fiber is inside an AI queue job, using fiber storage (like the lane and call context). Threads a job starts inherit the mark — a thread started inside a job stays inside after the job ends, and a pool thread created outside a job is outside even when a job uses it. In development and test, a model call outside the capsule raises immediately. In production it only logs, because a call that slips through is slower but not wrong. The enforcement runs per-job: every transport call checks its job's queue, so a job queued on the wrong queue is caught as soon as it calls a model.
+
+Both lanes are defined in `config/sidekiq.yml`:
 
 | Lane | Queues | Threads | Jobs |
 | --- | --- | --- | --- |
