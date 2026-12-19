@@ -1,0 +1,100 @@
+---
+title: Portfolio allocation targets and drift
+description: Set target weights for each asset class and see how far your portfolio has drifted from your plan.
+---
+
+# Portfolio allocation targets and drift
+
+Allocation targets let you record how your portfolio *should* be split across asset classes, then compare that plan against how it is *actually* split. The gap — called drift — tells you which classes are overweight or underweight, and by how much.
+
+This feature is model-only in the current release. The Targets section on the Portfolio page and the rebalance plan will arrive in a later update.
+
+## Asset classes
+
+Sure classifies each security by asset class. The recognized classes are:
+
+| Asset class | Description |
+|---|---|
+| `equity` | Stocks and equity-like instruments |
+| `fixed_income` | Bonds and other debt instruments |
+| `real_estate` | Real estate investment trusts and direct property |
+| `commodity` | Physical goods such as gold, oil, or agricultural products |
+| `alternative_investment` | Hedge funds, private equity, and other alternatives |
+| `liquidity` | Cash, money-market funds, and near-cash holdings |
+
+Securities that no provider classifies land in **Unclassified**, which is excluded from the base when calculating drift and reported separately.
+
+## Allocation targets
+
+A target is a weight (0–100) for each asset class you want to hold, plus one tolerance band that applies to every class.
+
+**Rules:**
+
+- Each weight must be between 0 and 100.
+- The weights must sum to exactly 100.
+- The tolerance band must be between 0 and 50 percentage points.
+- Only the asset classes listed above are accepted.
+- Non-finite values (`Infinity`, `-Infinity`, `NaN`) are rejected.
+
+Targets are stored per user under your account preferences. No database migration is required; saving new targets keeps all your other preference keys intact.
+
+### Presets
+
+Two preset mixes are available:
+
+| Preset | Equity | Fixed income |
+|---|---|---|
+| Balanced 60/40 | 60% | 40% |
+| Growth 80/20 | 80% | 20% |
+
+The default tolerance band is **5 percentage points**.
+
+## How drift is calculated
+
+Sure compares your targets against the actual asset-class allocation from your investment statement. For each class that is targeted or held, Sure produces one row with:
+
+- **Target** — the percentage you set
+- **Actual** — the percentage currently held (rounded to two decimal places)
+- **Gap (points)** — `actual − target`, rounded to two decimal places
+- **Gap (money)** — the estimated dollar difference needed to reach the target
+- **Status** — `in_band`, `overweight`, or `underweight`
+
+Rows are sorted largest absolute gap first, then alphabetically by class name.
+
+### Classes with no holdings
+
+A targeted class with nothing currently held shows an actual of 0% rather than being omitted. This prevents the class you are most short of from being invisible.
+
+### No targets set
+
+When you have not set any targets, each held class is shown as a row at a 0% target. This gives you a starting point for understanding your current mix before you decide on a plan.
+
+Invalid targets (for example, weights that do not sum to 100) produce no rows rather than raising an error.
+
+### Unclassified holdings
+
+Holdings without an asset class are excluded from the base over which weights are calculated and reported separately as a single **Unclassified** amount and share. This prevents unclassified positions from pushing every targeted class's share down.
+
+### Missing exchange rates
+
+When any account with a positive balance — or any position with a positive quantity — is in a currency for which no exchange rate into your family currency exists, Sure cannot convert all values and returns no drift rows. The affected currencies are listed so you know what is missing.
+
+Currencies that only appear in past (sold) positions do not block drift. This is intentional: a currency you sold out of months ago should not stop you from seeing your current portfolio's drift.
+
+To resolve a missing exchange rate, go to **Settings → Exchange rates** and add the rate for the relevant currency pair.
+
+## Status thresholds
+
+The band you set applies symmetrically to every class:
+
+| Status | Condition |
+|---|---|
+| `in_band` | `abs(gap) ≤ band` |
+| `overweight` | `gap > band` (you hold more than targeted) |
+| `underweight` | `gap < −band` (you hold less than targeted) |
+
+A band of 0 means any deviation is flagged immediately. A band of 5 (the default) allows up to 5 percentage points of drift before a class is flagged.
+
+## Relationship to the investment statement
+
+Drift is computed from the same allocation grouping used throughout the Portfolio page (`InvestmentStatement#allocation_by("asset_class")`). The same account scoping and currency conversion rules apply — only accounts you have access to, converted at current exchange rates.
