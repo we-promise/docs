@@ -149,10 +149,34 @@ Checking both options together is the same as leaving both unchecked: no attachm
 
 For split transactions, Sure checks the parent transaction for attachments. A split child counts as attached when its parent has a file, so the filter behaves consistently whether you view splits individually or grouped.
 
+## Compact transaction table
+
+The compact table is a denser layout for reviewing transactions. It is available as a preview feature on both the global Transactions page and account activity feeds.
+
+To enable it:
+
+1. Go to **Settings → Preferences** and turn on **Enable preview features**.
+2. Go to **Settings → Appearance** and enable **Compact table** under the Transactions section.
+
+When compact mode is on, transactions display in tight rows with the following columns: date, transaction name, notes (optional), category, tags, amount, and balance (account activity only). All existing interactions work in compact mode — transaction drawers, bulk selection, split transactions, categories, transfers, and pending or duplicate indicators.
+
+### Display preferences for the compact table
+
+Three additional preferences are available when the compact table is enabled:
+
+**Group by date** — when on (the default), transactions are grouped into date sections. When off, transactions display as a flat table with column headers. In the flat account view, Sure shows the closing balance for each day.
+
+**Show notes** — when on, a Notes column appears in the compact table. This setting is off by default.
+
+**Transactions per page** — controls how many transactions load at once. Options are 10, 20, 30, 50, and 100. Sure saves your selection across the global Transactions page and account activity feeds.
+
+The compact table, Group by date, Show notes, and the saved Transactions per page preference are all opt-in through Preview Features. The **Rows per page** control in account activity and expanded account filters are available to everyone without enabling Preview Features.
+
 ### Filter the account activity feed
 
-The activity feed on each account's detail page supports date, amount, category, tag, merchant, type and status filters, scoped to that account. Open the **Filter** popover next to the search field to filter by:
+The activity feed on each account's detail page supports a full set of filters scoped to that account. Open the **Filter** popover next to the search field to filter by:
 
+- **Search** — text search across transaction names
 - **Date** — start and end dates
 - **Amount** — equal-to, less-than or greater-than comparisons
 - **Category** — including an **Uncategorized only** option that matches the same uncategorized definition used by the Transactions page, the uncategorized badge, and Quick Categorize
@@ -160,8 +184,13 @@ The activity feed on each account's detail page supports date, amount, category,
 - **Merchant** — including **No merchant** to show transactions without an assigned merchant
 - **Type** — income, expense, or transfer
 - **Status** — Confirmed or Pending
+- **AI categorization status** — the same AI and AI history checkboxes available on the Transactions page
 
-When a type filter is active, Sure excludes non-transaction entries (valuations and trades) from the activity list because those entry types do not have transaction types. The account selector is omitted because the feed is already scoped to one account. The AI-categorization filter is also not shown here.
+When a type filter is active, Sure excludes non-transaction entries (valuations and trades) from the activity list because those entry types do not have transaction types. The account selector is omitted because the feed is already scoped to one account.
+
+Sure preserves active filters and the selected page size when you search or change categories within the activity feed.
+
+When account activity is filtered, Sure hides running balances in the compact table because a partial result set cannot represent a reliable per-day closing balance.
 
 Active filters appear as removable badges below the search field. Removing a badge clears only that filter and leaves all other active filters in place.
 
