@@ -70,7 +70,13 @@
             "pages": [
               "authentication/quickstart",
               "authentication/guide",
-              "authentication/user-management"
+              "authentication/admin-ui",
+              "authentication/oidc",
+              "authentication/oauth2",
+              "authentication/saml",
+              "authentication/role-mapping",
+              "authentication/user-management",
+              "authentication/audit-logging"
             ]
           },
           {

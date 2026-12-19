@@ -1,0 +1,309 @@
+---
+title: SAML 2.0 provider setup
+description: Configure SAML 2.0 authentication with enterprise identity providers
+---
+
+## Overview
+
+SAML 2.0 is an XML-based federation protocol widely used in enterprise environments. Use it when your identity provider does not support OIDC or OAuth2, or when your organization requires SAML for compliance reasons.
+
+## Supported providers
+
+SAML 2.0 works with any compliant identity provider, including:
+
+- Okta
+- Microsoft Entra ID (Azure AD)
+- OneLogin
+- PingFederate
+- ADFS
+- Shibboleth
+
+## How it works
+
+Sure acts as the Service Provider (SP). Your identity provider (IdP) authenticates the user and sends a signed SAML assertion back to Sure's Assertion Consumer Service (ACS) URL.
+
+The callback URL (ACS URL) for a SAML provider follows this pattern:
+
+```
+https://your-domain.com/auth/<provider-name>/callback
+```
+
+For example, a provider named `okta` uses:
+
+```
+https://your-domain.com/auth/okta/callback
+```
+
+The exact URL is shown in the admin UI with a copy button when you create or edit a SAML provider.
+
+## Configuration via admin UI
+
+<Steps>
+  <Step title="Navigate to SSO providers">
+    Go to `/admin/sso_providers` in your Sure instance
+  </Step>
+
+  <Step title="Add SAML provider">
+    Click **Add Provider** and select **SAML 2.0** as the strategy
+  </Step>
+
+  <Step title="Enter basic information">
+    ```
+    Name: okta (lowercase, numbers, underscores only)
+    Button Label: Sign in with Okta
+    Enabled: Yes
+    ```
+  </Step>
+
+  <Step title="Configure the IdP connection">
+    The easiest method is to provide your IdP's metadata URL:
+
+    ```
+    IdP Metadata URL: https://your-org.okta.com/app/abc123/sso/saml/metadata
+    ```
+
+    If your IdP does not publish a metadata URL, expand **Manual configuration** and enter:
+    - **IdP SSO URL** — the SAML single sign-on endpoint
+    - **IdP Certificate** — the IdP's X.509 certificate in PEM format
+    - **IdP Certificate Fingerprint** — alternative to the full certificate (SHA-1 or SHA-256 hex)
+    - **IdP SLO URL** — the single logout endpoint (optional)
+    - **NameID Format** — defaults to EmailAddress; change only if your IdP requires a different format
+  </Step>
+
+  <Step title="Copy the SP callback URL">
+    Copy the **SP Callback URL (ACS URL)** shown at the bottom of the SAML configuration section. You will need to register this in your identity provider.
+  </Step>
+
+  <Step title="Register Sure in your IdP">
+    Add the SP callback URL as the ACS URL in your identity provider. See the provider-specific guides below.
+  </Step>
+
+  <Step title="Set up user provisioning">
+    Configure the default role for new users and optional group-to-role mappings under **User Provisioning**.
+  </Step>
+
+  <Step title="Save and test">
+    Save the configuration and use **Test Login** to verify the full authentication flow.
+  </Step>
+</Steps>
+
+## Configuration fields
+
+| Field | Description | Required |
+|-------|-------------|----------|
+| Name | Unique identifier used in callback URL path (lowercase letters, numbers, underscores) | Yes |
+| Button Label | Text shown on the login button | Yes |
+| Icon | Lucide icon name for the login button | No |
+| IdP Metadata URL | URL to your IdP's SAML metadata XML; auto-populates other fields | No |
+| IdP SSO URL | SAML single sign-on endpoint (required when no metadata URL) | Conditional |
+| IdP SLO URL | SAML single logout endpoint | No |
+| IdP Certificate | X.509 certificate in PEM format (required without metadata URL) | Conditional |
+| IdP Certificate Fingerprint | SHA-1 or SHA-256 fingerprint as an alternative to the full certificate | No |
+| NameID Format | How the user identifier is formatted in the SAML assertion | No |
+
+## NameID formats
+
+| Value | Description |
+|-------|-------------|
+| `emailAddress` (default) | User's email address — works with most providers |
+| `persistent` | Opaque persistent identifier for the user |
+| `transient` | Temporary identifier, changes each session |
+| `unspecified` | No specific format requirement |
+
+## Attribute mapping
+
+Sure reads the following attributes from the SAML assertion:
+
+| SAML Attribute | Application Field |
+|----------------|-------------------|
+| `email` or `http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress` | Email address |
+| `first_name` or `givenName` or `http://schemas.xmlsoap.org/ws/2005/05/identity/claims/givenname` | First name |
+| `last_name` or `surname` or `http://schemas.xmlsoap.org/ws/2005/05/identity/claims/surname` | Last name |
+| `groups` or `http://schemas.microsoft.com/ws/2008/06/identity/claims/groups` | Group memberships (used for role mapping) |
+
+## Provider-specific guides
+
+### Okta
+
+<Steps>
+  <Step title="Create a SAML application">
+    1. In Okta admin console, go to **Applications → Create App Integration**
+    2. Select **SAML 2.0**
+    3. Enter an application name and click **Next**
+  </Step>
+
+  <Step title="Configure SAML settings">
+    ```
+    Single sign-on URL: https://your-domain.com/auth/okta/callback
+    Audience URI (SP Entity ID): https://your-domain.com/auth/okta/callback
+    Name ID format: EmailAddress
+    Application username: Email
+    ```
+  </Step>
+
+  <Step title="Configure attribute statements">
+    Under **Attribute Statements**, add:
+
+    | Name | Value |
+    |------|-------|
+    | `email` | `user.email` |
+    | `first_name` | `user.firstName` |
+    | `last_name` | `user.lastName` |
+
+    Under **Group Attribute Statements** (for role mapping), add:
+
+    | Name | Filter |
+    |------|--------|
+    | `groups` | Matches regex: `.*` |
+  </Step>
+
+  <Step title="Get IdP metadata">
+    After saving, go to the **Sign On** tab and copy the **Metadata URL**. Use this as the **IdP Metadata URL** in Sure.
+  </Step>
+</Steps>
+
+### Microsoft Entra ID (Azure AD)
+
+<Steps>
+  <Step title="Create an enterprise application">
+    1. In the Azure portal, go to **Microsoft Entra ID → Enterprise applications**
+    2. Click **New application → Create your own application**
+    3. Select **Integrate any other application you don't find in the gallery**
+  </Step>
+
+  <Step title="Set up single sign-on">
+    1. Go to **Single sign-on** and select **SAML**
+    2. Configure the **Basic SAML Configuration**:
+
+    ```
+    Identifier (Entity ID): https://your-domain.com/auth/azure/callback
+    Reply URL (ACS URL): https://your-domain.com/auth/azure/callback
+    Sign on URL: https://your-domain.com
+    ```
+  </Step>
+
+  <Step title="Configure attributes">
+    Under **Attributes & Claims**, verify the following are configured:
+
+    | Claim | Value |
+    |-------|-------|
+    | Unique User Identifier (Name ID) | `user.mail` |
+    | `http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress` | `user.mail` |
+    | `http://schemas.xmlsoap.org/ws/2005/05/identity/claims/givenname` | `user.givenname` |
+    | `http://schemas.xmlsoap.org/ws/2005/05/identity/claims/surname` | `user.surname` |
+    | `http://schemas.microsoft.com/ws/2008/06/identity/claims/groups` | Group ID or display name |
+  </Step>
+
+  <Step title="Get IdP metadata">
+    In the **SAML Signing Certificate** section, copy the **App Federation Metadata URL** and use it as the **IdP Metadata URL** in Sure.
+  </Step>
+</Steps>
+
+### OneLogin
+
+<Steps>
+  <Step title="Create a SAML connector">
+    1. In OneLogin, go to **Applications → Add App**
+    2. Search for **SAML Test Connector (Advanced)**
+    3. Enter a display name and save
+  </Step>
+
+  <Step title="Configure SSO settings">
+    On the **Configuration** tab:
+
+    ```
+    Audience (EntityID): https://your-domain.com/auth/onelogin/callback
+    ACS (Consumer) URL Validator: ^https://your-domain\.com/.*$
+    ACS (Consumer) URL: https://your-domain.com/auth/onelogin/callback
+    ```
+  </Step>
+
+  <Step title="Configure parameters">
+    On the **Parameters** tab, add:
+
+    | Field Name | Value |
+    |------------|-------|
+    | `email` | Email |
+    | `first_name` | First Name |
+    | `last_name` | Last Name |
+  </Step>
+
+  <Step title="Get IdP metadata">
+    On the **SSO** tab, copy the **Issuer URL** (metadata URL) and use it as the **IdP Metadata URL** in Sure.
+  </Step>
+</Steps>
+
+## Troubleshooting
+
+### Assertion Consumer Service URL mismatch
+
+**Problem**: The IdP rejects the authentication request with an ACS URL error.
+
+**Solution**:
+- Copy the SP Callback URL from the SAML configuration section in `/admin/sso_providers` and register it exactly as shown in your IdP
+- The URL follows the pattern `https://your-domain.com/auth/<provider-name>/callback`
+- Check for trailing slashes or protocol mismatches
+
+### Invalid certificate or signature
+
+**Problem**: Authentication fails with a signature validation error.
+
+**Solution**:
+- Verify the IdP certificate in Sure matches the certificate your IdP uses to sign assertions
+- If you are using an IdP metadata URL, Sure fetches the certificate automatically — check that the URL is accessible from your server
+- If entering the certificate manually, include the full PEM block: `-----BEGIN CERTIFICATE-----` through `-----END CERTIFICATE-----`
+
+### Email not received in assertion
+
+**Problem**: The user's email is missing after authentication.
+
+**Solution**:
+- Check that your IdP is sending an attribute that maps to email: `email`, `http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress`, or the NameID with `emailAddress` format
+- Review the attribute statements in your IdP application configuration
+- Check audit logs at `/admin/sso_audit_logs` for the raw assertion claims received
+
+### Groups not syncing for role mapping
+
+**Problem**: Users are not receiving roles based on their IdP group memberships.
+
+**Solution**:
+- Ensure your IdP sends a `groups` or `http://schemas.microsoft.com/ws/2008/06/identity/claims/groups` attribute
+- For Okta, add a **Group Attribute Statement** named `groups`
+- For Azure AD, enable group claims in the token configuration
+- Review the [role mapping](/authentication/role-mapping) guide to confirm your group names match the configured mappings
+
+### Metadata URL not accessible
+
+**Problem**: Sure cannot fetch the IdP metadata.
+
+**Solution**:
+- Verify the metadata URL is reachable from your server (not just from your browser)
+- Check firewall rules allow outbound HTTPS to your IdP
+- If your IdP uses a self-signed certificate, configure `SSL_CA_FILE` in your environment — see [SSL certificate configuration](/self-hosting#ssl-certificate-configuration)
+
+## Security considerations
+
+- Assertions are validated for signature using the IdP certificate. Only assertions signed by the configured IdP are accepted.
+- The NameID and attribute values from the assertion are used to look up or create the user. Use `emailAddress` as the NameID format when possible to ensure a stable, human-readable identifier.
+- Keep IdP certificates current. When your IdP rotates its signing certificate, update the certificate in Sure (or update the metadata URL if your IdP publishes the new certificate there).
+- SAML does not use PKCE. If your security policy requires PKCE, use OIDC instead.
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Role mapping" icon="users" href="/authentication/role-mapping">
+    Configure group-to-role mappings for automatic role assignment
+  </Card>
+
+  <Card title="Admin UI" icon="sliders" href="/authentication/admin-ui">
+    Manage providers through the admin interface
+  </Card>
+
+  <Card title="OIDC setup" icon="key" href="/authentication/oidc">
+    Use OIDC for providers that support it
+  </Card>
+
+  <Card title="Audit logging" icon="list" href="/authentication/audit-logging">
+    Monitor SAML authentication events
+  </Card>
+</CardGroup>
