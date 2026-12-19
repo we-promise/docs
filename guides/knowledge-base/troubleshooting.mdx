@@ -1183,6 +1183,22 @@ Sure caches AI-generated results to avoid redundant API calls and costs. Once a 
 
 </AccordionGroup>
 
+## Cash Flow Rings group total wraps onto two lines for spaced currency formats
+
+In the Cash Flow Rings dashboard widget, the Inflows or Outflows group total wrapped onto two lines when the currency format included a space — for example, `26 660,60 kr` (SEK). On narrow viewports, the total sat in a fixed-width container with nothing preventing the text from breaking at the thousands separator or before the currency symbol.
+
+<AccordionGroup>
+  <Accordion title="What caused this issue?">
+    The Inflows/Outflows group total header used a fixed-width container (`w-16` below the `@2xl` container breakpoint, `w-40` above it) without a `whitespace-nowrap` class. When the formatted amount contained a space — as Swedish krona (SEK) and similar currencies do — the browser broke the string across two lines. Every other amount in the widget and in the Outflows donut already had `whitespace-nowrap`; this group total header was the only exception.
+  </Accordion>
+
+  <Accordion title="How was it fixed?">
+    The group total container now uses a minimum width (`min-w-16` / `@2xl:min-w-40`) instead of a fixed width, and the amount text has `whitespace-nowrap` applied. The container grows to fit longer formatted strings while still keeping the layout consistent at the `@2xl` breakpoint. The currency formatting used by the API, CSV exports, and the AI assistant is unchanged.
+
+    Upgrade to a build containing [Sure PR #6655](https://github.com/we-promise/sure/pull/6655). No configuration change is required.
+  </Accordion>
+</AccordionGroup>
+
 ## Drawer close button missing on mobile, or two Customize buttons visible on the dashboard
 
 On mobile, certain drawers (transactions, trades, transfers, holdings, and valuations) showed no close button because the responsive close button was configured to appear only at large screen widths. On the dashboard, the desktop Customize button appeared alongside the mobile button because `hidden` was not overriding the component's `inline-flex` display.
