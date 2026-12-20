@@ -402,6 +402,20 @@ The AI chat interface is fully localized in Brazilian Portuguese (pt-BR). This i
 
 Several account page UI strings that previously failed to resolve in non-English locales now display correctly. The balance tooltip and "no balance data" message on account activity date rows, the selection toggle label in the activity feed, and the period picker's accessibility label all use the correct language when a non-English locale is set. Previously these strings rendered as raw translation-missing text or fell back silently to English.
 
+### Portfolio page in Spanish
+
+The Portfolio page is fully translated into Spanish. When the interface language is set to Spanish, all Portfolio sections display in Spanish, including:
+
+- **Overview KPIs** — day change, period return, net contributions, income, and unrealized P&L
+- **Performance cards** — time-weighted return, money-weighted return, value return, volatility, max drawdown, and their explanatory hints
+- **Return index chart** — the explainer text below the chart
+- **Portfolio value chart** — the "as of" date label and the no-data message
+- **Holdings table** — all column headers, row labels, cost basis hints, and position captions
+- **Account filter** — the "all accounts" label and the accounts-shown accessibility label
+- **Section titles** — Overview, Holdings, Return index, Performance, Portfolio value, and Accounts
+
+A small number of strings still display in English because they come from shared JavaScript components rather than from the portfolio locale file: date labels on chart axes (such as "Nov 19, 2026") and the percentage inside trend figures (such as "(0.0%)").
+
 ### MXN number formatting in Spanish
 
 When the interface language is set to Spanish, Mexican peso (MXN) amounts now display with US-style separators — a dot (`.`) as the decimal separator and a comma (`,`) as the thousands separator — matching how MXN values are natively formatted. Previously, the Spanish locale's European-style separators were applied to MXN, producing incorrect formats such as `1.234,56` instead of `1,234.56`. All other currencies continue to use the locale-aware separators for their respective locales.
