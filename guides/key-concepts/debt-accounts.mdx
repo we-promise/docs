@@ -67,7 +67,10 @@ Track your credit card balances and spending. Credit card accounts can include:
 | --- | --- |
 | APR | Annual percentage rate (interest rate) |
 | Available Credit | Remaining credit you can use |
-| Minimum Payment | Minimum amount due |
+| Credit Limit | The card's total credit limit. When set, the Overview tab shows the current utilization as a percentage of this limit. The credit limit field does not change how the debt is calculated — it only determines what share of the limit is shown as used. |
+| Minimum Payment | A fixed minimum payment amount due each statement. If your card uses a percentage-based minimum instead, use the Minimum payment % and Minimum payment floor fields described below. |
+| Minimum Payment % | The minimum payment as a share of each statement balance (for example, 2%). Sure calculates the minimum from each statement balance, rounds down to the cent, and uses this instead of the fixed minimum. A floor on its own does nothing without a percentage. On cards linked through Plaid, the minimum your bank reports takes precedence. |
+| Minimum Payment Floor | The smallest amount the percentage minimum can be (for example, $20). Used together with Minimum payment %. |
 | Annual Fee | Yearly card fee |
 | Expiration Date | Card expiration date |
 
@@ -107,6 +110,28 @@ For debts that don't fit the above categories:
 - Medical bills
 - IOUs
 - Tax obligations
+
+## Credit card overview
+
+The **Overview** tab on a credit card account shows a summary of your statement activity and upcoming charges.
+
+### Credit limit and utilization
+
+When a credit limit is recorded on the card, the Overview tab shows a **Credit Limit** summary card at the top. It displays the total limit and the current utilization — how much of the limit the current balance uses, shown as a percentage.
+
+The utilization is calculated from the live balance: if your balance is $750 and the limit is $5,000, utilization shows as 15.0%. An overpaid card (negative balance) shows 0% utilization.
+
+### Credit limit on the balance chart
+
+When a credit limit is set, the balance chart draws a horizontal line at the limit amount. This lets you see at a glance how close the balance has come to the limit over time.
+
+### Next statement forecast
+
+The Overview tab shows a forecast of what the next statement balance is likely to be, based on spending since the last statement closed and any interest that would apply. The forecast appears in the **Since last statement** card when it is available.
+
+If the last statement has not been paid in full, the forecast includes the remaining unpaid amount, any new charges, and estimated interest at the card's APR. If the last bill was paid in full, only the new charges are included. The forecast is not shown when Sure cannot calculate the cycle's interest (for example, when a transaction in the open cycle has not synced yet).
+
+The **Due date** line on the last-statement card includes a grace period reminder when the following conditions are all true: the card has an APR above zero, something is still owed on the last statement, and the due date has not passed. The reminder shows how much of the last statement remains and when it is due, so you can see whether paying by that date would avoid interest.
 
 ## How Debt Affects Net Worth
 
