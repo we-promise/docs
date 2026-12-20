@@ -216,6 +216,20 @@ Bulk edit respects the account share permissions of the user making the change:
 
 This means a bulk edit applied to a mixed selection may update different fields on different transactions depending on the account each transaction belongs to. The final notice shows how many transactions were actually updated.
 
+## Compact transaction table
+
+The compact table is a denser, more configurable layout for reviewing transactions. It shows more rows at once and adds a running balance column when date grouping is off. It is available as a preview feature on both the global Transactions page and account activity feeds.
+
+To enable the compact table, go to **Settings → Preferences** and turn on **Preview features**, then go to **Settings → Appearance** and enable **Compact table** under the Transactions section.
+
+Once the compact table is enabled, you can configure how it behaves from the same **Settings → Appearance** section:
+
+- **Group by date** — When on, transactions are grouped under date headers. When off, they appear in a flat list with a running balance column.
+- **Show notes** — When on, the notes column is visible. When off, notes are hidden to give more room to the transaction and category columns.
+- **Transactions per page** — The default number of rows shown per page on both the Transactions page and account activity feeds. You can still change this on either page without returning to settings.
+
+The compact table is a preview feature. It requires preview features to be enabled in **Settings → Preferences** and is not shown to users who have not opted in.
+
 ## Group split transactions
 
 When a transaction is split into multiple entries, Sure can display the child entries grouped under their parent row with an indented layout. This applies to both the Transactions page and the Activity tab on individual account pages.
