@@ -48,7 +48,9 @@ A hold that disappears from the statement (cancelled rather than settled) has it
 - The statement request did not actually reach the hold's date. It stays visible while the funds are still blocked. Pre-authorisations for hotels, car hire, and fuel routinely outlive the few days a sync re-reads by default.
 - You have taken over the entry yourself (excluded, edited, or split). It only loses its pending badge, so your edits, splits, and transfers survive.
 
-To import only settled transactions, set `MONOBANK_INCLUDE_PENDING=0` in your environment.
+**Aged-out holds**: Some Monobank charges (Bolt rides, checkout cash withdrawals) stay flagged as holds indefinitely, even though the money has already left your account. Once a hold is older than one statement window (31 days), Sure can no longer ask Monobank whether it has settled. Rather than drop it and lose a real charge, Sure stores it as a **posted** transaction. The entry keeps its original Monobank ID, so it deduplicates correctly if Monobank later reports it as settled under the same ID. If Monobank settles it under a different ID, the charge could appear twice. Accounts synced before this behaviour was introduced will not automatically recover holds that were previously dropped — a backward history walk covering that period is required.
+
+To import only settled transactions, set `MONOBANK_INCLUDE_PENDING=0` in your environment. Aged-out holds import even with this setting off, because they represent real charges.
 
 ### Category mapping
 
