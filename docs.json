@@ -372,6 +372,14 @@
             ]
           },
           {
+            "group": "Transaction Attachments",
+            "openapi": "/openapi.yaml",
+            "pages": [
+              "POST /api/v1/transactions/{transaction_id}/attachments",
+              "DELETE /api/v1/transactions/{transaction_id}/attachments/{id}"
+            ]
+          },
+          {
             "group": "Transfers",
             "openapi": "/openapi.yaml",
             "pages": [
