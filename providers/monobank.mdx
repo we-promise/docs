@@ -48,6 +48,13 @@ A hold that disappears from the statement (cancelled rather than settled) has it
 - The statement request did not actually reach the hold's date. It stays visible while the funds are still blocked. Pre-authorisations for hotels, car hire, and fuel routinely outlive the few days a sync re-reads by default.
 - You have taken over the entry yourself (excluded, edited, or split). It only loses its pending badge, so your edits, splits, and transfers survive.
 
+**Aged holds**: Some Monobank charges — Bolt rides and checkout cash withdrawals, for example — stay flagged as holds indefinitely even though the money has already left the account. A hold older than one statement window (31 days) is treated as a real charge: Sure stores it as a posted transaction and adds a `sure_hold_aged_out` marker for support. This means:
+
+- The charge appears in Sure even when `MONOBANK_INCLUDE_PENDING=0` is set, because it is a confirmed debit, not a pending authorisation.
+- If Monobank later settles the same hold under the same ID, Sure deduplicates it and updates the existing entry in place.
+- If Monobank settles it under a different ID, the charge could appear twice. This is the safer trade-off over silently losing charges.
+- Accounts synced before this change was introduced will not automatically recover the missing holds. To recover them, the backward history walk must cover that period again.
+
 To import only settled transactions, set `MONOBANK_INCLUDE_PENDING=0` in your environment.
 
 ### Category mapping
@@ -105,6 +112,8 @@ If the `operationAmount` cannot be parsed, `fx_amount` is left unset and the inc
 **A sync says accounts were skipped**: Either the statement request budget ran out for this run, or Monobank throttled the request. One request per minute per endpoint means a manual sync started right after a scheduled one collides. These are normal and leave the connection healthy. The next sync continues where this one stopped. Raise `MONOBANK_MAX_STATEMENT_REQUESTS_PER_SYNC` if you would rather trade a longer sync for fewer runs.
 
 **Older transactions are missing**: History arrives in 31-day steps, one step per sync. Set a start date on the connection to bound how far back it goes, then let it run.
+
+**A charge appears twice**: This can happen when Monobank settles an aged hold under a different transaction ID than the one Sure already imported. Sure deduplicates by ID, so both records appear. You can merge or exclude the duplicate manually. If the duplicate is the older `sure_hold_aged_out` entry, excluding it is usually the right choice.
 
 **Sync errors**: Provider sync failures and notes are captured in Sure's debug log. Super admins can find them at **Settings > Debug**, filtered by the `monobank` provider key. This includes cases where a foreign-currency operation amount could not be parsed — the transaction still imports with the correct account-currency amount, but the FX detail (`fx_from`/`fx_amount`) is omitted.
 
