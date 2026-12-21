@@ -77,6 +77,26 @@ SEED=12345 rake demo_data:default
 Demo data is only available when running Sure in development mode, not in production or self-hosted deployments.
 </Note>
 
+### Contributing guidelines
+
+**You must understand your code.** If you cannot explain what your changes do and how they interact with the rest of the codebase, your PR will be closed.
+
+Using AI to write code is fine. Submitting AI-generated code without understanding it is not.
+
+Before contributing, read the [repository guidance](https://github.com/we-promise/sure/blob/main/AGENTS.md) and the architecture and conventions in `docs/llm-guides/architecture.md`. Detailed task guides in `docs/llm-guides/` cover testing, UI, APIs, and providers.
+
+### Making a pull request
+
+1. Fork the repo
+2. Create your feature branch: `git checkout -b my-new-feature`
+3. Commit your changes: `git commit -am 'Add some feature'`
+4. Push to the branch: `git push origin my-new-feature`
+5. Open a pull request against `main`, and check **Allow edits from maintainers** while creating it
+6. If possible, [link the PR to an issue](https://docs.github.com/en/issues/tracking-your-work-with-issues/linking-a-pull-request-to-an-issue-using-a-keyword) using a keyword such as `fixes #XXX`
+7. Make sure all GitHub checks have passed and your branch is up to date before requesting review
+
+**Automated security scanning** — every PR to `main` automatically runs a [Pipelock](https://github.com/pipelab-org/pipelock) security scan. The scan checks for leaked secrets (API keys, tokens, credentials) and agent security risks. It runs as part of CI and typically completes in about 30 seconds. If it finds issues the CI check fails. No configuration is needed; the scan is zero-setup.
+
 ### Coding conventions
 
 Keep these conventions in mind when contributing code.
