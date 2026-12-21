@@ -563,7 +563,80 @@ class MyBankItem < ApplicationRecord
 end
 ```
 
-### 3. Customize the view
+### 3. Customize syncer behavior
+
+Providers on the kit share `ProviderItem::Syncer`. The syncer reads the clock once at the start of each sync and passes it to two hooks so the import and processing phases share the same timestamp.
+
+Override any of the following protected methods in a subclass to tailor the sync:
+
+**`import_arguments(sync, synced_at:)`** — extra keyword arguments forwarded to `import_latest_<key>_data`. The default passes `sync_start_date: sync.window_start_date`. Override this when your import method needs additional arguments, such as a fetch timestamp.
+
+```ruby
+class MyBankItem::Syncer < ProviderItem::Syncer
+  private
+
+    def import_arguments(sync, synced_at:)
+      super.merge(fetched_at: synced_at)
+    end
+end
+```
+
+**`process_arguments(synced_at:)`** — extra keyword arguments forwarded to `process_accounts`. The default passes no arguments. Override this when processing needs a date derived from the same clock reading used by the import phase.
+
+```ruby
+class MyBankItem::Syncer < ProviderItem::Syncer
+  private
+
+    def process_arguments(synced_at:)
+      { as_of: provider_item.family.local_date(synced_at) }
+    end
+end
+```
+
+**`awaiting_setup_accounts`** — returns the unlinked provider accounts that the pending-setup count should reflect, or `nil` to count all unlinked accounts. Override this when your provider lets users explicitly skip an account during setup; a nil return counts every unlinked account as awaiting setup, which overstates the number on providers that track skipped accounts.
+
+```ruby
+class MyBankItem::Syncer < ProviderItem::Syncer
+  private
+
+    def awaiting_setup_accounts
+      provider_item.my_bank_accounts
+                   .left_joins(:account_provider)
+                   .where(account_providers: { id: nil })
+                   .where(skipped: false)
+    end
+end
+```
+
+**`import_result_errors(result)`** — parses the return value of `import_latest_<key>_data` into an array of sync error hashes. The default expects `{ success:, accounts_failed:, transactions_failed:, balances_failed: }`. Override this when your import method reports failures in a different shape.
+
+```ruby
+class MyBankItem::Syncer < ProviderItem::Syncer
+  private
+
+    def import_result_errors(result)
+      return [] if result[:ok]
+
+      [ sync_error(:import_error, :import_failed) ]
+    end
+end
+```
+
+**`credentials_error?(error)`** — returns `true` when the exception indicates invalid or expired credentials, causing the syncer to surface a `credentials_invalid` message instead of a generic failure. The default returns `false`. Brex and Mercury both override this.
+
+```ruby
+class MyBankItem::Syncer < ProviderItem::Syncer
+  private
+
+    def credentials_error?(error)
+      error.is_a?(Provider::MyBank::AuthenticationError)
+    end
+end
+```
+
+**`collect_processing_warnings(sync, linked_provider_accounts)`** — called after `process_accounts` to attach data-quality warnings to the sync. The default is a no-op. Override this to flag known limitations for certain account types.
+
+### 4. Customize the view
 
 Edit the generated panel view `app/views/settings/providers/_my_bank_panel.html.erb` to add custom content.
 
