@@ -139,7 +139,11 @@ Sure supports protocol versions `2025-03-26` and `2025-06-18`. The current defau
 
 During the `initialize` handshake, the client sends its preferred version in `params.protocolVersion`. Sure selects that version if it is supported, or falls back to `2025-06-18` otherwise. The agreed version is returned in the `initialize` response body and echoed in the `Mcp-Protocol-Version` response header on every subsequent response.
 
-The `initialize` response also includes a `sessionId` field. Sure records the session in a server-side cache for 24 hours. Subsequent requests may include this value in the `Mcp-Session-Id` request header; Sure validates the session and echoes the ID in the corresponding response header. Clients that do not send a session ID are still served normally.
+The `initialize` response also includes a `sessionId` field. Sure records the session in a server-side cache with a one-day TTL. Each validated request refreshes the TTL, so a session stays alive as long as the client continues to use it. An idle session that has not sent a valid request for 24 hours expires. Subsequent requests may include the session ID in the `Mcp-Session-Id` request header; Sure validates the session and echoes the ID in the corresponding response header. An expired or unrecognized session ID returns a 404 so the client can re-initialize. Clients that do not send a session ID are still served normally.
+
+### JSON-RPC ping
+
+Sure handles `ping` requests with an empty result (`{}`). MCP clients that send a preflight `ping` before calling a tool receive a valid response rather than a JSON-RPC `Method not found` error. Session validation applies to `ping` the same way it does to other methods: a valid `Mcp-Session-Id` is echoed back; an expired or unrecognized one returns 404; a request with no session ID is accepted. `ping` does not count toward usage limits.
 
 ### Legacy environment-token fallback
 
