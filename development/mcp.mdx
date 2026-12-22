@@ -139,7 +139,9 @@ Sure supports protocol versions `2025-03-26` and `2025-06-18`. The current defau
 
 During the `initialize` handshake, the client sends its preferred version in `params.protocolVersion`. Sure selects that version if it is supported, or falls back to `2025-06-18` otherwise. The agreed version is returned in the `initialize` response body and echoed in the `Mcp-Protocol-Version` response header on every subsequent response.
 
-The `initialize` response also includes a `sessionId` field. Sure records the session in a server-side cache for 24 hours. Subsequent requests may include this value in the `Mcp-Session-Id` request header; Sure validates the session and echoes the ID in the corresponding response header. Clients that do not send a session ID are still served normally.
+The `initialize` response also includes a `sessionId` field. Sure records the session in a server-side cache with a sliding 24-hour TTL. Each validated request resets the TTL, so only an idle session expires. Subsequent requests may include this value in the `Mcp-Session-Id` request header; Sure validates the session and echoes the ID in the corresponding response header. An expired or unrecognized session ID returns HTTP 404 so the client knows to re-initialize. Clients that do not send a session ID are still served normally.
+
+JSON-RPC notifications (requests without an `id` field) also check the session when `Mcp-Session-Id` is present. A valid session ID results in the TTL being refreshed; an expired or unrecognized one returns an empty HTTP 404. Notifications sent without a session ID return 202 Accepted as before.
 
 ### Legacy environment-token fallback
 
