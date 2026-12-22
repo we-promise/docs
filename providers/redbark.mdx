@@ -47,7 +47,17 @@ Sure caps the lookback at 2,550 days, leaving a safety margin inside Redbark’s
 
 Incremental fetching requires both stored transactions for the account and a recorded last-sync time on its Redbark connection. With both present, Sure fetches from last sync minus 7 days. Otherwise, it uses the configured start date, clamped to the rolling 2,550-day window, or the 90-day default.
 
-As of October 22, 2026, this setup field and lookback-cap behavior are on `main` in [Sure PR #4306](https://github.com/we-promise/sure/pull/4306), but are not in the latest stable release, `v0.7.5-hotfix.2`.
+### Opening balances
+
+Sure does not write a synthetic opening balance before an account's first transaction fetch completes. Any opening balance you enter during account setup is preserved until the first successful sync provides a live balance from Redbark.
+
+If the balance fetch for a specific account returns nothing, Sure leaves that account's balance untouched rather than writing zero.
+
+### Credit card limits
+
+For credit cards connected through Fiskil (Australian CDR accounts), Sure calculates the credit limit as the balance owed plus the available balance reported by the bank and updates it on every sync. A limit you set manually is kept instead.
+
+For credit cards connected through Plaid (US and Canadian accounts), Sure removes any limit it previously wrote from Redbark, since Plaid's available balance calculation is not equivalent to the card's limit.
 
 ### Variable loan rates
 
