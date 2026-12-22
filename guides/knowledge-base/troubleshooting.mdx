@@ -1202,3 +1202,43 @@ On mobile, certain drawers (transactions, trades, transfers, holdings, and valua
     Upgrade to a build containing [Sure PR #4342](https://github.com/we-promise/sure/pull/4342). As of October 21, 2026, the fix is on `main` but is not in the latest stable release, `v0.7.5-hotfix.2`. No configuration change is required.
   </Accordion>
 </AccordionGroup>
+
+## Old investment contributions appear as uncategorized spending in Reports
+
+Transfers from a non-investment account into an investment or crypto account made before January 2026 may show up as uncategorized spending in Reports. These transfers were stored as `funds_movement` before the `investment_contribution` kind existed. The `reconcile_investment_transfer_kinds` data migration task converts them to contributions, but earlier versions of the task did not assign the Investment Contributions category when the kind was fixed. Reports then counted them as uncategorized spending.
+
+<AccordionGroup>
+  <Accordion title="What caused this issue?">
+    Transfers into investment accounts created before the `investment_contribution` kind was introduced in January 2026 were stored with the `funds_movement` kind and no category. `reconcile_investment_transfer_kinds` corrected their kind to `investment_contribution`, making them count in budgets and Reports, but it left the category field empty. Reports showed these legs as uncategorized spending.
+
+    The March 2026 backfill did not catch them because it only categorized rows that already had the contribution kind at the time it ran, and it skipped families that did not yet have an Investment Contributions category.
+  </Accordion>
+
+  <Accordion title="How was it fixed?">
+    `Transfer::InvestmentKindReconciler` now assigns the family's Investment Contributions category to any outflow that ends up as `investment_contribution` and has no category. This matches what `Transfer#confirm!` already does when an auto-matched transfer is confirmed.
+
+    The reconciler does not replace a category the user set, a locked category, or the kind of a user-locked leg. Transfers between two investment or crypto accounts remain plain transfers and are not categorized.
+
+    Upgrade to a build containing [Sure PR #5223](https://github.com/we-promise/sure/pull/5223) on `main` to get this fix.
+  </Accordion>
+
+  <Accordion title="What should I do if old contributions still appear uncategorized?">
+    Self-hosted administrators need to run the data migration task to fix existing data. Run a dry run first to preview changes, then run it for real:
+
+    ```bash
+    # Preview changes without writing
+    docker compose exec web bin/rails data_migration:reconcile_investment_transfer_kinds DRY_RUN=1
+
+    # Apply changes
+    docker compose exec web bin/rails data_migration:reconcile_investment_transfer_kinds
+    ```
+
+    To limit the fix to a single family, add `FAMILY_ID=<id>`:
+
+    ```bash
+    docker compose exec web bin/rails data_migration:reconcile_investment_transfer_kinds FAMILY_ID=<id>
+    ```
+
+    The task is idempotent. Running it a second time reports nothing to change. Report totals for affected periods may change after the task runs.
+  </Accordion>
+</AccordionGroup>
