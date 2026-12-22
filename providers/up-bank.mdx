@@ -5,6 +5,10 @@ description: Connect your Up bank account to Sure
 
 Up bank is an Australian neobank. Sure connects to it directly using the Up API, syncing your accounts, balances, and transactions automatically.
 
+<Note>
+  Up bank support is in beta. Functionality is working but may have rough edges. Report issues in the [Discord](https://discord.gg/36ZGBsxYEK).
+</Note>
+
 See [Transaction history and import limits](/providers/transaction-history) for initial sync defaults, history limits, and options for older transactions.
 
 ## How it works
@@ -56,5 +60,7 @@ Category mapping only applies to your existing Sure categories. If your family h
 **Missing categories after sync**: Check that you have categories configured in Sure under **Settings > Categories**. If no categories exist, Up transactions arrive uncategorised by design.
 
 **Transactions not updating**: Try triggering a manual sync from the account card. If the issue persists, check that your personal access token is still valid in the Up app.
+
+**Balances not updating after a partial sync**: If a transaction fetch fails for one or more accounts, Sure stops before recalculating balances to protect the accuracy of existing data. The last successful sync date is preserved so the next sync picks up from where it left off. Trigger a manual sync once the underlying issue (for example, an expired token) is resolved.
 
 For more detail, see the [Up API documentation](https://developer.up.com.au/).
