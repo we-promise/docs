@@ -1183,6 +1183,20 @@ Sure caches AI-generated results to avoid redundant API calls and costs. Once a 
 
 </AccordionGroup>
 
+## Holding names truncated in the dashboard Investments widget
+
+The dashboard Investments widget's top-holdings table previously cut every security name at 20 characters in Ruby (using `truncate`) and also capped the name block at 8rem (`max-w-32`). Long names such as "Länsförsäkringar Global Indexnära" ended in an ellipsis even when the HOLDING column had hundreds of pixels free. On narrow phones the ellipsis could wrap onto its own line, pushing the portfolio weight to a third line.
+
+<AccordionGroup>
+  <Accordion title="What changed?">
+    The HOLDING column now takes the table's spare width. The name block has a floor of 3.5rem (plus the avatar) instead of a fixed 8rem maximum, so the column can shrink without cropping. When the name must truncate, the full name is available in a keyboard-accessible tooltip — the trigger is its own tab stop.
+
+    On phones the name and the weight percentage share one line. The name truncates in CSS when space runs out, and the weight stays on the same line rather than dropping.
+
+    Upgrade to a build containing [Sure PR #6654](https://github.com/we-promise/sure/pull/6654). No configuration change is required.
+  </Accordion>
+</AccordionGroup>
+
 ## Drawer close button missing on mobile, or two Customize buttons visible on the dashboard
 
 On mobile, certain drawers (transactions, trades, transfers, holdings, and valuations) showed no close button because the responsive close button was configured to appear only at large screen widths. On the dashboard, the desktop Customize button appeared alongside the mobile button because `hidden` was not overriding the component's `inline-flex` display.
