@@ -37,14 +37,17 @@ See [Transaction history and import limits](/providers/transaction-history) for 
 1. In Sure, go to **Settings > Bank sync**
 2. Find the **Akahu** panel and enter your app token and user token
 3. Click **Save** — Sure initiates a first sync to discover your accounts
-4. Go to the **Accounts** tab and run account setup to choose how each Akahu account should appear
+4. After the sync completes, you are taken to the **Accounts** page where you can run account setup
 
 ### Link discovered accounts
 
-After the first sync, Sure shows all accounts returned by Akahu but not yet linked. For each one:
+After the first sync, Sure shows all accounts returned by Akahu that are not yet linked. Accounts are listed by name with their account number, currency, and type shown below, so you can tell apart accounts that share a name. For each account:
 
 1. Choose an account type: **Cash**, **Credit Card**, **Investment**, or **Loan** — or skip accounts you do not want to track
-2. Click **Create accounts** to create the selected accounts and begin syncing them
+2. Sure preselects a suggested type and subtype for each account based on what Akahu reports
+3. Click **Create accounts** to create the selected accounts and begin syncing them
+
+Accounts you skip are remembered. They will not reappear in setup after the next sync.
 
 You can also link a discovered Akahu account to an existing Sure account if you already track that account manually.
 
@@ -58,12 +61,16 @@ Sure syncs Akahu accounts on demand. Trigger a sync from the account card or pro
 
 ## Troubleshooting
 
-**"Configure Akahu in provider settings first" error**: If you see this alert when trying to add an Akahu account, the selected connection is missing an app token or user token. Go to **Settings > Providers > Akahu**, enter both tokens, and save before adding accounts.
+**Card shows a prompt to enter new tokens**: Akahu rejected your tokens. Enter new tokens in the Akahu panel — saving new tokens clears the rejected state and triggers a fresh sync automatically.
 
-**Connection shows "requires update"**: Your user token may have expired or been revoked. Re-enter the token in **Settings > Bank sync > Akahu**.
+**Connection shows "requires update"**: Your user token may have expired or been revoked. Enter new tokens in **Settings > Bank sync > Akahu**. Saving valid tokens marks the connection as good and starts a sync.
+
+**Setup dialog shows "setup required" instead of your accounts**: Sure cannot reach Akahu with the current tokens. Update your tokens in **Settings > Bank sync > Akahu** before running setup again.
 
 **Accounts not appearing after setup**: Trigger a manual sync from the Akahu provider panel. If accounts still do not appear, confirm your tokens are valid and that the accounts are visible in the Akahu portal.
 
 **Transactions missing**: Akahu transactions are fetched using cursor-based pagination. A first sync retrieves recent history. Older history may not be available depending on your bank's data retention.
+
+**"Configure Akahu in provider settings first" error**: The selected connection is missing an app token or user token. Go to **Settings > Bank sync > Akahu**, enter both tokens, and save before adding accounts.
 
 For Akahu API documentation, see [developers.akahu.nz](https://developers.akahu.nz/).
