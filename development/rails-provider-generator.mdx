@@ -502,6 +502,29 @@ end
 
 The key difference from a plain `redirect_to` in those credential-check guards is that `frame_redirect_to` uses `turbo_frame_request?` to detect whether the request originated inside a Turbo frame. When it did, it renders a frame that carries a `turbo-stream` redirect action, which exits the frame and performs a full-page visit to the target path with the alert flash intact. For requests outside a frame it falls back to a normal `redirect_to`.
 
+## Customizing starting attributes for new accounts
+
+When a user links or sets up an account through the provider's account flow, Sure builds a set of default attributes (name, balance, currency, and accountable_attributes) and passes them to `new_account_attributes` on the provider account model before creating the Sure account.
+
+The base `ProviderAccount` class returns the attributes unchanged. Override this method in your provider account model to change the starting state of any new account the flow creates:
+
+```ruby
+class MyBankAccount < ProviderAccount
+  # Override to set custom starting attributes for new linked accounts.
+  # `accountable_type` is the Sure account type the user chose (e.g. "Depository").
+  # `attributes` is the hash built by the account flow with :name, :balance,
+  # :currency, and :accountable_attributes.
+  def new_account_attributes(accountable_type, attributes)
+    attributes.merge(
+      name: "#{name} (#{institution_name})",
+      accountable_attributes: attributes[:accountable_attributes].merge(subtype: detected_subtype)
+    )
+  end
+end
+```
+
+This hook runs for both the **linking flow** (where the user picks a provider account and links it to a new Sure account) and the **setup flow** (where unlinked provider accounts are configured in bulk). The opening balance policy — whether a new linked account gets an opening balance anchor — is controlled separately by `anchor_new_accounts?` on the account flow, not by this method.
+
 ## Customization
 
 After generation, you'll typically want to customize three files:
