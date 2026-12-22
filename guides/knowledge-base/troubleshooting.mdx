@@ -3,6 +3,34 @@ title: "Troubleshooting"
 ---
 
 
+## Provider sync shows as completed when the entire import failed
+
+In earlier versions, if a provider's account import returned a whole-import failure (not just per-account errors), the sync could complete with a "success" status while actually holding stale data. Per-account errors were recorded in the sync statistics, but a complete import failure — where no accounts were fetched at all — went undetected and left the sync appearing healthy.
+
+<AccordionGroup>
+  <Accordion title="What changed?">
+    When an import returns `success: false` with no per-account, per-transaction, or per-balance failures, Sure now marks the sync as failed instead of completing it. This covers the case where the provider's accounts fetch failed entirely before any individual account could be processed.
+
+    Per-account and per-transaction errors are still recorded in sync statistics and do not cause the whole sync to fail. Only a complete import failure — where the provider returned an error at the top level with no partial results — produces a failed sync status.
+  </Accordion>
+
+  <Accordion title="What does a failed sync look like?">
+    A failed sync is visible on the provider connection card in **Settings → Providers**. The card shows a sync error rather than a last-synced timestamp. The error message comes from the provider's response or from Sure's import stage name.
+
+    If the provider's API returns an error that prevents any accounts from being fetched, the sync now reflects that failure immediately rather than completing silently.
+  </Accordion>
+
+  <Accordion title="What should I do if a sync fails?">
+    Check the connection's status in **Settings → Providers**. If the provider requires reauthentication (for example, an expired token), re-enter your credentials. For intermittent failures, trigger a manual sync from the provider panel. If failures persist, check **Settings → Debug** under the `provider_sync_error` category for details.
+  </Accordion>
+</AccordionGroup>
+
+## "All accounts already linked" alert not showing when adding an account
+
+When all provider accounts in a connection were already linked to Sure accounts, earlier versions did not show an alert in some contexts. If the account picker opened inside a modal or inline frame on the accounts page, the alert was lost rather than displayed to the user.
+
+This is fixed in the current release. The alert now displays correctly regardless of whether the picker opened as a full page or inside a frame.
+
 ## Sparklines not visible in the account sidebar
 
 Account trend sparklines — the small charts next to account groups and individual account rows in the sidebar — did not render in some versions. The charts appeared blank even though the sparkline data had loaded correctly.
