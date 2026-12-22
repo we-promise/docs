@@ -493,6 +493,53 @@ Excluded entries, pending transactions, and valuation entries do not count in an
 
 Setting the correct activity label on an entry is the primary way you control how it affects your portfolio return figures. An unlabeled deposit transaction with no in-scope transfer counterpart is classified as an external inflow and excluded from the investment return; a dividend labelled as a contribution would be counted as a cash flow in rather than as income. Use the activity label selector in the entry detail view to correct misclassified entries.
 
+## Portfolio allocation targets
+
+You can set target weights for each asset class and compare them against your current holdings on the Portfolio page. Targets are stored per user and require no migration or new accounts.
+
+### Setting targets
+
+Navigate to **Portfolio** and open the Targets section. You can choose one of the built-in presets:
+
+- **Balanced 60/40** — 60% equity, 40% fixed income
+- **Growth 80/20** — 80% equity, 20% fixed income
+
+Or enter custom weights. Each weight must be a number from 0 to 100, and all weights must sum to exactly 100. Liquidity (cash) is a valid target class. You can also set a **tolerance band** (0–50 percentage points): classes within that many points of their target are shown as in-band rather than over- or underweight.
+
+### Drift view
+
+Once targets are set, the Portfolio page shows a drift row for each class that is either targeted or currently held:
+
+- **Target** — your configured weight for that class
+- **Actual** — the class's current share of your portfolio
+- **Gap (points)** — how many percentage points the actual weight is above or below target
+- **Gap (money)** — the estimated dollar amount needed to reach the target
+- **Status** — in band, overweight, or underweight
+
+A targeted class with no current holdings appears as actual 0% so you can see how far you are from the plan. The row for unclassified holdings is shown separately.
+
+Drift is not calculated when any investment account has a positive balance or position in a currency for which no exchange rate is on file. The affected currencies are listed so you can add rates under **Settings → Exchange rates**.
+
+## Portfolio X-ray
+
+The Portfolio X-ray runs four automatic checks against your current allocation and flags potential concentration or exposure risks. Each check produces a pass, fail, or no-data result.
+
+| Check | What it tests |
+| --- | --- |
+| **Account concentration** | No single account should hold more than 50% of your total portfolio value. |
+| **Currency concentration** | Your home currency should make up at least 50% of the portfolio, and no single foreign currency should exceed 50%. |
+| **Asset class range** | Equity should be between 40% and 80% of invested assets; fixed income should be between 0% and 50%. |
+| **Liquidity** | Cash and near-cash holdings should be at least 5% of the portfolio. |
+
+The thresholds above are the defaults. You can adjust them per-rule in the X-ray settings.
+
+A result of **no data** means the check cannot evaluate your portfolio because:
+
+- Any currency in the portfolio has no exchange rate on file (affects all four checks), or
+- Any non-cash holding has no asset-class classification (affects the asset class range and liquidity checks).
+
+No data is not the same as a pass. The X-ray does not report a problem it cannot measure.
+
 ## Portfolio returns: time-weighted vs. money-weighted
 
 Sure tracks two different return figures for your investments, because no single number answers every question about performance.

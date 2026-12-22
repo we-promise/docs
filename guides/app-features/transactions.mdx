@@ -39,6 +39,32 @@ When you merge a pending duplicate into its posted counterpart, Sure carries ove
 - **Tags**: any tags on the pending transaction that the posted transaction does not already have are added to the posted transaction.
 - **Notes**: if only the pending transaction has notes, those notes are copied to the posted transaction. If the posted transaction already has notes, the pending notes are appended after a blank line, unless the same complete paragraphs already appear consecutively in the posted notes. A partial text match does not count as a duplicate.
 
+## Compact transaction table
+
+The compact table is an optional denser layout that shows more transactions on screen at once. It is available on both the global Transactions page and each account's activity feed.
+
+The compact table is a preview feature. To enable it, first turn on **Preview Features** in **Settings → Appearance**, then enable **Compact table** under the Transactions section of that same page.
+
+### Display options
+
+Once the compact table is on, three display settings become available in **Settings → Appearance**:
+
+- **Group by date** — When on, transactions are grouped under date headers. When off, transactions appear in a flat list with column headers and no date grouping. Daily closing balances appear in the flat account activity view; balances are hidden when a filter is active, since a partial result set cannot represent a reliable running balance.
+- **Show notes** — Shows a notes column in the compact table. Off by default to give more horizontal space to the transaction name and category.
+- **Transactions per page** — Saves your preferred page size (10, 20, 30, 50, or 100). The preference persists across both the global Transactions page and account activity feeds.
+
+Expanded account activity filters and the rows-per-page control are available to all users regardless of whether preview features are enabled.
+
+### Supported entry types
+
+The compact layout includes rows for:
+
+- Transactions (including split parents and children)
+- Trades
+- Valuations and opening balances
+
+Existing interactions such as transaction drawers, bulk selection, split transactions, category menus, transfer matching, and pending or duplicate indicators all work in the compact layout.
+
 ## Add a manual transaction
 
 To add a transaction that was not imported from a provider, select **Add transaction** from the Transactions screen. Fill in the date, amount, account, and any other details, then save.
@@ -434,6 +460,21 @@ Rules run automatically during account syncs. You can also apply rules manually 
 **Apply All** runs every rule in the family — including inactive ones — so their transaction changes (category, merchant, tags, and so on) take effect. Inactive rules skip the email notification action only: matches seen while a rule is off are not recorded and no digest email is sent. When you switch a rule back on, those unrecorded matches are picked up on the next run.
 
 When you re-apply a single rule, Sure first runs all active rules above it in order before applying the selected rule. This means the result matches what the rule would produce during a full run — for example, a rename applied by a higher rule is visible to a categorization rule below it.
+
+## Transaction attachments API
+
+Mobile clients and API integrations can upload and delete receipt files on existing transactions. The attachment API works independently of receipt scanning or AI.
+
+| Endpoint | Scope | Description |
+| --- | --- | --- |
+| `POST /api/v1/transactions/:transaction_id/attachments` | `read_write` | Upload one or more files to a transaction. Accepts multipart `attachments[]` and returns each file's ID, filename, content type, and byte size. |
+| `DELETE /api/v1/transactions/:transaction_id/attachments/:id` | `read_write` | Remove one attachment by ID. Repeating a successful delete returns 404. |
+
+**Permissions:** Owners and full-control users can upload and delete. A read-write account share allows upload only.
+
+**File limits:** Each transaction holds up to 10 files. Accepted types are JPEG, PNG, GIF, WebP, and PDF; each file must be 10 MB or smaller. The request may include at most 20 parts; the 10-file limit is applied after deduplication.
+
+**Retry safety:** Uploading the same file bytes a second time returns the existing attachment rather than creating a duplicate. Files are matched by SHA-256 within the transaction.
 
 ## Transaction splits API
 
