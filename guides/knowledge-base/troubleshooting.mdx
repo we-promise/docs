@@ -607,6 +607,31 @@ When a user has access to many accounts (through family sharing or account group
   </Accordion>
 </AccordionGroup>
 
+## A real charge stays hidden or flagged as pending after it posts (SimpleFIN)
+
+When a pending transaction is reconciled against a posted entry of the same amount within 8 days, Sure automatically excludes it to avoid showing a duplicate charge. If the pending then posts under its own unchanged id — a pattern seen with SimpleFIN — older builds skipped the import because the entry was already excluded. The charge stayed hidden and remained flagged as pending.
+
+<AccordionGroup>
+  <Accordion title="What caused this issue?">
+    `Entry.reconcile_pending_duplicates` excludes a pending when exactly one posted entry has the same amount within the 8-day window. That posted entry can belong to a different purchase. When the pending later posts under its own id, the import saw the entry as excluded and skipped it, so the real charge never became visible.
+  </Accordion>
+
+  <Accordion title="How was it fixed?">
+    The reconciliation now marks its exclusions as automatic. When the same transaction id is later delivered as posted, the import detects the automatic mark and re-activates the entry. The fix preserves two important safeguards:
+
+    - A true duplicate stays excluded: its pending id is never delivered as posted by the provider.
+    - An entry the user excluded manually stays excluded. The re-activation path re-checks the automatic mark under a row lock before restoring the entry, so a manual exclusion is never overridden.
+
+    Entries already hidden by this bug carry no automatic mark and must be re-included by hand once. Open the transaction in Sure, then toggle its excluded state off.
+
+    This fix is included in builds containing [Sure PR #6754](https://github.com/we-promise/sure/pull/6754). No configuration change is required.
+  </Accordion>
+
+  <Accordion title="How do I re-include a transaction already hidden by this bug?">
+    Go to the account's activity feed and filter by **Status → Pending** or search for the missing transaction. If it does not appear in the normal list, the entry may still be excluded. Contact your server administrator to locate entries excluded without an automatic mark and clear their exclusion flag directly in the database.
+  </Accordion>
+</AccordionGroup>
+
 ## Transactions disappear from income, spending, or budgets after a provider sync
 
 If one or more transactions vanish from your income, spending, or budget totals after a sync — without being deleted — one possible cause in older versions is a provider removing a transaction that was part of a confirmed transfer.
