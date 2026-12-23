@@ -319,6 +319,8 @@ Auto-categorization, merchant detection, and provider-merchant enhancement are i
 
 Both strategies request structured tool output without the OpenAI-compatible JSON-mode fallback. A model can still omit the tool call or return an invalid result; Sure raises an error when the expected tool output is missing or malformed.
 
+**Schema field name handling:** Sure walks the schema by keyword (`properties`, `items`, `anyOf`) when converting it for Anthropic's native structured output. A field whose name happens to match a JSON Schema keyword — such as a property named `type`, `minimum`, or `maximum` — is treated as a regular field and is not misread as a schema node. Numeric constraints (`minimum` and `maximum`) on a field are moved into that field's description, since Anthropic's structured outputs do not support them directly; `Ai::Schema` still enforces those constraints on the returned value.
+
 Batch size is controlled by `LLM_MAX_ITEMS_PER_CALL` (default `25`), the same variable used by the OpenAI-compatible provider. Raise `ANTHROPIC_MAX_TOKENS` alongside it — the Messages API requires a reply-token limit and a large batch can exceed the default `4096` — or replies will be cut off.
 
 ## Token budget
