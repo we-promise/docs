@@ -252,6 +252,49 @@ The forward-looking series (scheduled and projected) are only drawn under the **
 
 Hovering over or keyboard-stepping through the chart shows a tooltip for the nearest scheduled date in the selected window. If the window contains no scheduled points, the tooltip instead stops at the dates plotted by the available series. For each scheduled payment point, the tooltip shows the remaining balance and the breakdown of that payment into principal and interest, using the same labels as the Schedule tab. The opening point (the original loan amount) carries no breakdown because it is not a payment. The actual and projected series show only the balance.
 
+## Extra repayments
+
+The **Extra Repayments** tab on a loan account lets you model what happens if you pay more than the contracted amount each period. Enter an extra amount and choose how often you would pay it, then apply the form to see the revised figures.
+
+### How to use it
+
+1. Open a loan account and select the **Extra Repayments** tab.
+2. Enter an extra amount in the loan's currency.
+3. Choose a frequency: **Monthly**, **Fortnightly**, or **Weekly**.
+4. Click **Apply**. The page recalculates using that extra on top of every contracted repayment.
+5. To remove the extra, click **Clear**.
+
+The URL updates when you apply, so you can share or bookmark the scenario.
+
+### What the tab shows
+
+| Card | Description |
+| --- | --- |
+| Payoff with extra | The projected payoff date with the extra applied, and how many months sooner that is than paying no extra |
+| Interest saved | How much less interest you pay compared with making no extra repayment |
+| Total cost | Remaining balance plus total interest still to pay, with the saving against no extra shown beneath |
+
+Below the cards, a revised payment table shows every remaining repayment: the contracted amount, the extra on top, the principal and interest split, and the ending balance after each period.
+
+### How frequency works
+
+- **Monthly** — one extra is added to every contracted repayment.
+- **Fortnightly** — extras fall on their own dates, every 14 days from today. Each repayment period receives however many fortnightly extras fall inside it.
+- **Weekly** — extras fall every 7 days from today, applied the same way as fortnightly.
+
+For fortnightly and weekly frequencies, the tab notes that the figures are based on dated payments.
+
+### When extra repayments are not shown
+
+The tab shows a notice instead of the form when the loan is already repaid, or when the loan has no amortization schedule (for example, if the interest rate, term, or original balance is missing).
+
+If the extra amount entered is too large to be handled by the form (non-numeric input or a negative number), the field shows a validation error and no projection is computed.
+
+If the extra never clears the remaining balance by the original maturity — for example, the loan is far enough behind that even the extra cannot finish it in time — the tab shows a notice rather than a payoff date. The total cost card still appears.
+
+> [!NOTE]
+> The comparison is against paying no extra, not against the original contract. The Schedule tab and balance chart already show how far ahead or behind the loan is relative to the contract. The Extra Repayments tab answers "what if I pay more from today?", starting from wherever the loan actually stands.
+
 ## Payoff projection
 
 The **Schedule** tab shows a payoff projection alongside the amortization table. The projection starts from your current recorded balance and applies the contracted repayment each period to show where the loan is actually heading — not where the original contract said it would be.
