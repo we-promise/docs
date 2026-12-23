@@ -67,6 +67,22 @@ Sure fetches chart and price data from Yahoo Finance without sending authenticat
 
 If Yahoo returns a 401 for a specific symbol (either a hard HTTP 401 or a 200 response with an `Unauthorized` error code), Sure automatically retries that request once with a fresh cookie and crumb. If the retry also fails with a 401, Sure raises an authentication error and stops retrying. Cookie and crumb authentication is still used for security detail lookups (the `quoteSummary` endpoint), which require it.
 
+#### Health status indicator
+
+The Yahoo Finance status badge in **Settings > Self-Hosting** reflects a probe of the public AAPL one-day chart — one anonymous request with a 3-second connection timeout and a 5-second hard deadline for the whole request. No retries are made, and no authentication credentials are sent.
+
+The badge reports one of three states:
+
+| Status | Meaning |
+| --- | --- |
+| **Healthy** | The public AAPL chart responded with usable metadata. |
+| **Rate limited** | Yahoo returned HTTP 429 on the chart request. |
+| **Unavailable** | The request timed out, failed, or returned a malformed or empty chart response. |
+
+A healthy badge confirms that the public chart endpoint is reachable. It does not confirm that authenticated quote or exchange-rate requests will succeed — Yahoo can throttle credential acquisition while anonymous chart requests still work. If quotes or FX rates fail, check the failing operation separately rather than relying on the health indicator.
+
+The cooldown after a 429 response is 30 minutes. Existing quote credentials and normal price, quote, and FX requests are not affected by the health probe.
+
 #### European and other non-US exchanges
 
 Sure automatically appends Yahoo Finance's required exchange suffix when fetching prices for securities listed on European and other international exchanges. The following venues are supported:
