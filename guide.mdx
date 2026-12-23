@@ -372,6 +372,16 @@ You can select a custom date range directly on the net worth chart or on any acc
 - Drag-select is a mouse-only interaction. On touch devices, swiping the chart scrolls the page as usual.
 - After drag-selecting, the period picker shows the selected dates (for example, "Aug 15 – Sep 5") instead of a generic "Custom" label. Choosing a preset period from the picker clears the custom range.
 
+### Responsive widget layouts
+
+Dashboard widgets adapt their layout to the width of their own card, not the width of the browser window. This matters when both sidebars are open and cards become narrow even on a large screen.
+
+- **Cash Flow Rings** and **Money In / Out** headers display the date range and controls on one row when the card is at least 672 px wide. On narrower cards the controls wrap below the date range.
+- **Investments** activity shows contributions, withdrawals, and trades in three columns when the card is at least 512 px wide. Below that threshold the columns stack.
+- **Money In / Out** (full-width layout) places the chart and summary side by side when the card is at least 768 px wide, and stacks them on narrower cards.
+
+The Investments card is slightly taller when it is narrow because the stacked columns take more vertical space.
+
 ### Customizing the dashboard
 
 You can show, hide, and reorder individual dashboard widgets to keep the dashboard focused on what matters to you.
