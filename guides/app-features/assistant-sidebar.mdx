@@ -48,6 +48,12 @@ The full chat interface is localized to match your language setting. This includ
 
 When the AI provider returns an error, Sure shows a localized message describing the error category, such as a rate limit, temporary service problem, or configuration issue. When chat debug mode is enabled, a technical-details section can also show the stored provider error message. Raw provider details are not shown in the normal chat error message, and may be unavailable for some failures.
 
+## Scroll behavior in the chat view
+
+The chat view scrolls to the latest message whenever it loads or after you navigate away and return. If you have scrolled up to read earlier messages, the view restores your position when you come back — it only jumps to the bottom if you were already within 100 pixels of the newest message before you left.
+
+Streamed responses continue to scroll into view as they arrive, and you can scroll up at any time without interrupting an in-progress response.
+
 ## Background task notice above the chat box
 
 When a single worker handles both AI queues in one single-thread lane, focusing or typing in the chat box holds back new background AI jobs, such as auto-categorization and merchant detection, for up to 60 seconds so your chat can start sooner. A background job already running continues. A small bubble appears above the chat composer when background AI work is queued or running during the hold.
