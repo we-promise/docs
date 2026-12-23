@@ -43,7 +43,9 @@ If you are using the browser redirect flow, also:
 - Copy the **Client Secret** from your SnapTrade OAuth app and paste it into the Sure settings alongside the Client ID
 - Register `https://<your-host>/snaptrade_items/oauth_callback` as a redirect URI on the OAuth app
 
-If you already have an unlinked investment or crypto account in Sure, you can link the SnapTrade account to that existing account instead of creating a duplicate.
+If you already have an unlinked investment or crypto account in Sure, you can link the SnapTrade account to that existing account instead of creating a duplicate. After linking, Sure opens the linked account directly.
+
+If the SnapTrade account is already linked to a different account, Sure shows an alert and leaves the existing link in place.
 
 ## Environment variables
 
@@ -86,7 +88,7 @@ Brokerage-specific account subtypes such as IRA, Roth IRA, 401(k), TFSA, RRSP, m
 - **Holdings sync**: Import securities positions and cash balances
 - **Activity sync**: Import brokerage activity and trade history
 - **Multiple brokerages**: Connect more than one brokerage under the same SnapTrade configuration
-- **Link existing accounts**: Attach a discovered SnapTrade account to an existing Sure investment or crypto account
+- **Link existing accounts**: Attach a discovered SnapTrade account to an existing Sure investment or crypto account. If the SnapTrade account is already linked elsewhere, the existing link is preserved and an alert is shown.
 
 ### Account setup flow
 
