@@ -1183,6 +1183,30 @@ Sure caches AI-generated results to avoid redundant API calls and costs. Once a 
 
 </AccordionGroup>
 
+## Dashboard widget contents overflow their card when sidebars are open
+
+On wide browser windows with both sidebars open, dashboard cards can be under 400 px wide even though the viewport is large. In earlier versions, the Cash Flow Rings, Money In / Out, and Investments widgets sized their internal layouts from the browser's viewport width rather than from the card itself. This caused visible overflow: the date range in Cash Flow Rings wrapped onto five lines, the "All accounts" button was pushed outside the card boundary, the Investments activity row had labels colliding with adjacent icons, and the full-width Money In / Out layout stacked amounts on top of their labels.
+
+<AccordionGroup>
+  <Accordion title="What caused this issue?">
+    The affected widgets used Tailwind's viewport breakpoints (`lg:`, `xl:`, `sm:`) to switch between single-row and wrapped layouts. Those breakpoints react to the full browser width, not the width of the card the widget sits inside. When sidebars are open, a card can be half the viewport width or less, so a viewport that is "large" produces a card that is actually narrow — and the layout never collapses to handle it.
+
+    The Outflows widget already used container queries (sizing from its own card) and was unaffected.
+  </Accordion>
+
+  <Accordion title="How was it fixed?">
+    Cash Flow Rings, Money In / Out, and Investments now use CSS container queries to size their layouts from the card's own width rather than the viewport:
+
+    - **Cash Flow Rings and Money In / Out headers** switch to a single row from a 672 px container. Below that the controls wrap below the date range.
+    - **Investments activity** uses three columns from a 512 px container and stacks to one column below that.
+    - **Full-width Money In / Out** places the chart and summary side by side from a 768 px container and stacks them below that.
+
+    One trade-off: the Investments card is about 100 px taller when the card is narrow.
+
+    Upgrade to a build containing [Sure PR #6705](https://github.com/we-promise/sure/pull/6705). No configuration change is required.
+  </Accordion>
+</AccordionGroup>
+
 ## Drawer close button missing on mobile, or two Customize buttons visible on the dashboard
 
 On mobile, certain drawers (transactions, trades, transfers, holdings, and valuations) showed no close button because the responsive close button was configured to appear only at large screen widths. On the dashboard, the desktop Customize button appeared alongside the mobile button because `hidden` was not overriding the component's `inline-flex` display.
