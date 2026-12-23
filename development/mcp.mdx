@@ -45,6 +45,8 @@ The current `Assistant.function_classes` registry exposes the following tools. T
 | `search_family_files` | Search uploaded family documents and return relevant excerpts and source filenames. This is the vector-store document index, not the Statement Vault — statements archived via `upload_account_statement` are not searchable through it |
 | `get_transfer_match_candidates` | Show how a transaction can be matched as a transfer between the user's accounts. Returns the transaction's current transfer (including a pending auto-match awaiting review) or, if none exists, candidate transactions in other accounts with the opposite direction and a matching amount within 30 days. Candidates that were previously rejected are flagged. Use `match_transfer` to link the transaction with a candidate or create a counterpart in a target account. |
 
+`get_transactions` validates `start_date` and `end_date` before querying the database. If either value is not a valid YYYY-MM-DD date — including strings that are too long for the parser — the tool returns an error naming the parameter and a truncated copy of the value you passed: for example, `start_date is not a valid YYYY-MM-DD date: 2222…`. Correct the named parameter and retry.
+
 ### Rules
 
 | Tool | Description |
