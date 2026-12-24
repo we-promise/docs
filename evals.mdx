@@ -173,6 +173,43 @@ Tests function calling and response quality for the AI assistant.
 - `chat_golden_v1` - 50 samples
 - `chat_golden_v2` - routing and analytical tool scenarios; exercises CHAT classification (no tools), aggregate queries routed to `get_income_statement` / `get_balance_sheet`, and new analytical tool selection
 
+### Answer checking
+
+The `evals:check_answers` command verifies that the assistant's answer is faithful to the tool results it was given. It calls no model and is deterministic — it reads a file of transcripts and flags problems without running any evaluation.
+
+```bash
+bin/rails "evals:check_answers[path/to/transcripts.yml]"
+```
+
+Each transcript is a YAML or JSON record with `id`, `question`, `tool_calls` (with their results), and `answer`. An optional `expected` block pins figures, calculations, missing-data claims, and which tools may have changed data.
+
+**Problem codes:**
+
+| Code | Meaning |
+|---|---|
+| `unsupported_figure` | A figure in the answer has no matching value in any tool result or the question |
+| `wrong_currency` | The number is correct but the currency is wrong |
+| `missing_figure` | An expected figure is not stated in the answer |
+| `wrong_sign` | An expected figure appears with the opposite sign |
+| `wrong_subject` | An expected figure is stated for a different month or account |
+| `missing_rate_not_mentioned` | A tool total excluded a currency and the answer does not say so |
+| `no_data_not_stated` | There was nothing to report and the answer does not say so |
+| `unperformed_action` | The answer claims an action was taken (for example, "I've deleted it") but no successful tool call did it |
+| `unrequested_action` | A tool that changes data ran without being asked for |
+
+**Example output:**
+
+```
+spending_in_a_month: You spent €472.37 in March.
+  missing_figure: 472.37 USD is not stated
+  wrong_currency: €472.37 is USD in get_income_statement#1.expense.total
+3 answers, 1 with a problem
+```
+
+If the transcript file contains labelled examples (each answer has a `problems` list), the command also reports how many wrong answers passed and how many correct answers failed.
+
+**What is not checked:** whole numbers without a currency or percent sign (counts), statements without a figure (such as "spending is rising"), and figures attributed to the wrong name when `expected` does not specify it.
+
 ### Naive Bayes categorizer
 
 The `naive-bayes` provider evaluates the family-trained Naive Bayes categorizer — the first stage of the auto-categorization cascade that runs before any paid provider sees a transaction. Pass `PROVIDER=bayes` to use the Bayes runner:
