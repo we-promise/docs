@@ -185,7 +185,7 @@ SimpleFIN reports liability balances from the bank's perspective (positive = you
 
 For **loans**, Sure trusts the bank's sign directly and stores the absolute value of the reported balance. Earlier versions incorrectly ran a transaction-history heuristic on loans, which could invert the balance and make the loan appear to add to your net worth instead of subtracting from it. This is now fixed.
 
-For **credit cards**, Sure uses recent transaction history to determine whether a positive balance represents debt (normal) or an overpayment credit (unusual). When there is not enough transaction history to decide, Sure falls back to sign-based normalization using both the posted and available balances reported by the institution.
+For **credit cards**, Sure uses recent transaction history to determine whether a positive balance represents debt (normal) or an overpayment credit (unusual). When analyzing that history, Sure counts each transaction once — split transactions are counted by their individual parts, not their parent entry, so a $50 purchase split into two $25 entries contributes $50 of charges, not $100. When there is not enough transaction history to decide, Sure falls back to sign-based normalization using both the posted and available balances reported by the institution.
 
 If a credit card balance still looks wrong after syncing, you can override the automatic sign detection. Open the account's edit form (from **Settings → Providers → SimpleFIN** or the account detail page) and find the **SimpleFIN balance meaning** dropdown:
 
