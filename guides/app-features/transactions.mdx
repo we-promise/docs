@@ -57,6 +57,16 @@ To enable or disable this setting, go to **Settings → Appearance** and toggle 
 
 If you submit the form more than once — for example by double-clicking the save button, using the browser back button, or restoring a cached tab — Sure detects the repeated submission and opens the existing transaction instead of creating a second one.
 
+### Show notes in the transaction list
+
+When the **Show notes** setting is on, any transaction with a note shows it as an extra line below the transaction subtitle in the standard list. The note is truncated to one line, with the full text visible on hover, and marked privacy-sensitive like the amount.
+
+This is useful for accounts where the transaction name is a generic bank or payment-processor label and the actual purpose of the payment is stored in the note (for example, remittance text from Enable Banking or a QIF memo).
+
+To turn the setting on, go to **Settings → Appearance** and enable **Show notes** under the Transactions section. The setting is off by default and applies only to your own view.
+
+For transfer rows, the note shown is the one from the transfer drawer when you can access the inflow account, and falls back to the entry's own note otherwise. For grouped split transactions, the parent row shows its own note.
+
 ## Edit transaction details
 
 Click anywhere on a transaction row to open it and update the fields that affect reporting and review:
@@ -451,6 +461,24 @@ A split-child transaction ID resolves to its parent, so you can address either t
 Amounts use the same sign convention as the transaction endpoints: positive for expenses, negative for income. This differs from the web split editor, which handles sign conversion internally.
 
 Read requests need read scope and access to the account. Split writes need `read_write` scope and owner or full-control permission on the account. Use `amount_decimal` from the split response for exact amounts; inputs are rounded to four decimal places before checking their sum. See the [OpenAPI spec](https://docs.sure.am/openapi.yaml) for full request and response schemas.
+
+## Transaction attachments API
+
+The API exposes endpoints for attaching and removing receipt files on existing transactions:
+
+| Endpoint | Scope | Description |
+| --- | --- | --- |
+| `POST /api/v1/transactions/:transaction_id/attachments` | `read_write` | Upload one or more files as attachments. Accepts multipart `attachments[]`. Returns IDs, filenames, content types, and byte sizes. |
+| `DELETE /api/v1/transactions/:transaction_id/attachments/:id` | `read_write` | Remove one attachment. Returns 404 when the attachment does not exist or is already deleted. |
+
+Supported file types are JPEG, PNG, GIF, WebP, and PDF. Each file must be 10 MB or smaller. Each transaction holds up to 10 attachments total.
+
+**Permissions:**
+- Owners and users with a full-control share can upload and delete.
+- Users with a read-write share can upload but not delete.
+- Both operations require the `read_write` OAuth scope.
+
+**Idempotent uploads:** the server matches uploads by their SHA-256 digest within a transaction. Uploading the same bytes a second time returns the existing attachment rather than creating a duplicate. Files without a stored digest (uploaded before this feature was added) do not match.
 
 ## Bill allocations
 

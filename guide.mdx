@@ -146,7 +146,7 @@ The sparkline and trend percentage only appear once there is enough balance hist
 
 Sparklines inside collapsed account groups are loaded lazily — Sure only fetches them when the group is expanded and the rows scroll into view. Until then, those rows keep their loading placeholder. This is expected behavior and does not indicate an error.
 
-For linked investment and crypto accounts, the sparkline only covers the period supported by your provider connection. Data from before the provider's first import is excluded, so the sparkline reflects your actual account history rather than estimated or zero-filled values from before the connection was established.
+For linked investment and crypto accounts, the sparkline and account chart reflect all posted transactions and trades, including any you imported from a file or entered manually before linking a provider. Data from every source is included, so the chart starts at the first recorded transaction rather than at the date the provider connection was added.
 
 Group sparklines in the sidebar use the same accounts as the group total they sit next to. That means they include only the accounts that are accessible to you, included in your finances (owned by you or shared with the "include in finances" option), and not excluded from reports. Because the sparkline and the group total count the same accounts, the trend line tracks the balance figure shown for that group.
 
