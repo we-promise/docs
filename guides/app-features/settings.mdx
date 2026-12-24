@@ -402,6 +402,8 @@ The AI chat interface is fully localized in Brazilian Portuguese (pt-BR). This i
 
 Several account page UI strings that previously failed to resolve in non-English locales now display correctly. The balance tooltip and "no balance data" message on account activity date rows, the selection toggle label in the activity feed, and the period picker's accessibility label all use the correct language when a non-English locale is set. Previously these strings rendered as raw translation-missing text or fell back silently to English.
 
+The **Retirement planning** and **Portfolios** pages are now fully localized in Traditional Chinese (zh-TW). This covers the retirement planner form (safe withdrawal rate, savings rate, retirement date, funding accounts, Monte Carlo confidence target), FI number and Coast FI summary, income streams, Monte Carlo results, portfolio holdings columns (account, quantity, cost basis, unrealized gain/loss, weight), allocation, and performance metrics (MWR, TWR, max drawdown, volatility). Previously these two pages displayed entirely in English for zh-TW users.
+
 ### MXN number formatting in Spanish
 
 When the interface language is set to Spanish, Mexican peso (MXN) amounts now display with US-style separators — a dot (`.`) as the decimal separator and a comma (`,`) as the thousands separator — matching how MXN values are natively formatted. Previously, the Spanish locale's European-style separators were applied to MXN, producing incorrect formats such as `1.234,56` instead of `1,234.56`. All other currencies continue to use the locale-aware separators for their respective locales.
