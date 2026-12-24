@@ -359,6 +359,14 @@ If a Plaid investment account shows a cash balance that grows or fluctuates each
 
 Sure now anchors the balance snapshot on the newest valid holding price date that is not in the future. Future dates are discarded individually; if no eligible date remains, Sure uses today. This reduces date-mismatch artifacts without assuming every holding has the same price date. Trigger a manual sync from the account page to pick up the corrected snapshot.
 
+### Credit card or loan shows only 90 days of transaction history after linking
+
+If you linked a credit card or loan account and Sure imported transactions, but history only goes back 90 days instead of the expected 730, the account was linked before a fix that is included in [Sure PR #4532](https://github.com/we-promise/sure/pull/4532).
+
+For credit card and loan items, Plaid initializes the `transactions` product after the Link flow completes rather than at link time. Plaid takes the `days_requested` value from the first `/transactions/sync` call in that case, not from the link token. Prior to the fix, Sure did not send `days_requested` in the sync options, so Plaid used its own default of 90 days.
+
+Sure now sends `days_requested: 730` on every `/transactions/sync` call. Plaid honors this value only on the first sync for a product initialized after Link, and ignores it on all subsequent syncs. This means already-linked accounts cannot be backfilled by triggering a manual sync. To obtain the full history window, unlink the account and relink it so the first sync picks up the corrected request.
+
 ### Credit card or loan shows no transactions after linking
 
 If you linked a credit card or loan account through Plaid and Sure imported balances and liabilities but no transactions, the connection was affected by a bug that is now fixed. Plaid places the `transactions` product in `consented_products` for liability accounts until the first billing call — Sure previously only checked `available_products` and `billed_products`, so `transactions` appeared unsupported and the fetch was skipped.
