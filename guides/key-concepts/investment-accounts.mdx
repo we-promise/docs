@@ -158,6 +158,16 @@ Each security can be classified by asset class, sub-class, sector, industry, and
 
 **Classification locked** is a boolean flag. When `true`, no automated source — provider, AI, or default — can overwrite the classification. Sure sets this automatically when you change a security's classification manually.
 
+### Tag-based allocation grouping
+
+You can group portfolio allocation by the tags your family has applied to its securities. Pass `"tag"` as the grouping value when calling `allocation_by`.
+
+Each segment corresponds to one tag. When a security carries multiple tags, its holding value is divided equally among them, with the last tag by name taking the remainder so the parts sum to the holding exactly. Holdings on securities with no tags, and positive account cash, land in the `unclassified` segment, matching the behaviour of sector and region groupings.
+
+Tags are read from your family's own tag list. Because the underlying security record is shared between families, another family's tag on the same security is never shown and does not affect the split.
+
+The tag grouping is available via the API today. It is not yet offered in the allocation picker in the app.
+
 ## Stock splits
 
 A stock split changes a security's share count without a trade. A 2-for-1 split turns 10 shares into 20; a 1-for-10 reverse split turns 100 into 10. The money invested does not change, so the cost per share moves by the inverse of the ratio.
