@@ -67,6 +67,26 @@ API requests can authenticate with a user-generated `X-Api-Key` header, or with 
 
 See the [API reference](/api-reference/accounts/list-accounts) for available endpoints.
 
+### X-Sure-Client header
+
+API requests can include an optional `X-Sure-Client` header to identify the calling client. Sure uses this to record one daily usage event per client category per installation, which helps distinguish native Android, Flutter web, Flutter desktop, and other clients in aggregate telemetry.
+
+The header is self-reported and does not affect authentication or authorization.
+
+| Client | `X-Sure-Client` value |
+| --- | --- |
+| Sure CLI | `sure_cli` |
+| Flutter on Android | `flutter_android` |
+| Flutter on iOS | `flutter_ios` |
+| Flutter in a browser (any OS) | `flutter_web` |
+| Flutter on Linux, macOS, or Windows | `flutter_desktop` |
+| Swift mobile app | `swift_mobile` |
+| Kotlin (native Android) app | `kotlin_mobile` |
+| Other known client | `other` |
+| Header absent or blank | counted as `unknown` |
+
+Flutter checks for a web build first, so a Flutter app running in a mobile browser sends `flutter_web`. Native Flutter Android and iOS retain `flutter_android` and `flutter_ios`. Unrecognized values are stored as `other`. Older server versions that do not know the newer categories group them under `other` as well.
+
 ## Choosing a client
 
 - Start with the **web app** when a person needs the complete Sure experience.
