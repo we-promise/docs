@@ -402,6 +402,16 @@ The AI chat interface is fully localized in Brazilian Portuguese (pt-BR). This i
 
 Several account page UI strings that previously failed to resolve in non-English locales now display correctly. The balance tooltip and "no balance data" message on account activity date rows, the selection toggle label in the activity feed, and the period picker's accessibility label all use the correct language when a non-English locale is set. Previously these strings rendered as raw translation-missing text or fell back silently to English.
 
+### Traditional Chinese (zh-TW) coverage
+
+The Traditional Chinese locale now covers all account and component strings that previously fell back to English:
+
+- **Account ordering labels** — sort options such as Name (A-Z), Balance (High to Low), and Manual (drag to reorder) now display in Traditional Chinese.
+- **Account type names** — Credit Card, Bank Account, Investment, Loan, and other account model names are fully translated.
+- **Account logo validation** — error messages for invalid file type and oversized logo uploads appear in Traditional Chinese.
+- **Icon picker** — the search placeholder and "no matching icons" message are now translated.
+- **Loan and credit card charts** — chart legends, projected balance labels, and loan payoff tooltips render in Traditional Chinese. Submit button labels for account forms no longer include an extra space and use localized model names (for example, 更新帳戶 instead of 更新 帳戶).
+
 ### MXN number formatting in Spanish
 
 When the interface language is set to Spanish, Mexican peso (MXN) amounts now display with US-style separators — a dot (`.`) as the decimal separator and a comma (`,`) as the thousands separator — matching how MXN values are natively formatted. Previously, the Spanish locale's European-style separators were applied to MXN, producing incorrect formats such as `1.234,56` instead of `1,234.56`. All other currencies continue to use the locale-aware separators for their respective locales.
