@@ -402,6 +402,8 @@ The AI chat interface is fully localized in Brazilian Portuguese (pt-BR). This i
 
 Several account page UI strings that previously failed to resolve in non-English locales now display correctly. The balance tooltip and "no balance data" message on account activity date rows, the selection toggle label in the activity feed, and the period picker's accessibility label all use the correct language when a non-English locale is set. Previously these strings rendered as raw translation-missing text or fell back silently to English.
 
+The Traditional Chinese (zh-TW) interface now covers the reports and accounts pages in full. Previously, 139 strings on those pages fell back to English for zh-TW users. The reports page now translates the tag filter, period picker, date range controls, category trend labels, spending vs. normal comparisons, biggest expenses section, and the print report view. The accounts page now translates reconciliation controls, the account icon picker, cost basis method options, the scheduled balance tooltip, loan tabs, and sidebar sorting labels.
+
 ### MXN number formatting in Spanish
 
 When the interface language is set to Spanish, Mexican peso (MXN) amounts now display with US-style separators — a dot (`.`) as the decimal separator and a comma (`,`) as the thousands separator — matching how MXN values are natively formatted. Previously, the Spanish locale's European-style separators were applied to MXN, producing incorrect formats such as `1.234,56` instead of `1,234.56`. All other currencies continue to use the locale-aware separators for their respective locales.
