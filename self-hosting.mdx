@@ -1160,6 +1160,36 @@ MARKET_DATA_SYNC_TIMEZONE=UTC     # IANA name such as Europe/Berlin; unknown nam
 Upgrading from an earlier version: the import used to be a fixed entry in `config/schedule.yml`. It is now created by the worker when it starts, from the settings above. Without any change on your side it keeps running at 22:00 UTC, Monday to Friday. If prices stop updating after an upgrade, open `/sidekiq` (see [Monitoring system health](#monitoring-system-health)), check that the **Cron** tab lists `import_market_data`, and look for `[MarketDataScheduler]` lines in the worker log (`docker compose logs worker`). Saving the import time once on the settings page recreates the job.
 </Note>
 
+## Page cache
+
+Sure pre-builds report pages (such as cash flow and net worth) in the background after each sync, so the first visitor gets a fast response instead of a slow on-demand build. The cache is per-family and stored in memory, bounded by size and age.
+
+### Configuration
+
+Configure the cache from **Settings → Self-Hosting** under the sync settings, or with environment variables:
+
+| Variable | Description | Default |
+| --- | --- | --- |
+| `PAGE_CACHE_DAYS` | How long to keep a cached page, in days. A page is rebuilt after this period even if no data changed | `7` |
+| `PAGE_CACHE_COOLDOWN_MINUTES` | Minimum minutes between rebuilds when data changes. `0` rebuilds after every change. If you open the page directly, it rebuilds immediately regardless of this setting | `60` |
+| `PAGE_CACHE_MAX_MB` | Maximum total size of all cached pages in memory, in megabytes. When a new page would exceed this limit, the oldest pages are dropped first. A single page larger than the limit is served but not cached | `100` |
+
+Environment variables override the UI settings when set to a non-blank value.
+
+## Plaid on-demand transaction refresh
+
+Sure calls Plaid's `/transactions/sync` endpoint on every sync at no per-call cost. Plaid also provides a separate `/transactions/refresh` endpoint that requests a fresh pull from your bank immediately — this endpoint is billed per call.
+
+The **Plaid on-demand transaction refresh** setting controls when Sure calls this billable endpoint:
+
+| Option | Behavior |
+| --- | --- |
+| **Never** | Sure never calls `/transactions/refresh`. Only the regular `/transactions/sync` runs |
+| **Manual syncs only** | Sure calls `/transactions/refresh` when you trigger a sync manually |
+| **Manual and automatic syncs** | Sure calls `/transactions/refresh` on every sync, manual and scheduled |
+
+Configure this from **Settings → Self-Hosting** under sync settings, or by setting the `PLAID_TRANSACTIONS_REFRESH_MODE` environment variable to `never`, `manual`, or `all`. When the environment variable is set, the UI field is disabled.
+
 ## Troubleshooting
 
 ### Database connection errors
@@ -1316,6 +1346,20 @@ The example compose file does not enable TLS interception, so Pipelock controls 
 
 For full Pipelock configuration including signed receipts, see [Self-hosting with Helm](/self-hosting-helm#pipelock-ai-agent-security-proxy) for Kubernetes options and the `pipelock.example.yaml` reference file in the Sure repository.
 
+### Local model, one household
+
+The **Local model, one household** setting (`AI_LOCAL_CHAT_FIRST`) optimizes the AI job queue for a single household running a local model on dedicated hardware with one worker process.
+
+When enabled:
+
+- Uploaded PDFs are read and documents are indexed before auto-categorization and merchant detection run.
+- Chat and other waiting requests can interrupt background AI work on the local model.
+- Typing in the chat box holds back background AI work for up to one minute.
+
+This setting is off by default. Leave it off when multiple families or users share the AI, so background work keeps moving.
+
+Enable it from **Settings → Self-Hosting** under the AI assistant settings, or by setting `AI_LOCAL_CHAT_FIRST=true`. When the environment variable is set, the UI field is read-only.
+
 ## Local development bind
 
 For `bin/dev` on your own machine, the server defaults to `localhost` (`127.0.0.1` and `[::1]`), reachable only from the same machine. If you need external access (phone on the same Wi-Fi, devcontainer port forwarding, LAN testing), set the `BINDING` environment variable:
@@ -1336,6 +1380,35 @@ When developing inside a GitHub Codespace, the app accepts login requests from t
 The Codespaces initializer also re-declares the cookie store with `SameSite=None; Secure` so the VS Code Preview iframe can read the session cookie. It uses the application-wide session cookie key (`_sure_session`, defined as `Sure::SESSION_COOKIE_KEY` in `config/application.rb`) rather than a hardcoded name, keeping the cookie name consistent whether the app boots with or without Codespaces.
 
 If you cannot log in through a Codespaces preview URL, confirm that the three environment variables above are present in your Codespace environment and that the app is running with `CODESPACES=true`.
+
+## Browser push notifications
+
+Sure supports web push notifications so users can receive alerts in their browser without the iOS app. Browser push requires a VAPID key pair and a contact URI.
+
+### Setup
+
+You can configure browser push notifications from **Settings → Self-Hosting** without touching the command line. The page generates a key pair on the server, sets a default contact URI from your instance URL, and saves everything in the database.
+
+**To generate a key pair from the UI:**
+
+1. Go to **Settings → Self-Hosting**.
+2. Scroll to the **Browser notifications** section.
+3. Click **Generate key pair**. The keys are saved immediately.
+4. Users can then enable browser notifications from **Settings → Preferences** using **Enable this device**.
+
+**To set keys from environment variables** (takes precedence over the UI):
+
+| Variable | Description |
+| --- | --- |
+| `WEB_PUSH_VAPID_PUBLIC_KEY` | URL-safe Base64 VAPID public key |
+| `WEB_PUSH_VAPID_PRIVATE_KEY` | URL-safe Base64 VAPID private key |
+| `WEB_PUSH_VAPID_SUBJECT` | Contact URI — a `mailto:` email address or `https://` URL |
+
+When these environment variables are set, the UI fields are read-only and the **Generate** and **Save** buttons are disabled.
+
+### Key rotation
+
+Regenerating the VAPID key pair invalidates every existing browser subscription. Users must re-enable notifications from **Preferences → Enable this device** after the key pair changes. The UI warns about this before confirming the rotation.
 
 ## iOS push notifications
 
