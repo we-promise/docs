@@ -1202,3 +1202,23 @@ On mobile, certain drawers (transactions, trades, transfers, holdings, and valua
     Upgrade to a build containing [Sure PR #4342](https://github.com/we-promise/sure/pull/4342). As of October 21, 2026, the fix is on `main` but is not in the latest stable release, `v0.7.5-hotfix.2`. No configuration change is required.
   </Accordion>
 </AccordionGroup>
+
+## Category picker or balance tooltips running off the screen on a phone
+
+On phones, the category picker could open with its top cut off at the top of the screen (search box first), and the balance tooltips on the account Activity tab could run past the left edge, covering the date and balance they explain.
+
+<AccordionGroup>
+  <Accordion title="What caused these issues?">
+    **Category picker (and other popovers and menus):** The `shift` middleware only moved panels horizontally. A panel in the lower half of a small screen had nowhere to go vertically, so it opened above its trigger and its top ran off the screen.
+
+    **Balance tooltips:** Tooltips placed to the left or right only tried those two sides. When both sides were blocked — as they are near the left edge of a phone — the tooltip had no fallback and ran off the screen.
+  </Accordion>
+
+  <Accordion title="How was it fixed?">
+    **Popovers and menus** (`popover_controller.js`, `menu_controller.js`): `shift` now moves panels vertically as well as horizontally. A panel that fits neither above nor below its trigger slides over the trigger instead of past the screen edge. `limitShift` keeps the panel touching the trigger so it still scrolls away with its row.
+
+    **Tooltips** (`tooltip_controller.js`): A tooltip placed left or right now falls back to above or below when neither side has room. A tooltip placed above its icon stays there near a screen edge, as before.
+
+    Upgrade to a build containing [Sure PR #6879](https://github.com/we-promise/sure/pull/6879). No configuration change is required.
+  </Accordion>
+</AccordionGroup>
