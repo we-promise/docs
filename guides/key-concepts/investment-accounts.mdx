@@ -493,6 +493,69 @@ Excluded entries, pending transactions, and valuation entries do not count in an
 
 Setting the correct activity label on an entry is the primary way you control how it affects your portfolio return figures. An unlabeled deposit transaction with no in-scope transfer counterpart is classified as an external inflow and excluded from the investment return; a dividend labelled as a contribution would be counted as a cash flow in rather than as income. Use the activity label selector in the entry detail view to correct misclassified entries.
 
+## Portfolio rebalancing
+
+Rebalancing brings your portfolio back in line with your target allocation after market movements or new contributions cause the mix to drift. Sure calculates a rebalance plan from your current drift and the amount of new cash you have to work with.
+
+### How a rebalance plan works
+
+A rebalance plan takes three inputs:
+
+- **Drift** — the gap between your target weights and your current holdings, per asset class
+- **Strategy** — how aggressively to sell
+- **New cash** — money you are adding to the portfolio (zero by default)
+
+It returns a list of rows, each with an asset class, a direction (deploy, sell, or buy), and an amount in your family's currency.
+
+The plan always reconciles: what is bought equals the new cash plus what is deployed and sold. All amounts are in whole units of your currency (whole cents, whole yen, and so on). A held amount finer than one unit is rounded down, so a row never sells more than you hold.
+
+### Strategies
+
+| Strategy | What it does |
+| --- | --- |
+| `cash_flow` | Splits the new cash among underweight classes in proportion to how far each is below target. Never sells anything. |
+| `sell_to_rebalance` | Sells overweight classes as needed in addition to deploying any new cash. |
+| `hybrid` | Same sell amounts as `sell_to_rebalance`, but presents the new cash and the proceeds together. |
+
+`sell_to_rebalance` and `hybrid` produce the same per-class amounts — what has to be sold depends only on the total being divided, not on whether the cash or the sale comes first.
+
+### Stopping rules
+
+The `stop_at` option controls how far the plan rebalances:
+
+| Option | Behavior |
+| --- | --- |
+| `target` (default) | Brings every class all the way to its target weight. |
+| `band_edge` | Moves a class outside its band only to the nearest band edge. Cash freed beyond that, plus any new cash left over, goes to classes still below their band. |
+
+When `band_edge` is active and there is not enough cash or proceeds to lift every short class into its band, classes above target but inside the band give up additional holdings — no further than their target — to close the gap.
+
+### Liquidity and cash
+
+The liquidity class can hold account cash, a money market fund, or both. The plan treats them differently:
+
+- **Account cash** is deployed first. It is spent without selling a security, so `cash_flow` and the other strategies can all use it.
+- **A money market fund** must be sold before the proceeds are available. `cash_flow` leaves it alone; `sell_to_rebalance` and `hybrid` sell it when needed.
+- A **buy** row for liquidity means keeping cash rather than investing it.
+
+### Unclassified holdings
+
+Holdings without an asset class classification are never traded. They are excluded from the total the plan divides, as they are from the drift calculation.
+
+### Invalid plans
+
+A plan is invalid and returns no rows when:
+
+- An exchange rate is missing for a currency in the portfolio
+- Allocation targets are unset or the weights do not add up to 100%
+- The new cash amount is negative, not a number, or unreasonably large
+
+The plan reports the specific reason when it cannot proceed.
+
+<Note>
+The rebalance plan panel on the portfolio page is not yet available. The calculation engine described here is already in place and will power the UI in a follow-up release.
+</Note>
+
 ## Portfolio returns: time-weighted vs. money-weighted
 
 Sure tracks two different return figures for your investments, because no single number answers every question about performance.
