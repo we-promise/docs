@@ -3,6 +3,30 @@ title: "Troubleshooting"
 ---
 
 
+## Account name or group heading keeps pulsing after a sync finishes
+
+After a short account sync, the account name and its group heading in the sidebar can continue to pulse as if the sync were still running, even though it has already completed.
+
+<AccordionGroup>
+  <Accordion title="What caused this issue?">
+    Two cache keys used timestamps truncated to whole seconds. If a sync started and finished within the same second, the key did not change, so the cached "currently syncing" set was never invalidated and the pulse animation continued until later sync activity refreshed the key.
+
+    The same truncation affected `Family#build_cache_key`, which is used for the sidebar and other caches keyed on sync completion. When two accounts finished within one second, a sidebar cached between the two completions could remain in use even after the first key was correct.
+  </Accordion>
+
+  <Accordion title="How was it fixed?">
+    Both cache keys now use full-precision floating-point timestamps (`to_f`), matching the precision already used by `Family#entries_version`. The pulse stops as soon as the sync finishes, however short it was.
+
+    Because the key format changed, any cache built under the old truncated key is treated as a cache miss on the next render. Each affected cache rebuilds once after the upgrade.
+
+    Upgrade to a build containing [Sure PR #6854](https://github.com/we-promise/sure/pull/6854). No configuration change is required.
+  </Accordion>
+
+  <Accordion title="Known limitation">
+    A failed sync does not update the sync-completion timestamp, so a sidebar cached while that sync was running may continue to pulse until the next cache refresh. This is a separate issue and is not addressed by this fix.
+  </Accordion>
+</AccordionGroup>
+
 ## Sparklines not visible in the account sidebar
 
 Account trend sparklines — the small charts next to account groups and individual account rows in the sidebar — did not render in some versions. The charts appeared blank even though the sparkline data had loaded correctly.
