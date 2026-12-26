@@ -110,6 +110,15 @@ Date,Amount,Name,Account,Category,Notes
 01/20/2024,2500.00,Paycheck,Main Checking,Income,Bi-weekly salary
 ```
 
+### Tag behavior during reimport
+
+When you reimport a file that contains tags, Sure handles tags on existing transactions as follows:
+
+- **Duplicate source tags**: if two tags in your import file map to the same Sure tag, the transaction receives that tag once. No duplicate tag entries are created.
+- **Reimport with tags**: tags from the file replace the existing tags on the matched transaction. Tags on other transactions are not affected.
+- **Reimport without tags**: if the file row has no tags, any tags already on the matched transaction are cleared. Tags on unrelated transactions are not affected.
+- **Invalid exchange rate**: a reimported transaction whose stored exchange rate is no longer valid still receives its tags from the import file. The tags are applied independently of the transaction's other validation state.
+
 ## Importing merchants
 
 Merchant imports create new merchant records in bulk. Sure creates every row as a family-owned merchant, so the `color` column applies and a hex value is accepted. Provider-detected merchants (created automatically during bank sync or AI enrichment) are managed by Sure and do not support a color.
@@ -202,6 +211,8 @@ QIF (Quicken Interchange Format) files are exported from Quicken and similar per
 QIF files can contain split transactions — single entries that are broken into multiple line items with individual categories, amounts, and notes. When your file contains splits, Sure imports each split line as a child entry under the parent transaction, preserving the original breakdown.
 
 Split categories are shown separately on the Select step so you can choose which ones to include. If the split amounts do not sum to the parent total, Sure skips the split lines and imports the transaction as a single entry.
+
+Tags on QIF split lines follow the same reimport rules as CSV transactions: duplicate source tags that map to the same Sure tag are deduplicated, and reimporting without tags clears the existing tags on matched transactions.
 
 ### Multi-account QIF files
 
