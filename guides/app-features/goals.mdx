@@ -25,6 +25,24 @@ For goals backed by **depository accounts** (checking, savings), Sure uses the a
 
 For goals backed by **investment accounts**, Sure defaults to the **contributions basis**: the net amount deposited into the account, excluding market gains. This prevents a market decline from making a goal look behind even when you have kept up with savings.
 
+## Expected annual return
+
+One-off goals with a target date and the balance progress basis can include an **expected annual return**. When set, Sure compounds the balance monthly at the rate you enter, so the projection, required monthly contribution, goal status, and on-track date all reflect investment growth rather than a straight-line extrapolation.
+
+You set the return as a percentage on the goal form (for example, 6 for 6%). The value must be between -50% and 50%, and the target date must be within 100 years from today. When a return is assumed, the Projection card shows **"Assuming X% a year."** next to the projected end balance.
+
+**When a return is not available:**
+
+- Maintained goals (reserves) do not support an expected return.
+- Goals using the contributions basis do not support an expected return, because the contributions basis excludes market gains from progress — adding a return would double-count growth.
+- If a linked account's pace is measured from its balance updates and that account has no recorded market flows, the balance trend already includes investment growth. Setting a return on such a goal would count growth twice, so the form shows a note and the field is not saved.
+
+**How it changes the figures:**
+
+- The required monthly contribution is solved from the same compounding formula and can be negative when growth alone is on pace to reach the target. In that case the displayed required amount is floored at zero, but the status and catch-up comparison use the unrounded figure so a goal that growth covers is shown as on track.
+- The projection chart draws the growth curve from the same formula over calendar-day months. Each chart line is bounded at 240 points even for distant target dates.
+- Leaving the field blank, or entering 0%, keeps all figures identical to the linear calculation.
+
 ## Creating a goal
 
 1. Open **Goals** from the main navigation.
