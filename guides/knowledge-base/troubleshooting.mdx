@@ -149,6 +149,22 @@ Because provider merchant rows are shared across families, a crafted merchant na
   </Accordion>
 </AccordionGroup>
 
+## Arabic currency symbols display without a space before the amount
+
+Eight currencies with Arabic-script symbols — SAR, EGP, KWD, BHD, OMR, JOD, LBP, and IRR — previously displayed the symbol directly against the digits with no separating space. For example, SAR amounts appeared as `ر.س1,234.50` instead of `1,234.50 ر.س`.
+
+<AccordionGroup>
+  <Accordion title="What caused this issue?">
+    Sure formats amounts using a `default_format` string per currency. The affected eight currencies were configured with `%u%n` (symbol then number, no space). Because Arabic-script symbols are right-to-left text and the digits are not, browsers already draw the symbol visually to the right of the number — but the missing space meant the symbol and digits ran together without any gap. Other currencies with Arabic-script symbols (AED, QAR, MAD, TND, and others) already used `%n %u` and were unaffected.
+  </Accordion>
+
+  <Accordion title="How was it fixed?">
+    The `default_format` for SAR, EGP, KWD, BHD, OMR, JOD, LBP, and IRR is changed from `%u%n` to `%n %u`, matching the format already used by AED, QAR, and other Arabic-script currencies. Locales that define their own format string (such as German, French, or Spanish) are not affected — their locale-level format takes precedence over the currency default.
+
+    Upgrade to the latest release to get this fix. No configuration change is required.
+  </Accordion>
+</AccordionGroup>
+
 ## MXN amounts show wrong number separators in Spanish
 
 When the interface language is set to Spanish, Mexican peso (MXN) amounts were formatted using European-style separators — a comma as the decimal separator and a dot as the thousands separator. This produced values like `1.234,56 MXN` instead of the correct `1,234.56 MXN`.
