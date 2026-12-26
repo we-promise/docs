@@ -163,6 +163,20 @@ When you reach the Configure step after uploading a CSV, Sure checks whether you
 
 If no previous import is found, the Configure step opens directly in manual mode without showing a suggestion.
 
+### Named import profiles
+
+Import profiles let you save a set of CSV column settings under a name and reuse them across any account of the same import type, not just the most recent import for the same account.
+
+A profile stores 20 settings: the column assignments, date format, signage convention, number format, and rows to skip that a template copies, plus how the amount column is read (amount type strategy, identifier value, and inflow value).
+
+Profiles are available for the import types that have a configurable column-mapping step: transactions, trades, accounts, Mint, Actual Budget, and YNAB. Import types with fixed column names — categories, merchants, and rules — and types that do not read a CSV through that step — PDF, QIF, Monarch, and Sure exports — cannot have profiles. A Sure export keeps its own settings regardless of which profile is applied.
+
+**Applying a profile** resets the rows already read from the file, so the import must go through the Configure step again before it can be published. The file is re-read after a profile is applied, since a changed rows-to-skip value can shift which line holds the column headers.
+
+Profile names must be unique per family and import type. The same name can be reused for a different import type (for example, a profile named "My bank" for transactions and another named "My bank" for trades).
+
+**Resetting your account** (Settings → Data management → Reset account) deletes all saved import profiles along with your other financial data.
+
 The steps vary by import type:
 
 | Import type | Steps |
