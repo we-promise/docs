@@ -83,6 +83,24 @@ When you have recorded spending from a goal, a secondary line reads **"Including
 
 Paused goals show a **Paused** badge instead of a status, because the pace clock is intentionally stopped.
 
+## Projection milestones
+
+When a goal has a positive target amount, Sure calculates three milestones along the way: the 25%, 50%, and 75% marks. Each milestone is shown on the goal's projection chart.
+
+A milestone is either **reached** or **upcoming**:
+
+- **Reached** — the goal's progress amount has already met or passed this percent of the target.
+- **Upcoming** — the milestone has not been reached yet. If the current pace is measurable and positive, Sure estimates the date the projection line will cross it (using the same 30.44-day month the chart uses) and shows a label such as "50% · May 2026". Otherwise the milestone appears without a date.
+
+A milestone is left undated when:
+
+- The pace is not measurable or is not positive.
+- The goal is paused, archived, completed, or a maintained reserve.
+- The estimated date falls after the goal's target date (the chart stops at the target date, so a milestone beyond it would never appear).
+- For goals with no target date, the estimated date is more than 600 months away.
+
+Milestone dates are computed from the same reference date the chart uses for today, so the dates and the chart line always agree.
+
 ## Pledges
 
 A pledge is a recorded intent to add money toward a goal. Use it when you want to track a specific deposit you plan to make.
