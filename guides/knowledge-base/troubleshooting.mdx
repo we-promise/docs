@@ -3,6 +3,28 @@ title: "Troubleshooting"
 ---
 
 
+## Account keeps pulsing in the sidebar after a sync
+
+After a small account finishes syncing, its name and its group heading in the sidebar can continue to show the pulsing animation as if the sync were still running.
+
+<AccordionGroup>
+  <Accordion title="What causes this issue?">
+    The set of currently-syncing accounts is cached under a key that includes the family's last sync activity timestamp, truncated to whole seconds. If the page renders while a sync is in progress and the sync finishes within the same second it started, the cache key does not change. The old "syncing" set stays in use until the next sync activity, leaving the account and its group heading pulsing even though the sync has already completed.
+
+    A second key, used to cache the sidebar itself, had the same truncation. When two accounts complete within one second, a sidebar rendered between the two completions can remain in use even after both are done.
+  </Accordion>
+
+  <Accordion title="How was it fixed?">
+    Both cache keys now use full-precision timestamps instead of whole-second values. The pulse stops as soon as the sync finishes, regardless of how short the sync was.
+
+    The key format change means each affected cache is rebuilt once after upgrading.
+
+    A failed sync does not update the sync-completed timestamp, so a sidebar cached while that sync was running may continue to pulse until the next cache refresh. This is a known limitation and is not addressed by this fix.
+
+    Upgrade to a build containing [Sure PR #6854](https://github.com/we-promise/sure/pull/6854). No configuration change is required.
+  </Accordion>
+</AccordionGroup>
+
 ## Sparklines not visible in the account sidebar
 
 Account trend sparklines — the small charts next to account groups and individual account rows in the sidebar — did not render in some versions. The charts appeared blank even though the sparkline data had loaded correctly.
