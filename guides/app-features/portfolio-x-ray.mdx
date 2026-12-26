@@ -1,0 +1,148 @@
+---
+title: "Portfolio X-ray"
+description: "Automated checks that judge your portfolio's allocation, concentration, liquidity, and emergency fund coverage."
+---
+
+# Portfolio X-ray
+
+Portfolio X-ray runs a set of rules against your investment portfolio and returns a verdict for each one: **pass**, **fail**, or **not enough data**. Each rule reads from your latest investment statement and compares a measured figure against your personal thresholds.
+
+<Note>
+Portfolio X-ray is in development. The verdicts are computed and stored, but no screen displays them yet. This page documents the rules and settings for self-hosters and developers following the feature as it ships.
+</Note>
+
+## Rules
+
+X-ray runs five rules, in this order:
+
+1. Account concentration
+2. Currency concentration
+3. Asset class range
+4. Liquidity
+5. Emergency fund
+
+Each rule can be enabled or disabled independently. All rules are enabled by default.
+
+### Account concentration
+
+Fails when any single account holds more than a configured share of your total portfolio value.
+
+| Setting | Default | Meaning |
+| --- | --- | --- |
+| `max_share` | 50% | Maximum share any one account may hold |
+
+The rule finds the account with the highest value, computes its share of the total, and fails if that share exceeds `max_share`. The result names the account.
+
+If any currency in the portfolio has no exchange rate, the rule returns **not enough data** because every share figure would be distorted by the missing conversion.
+
+### Currency concentration
+
+Fails when a single non-family currency holds more than `max_other_share` of your portfolio, or when your family's own currency holds less than `min_family_share`.
+
+| Setting | Default | Meaning |
+| --- | --- | --- |
+| `min_family_share` | 50% | Minimum share your family currency must hold |
+| `max_other_share` | 50% | Maximum share any single foreign currency may hold |
+
+The rule checks the largest non-family currency first. If it exceeds `max_other_share` the result names that currency and fails. Otherwise, the rule checks whether your family currency clears `min_family_share` and passes or fails accordingly.
+
+If any currency has no exchange rate, the rule returns **not enough data**.
+
+### Asset class range
+
+Fails when equity or fixed income sits outside its configured range.
+
+| Setting | Default | Meaning |
+| --- | --- | --- |
+| `equity_min` | 40% | Minimum equity share |
+| `equity_max` | 80% | Maximum equity share |
+| `fixed_income_min` | 0% | Minimum fixed income share |
+| `fixed_income_max` | 50% | Maximum fixed income share |
+
+The rule checks equity first, then fixed income. If either asset class is outside its range, the result names that asset class and fails. If both are in range, the result names equity and passes.
+
+The rule returns **not enough data** when any non-cash holding is unclassified: an unclassified holding could be equity, so the equity share would read low for want of data. Assign an asset class to each security to get a verdict.
+
+If any currency has no exchange rate, the rule returns **not enough data**.
+
+### Liquidity
+
+Fails when cash — account cash balances and holdings classified as the `liquidity` asset class — is below a configured minimum share of your portfolio.
+
+| Setting | Default | Meaning |
+| --- | --- | --- |
+| `min_share` | 5% | Minimum cash share |
+
+The rule returns **not enough data** when any non-cash holding is unclassified: an unclassified money-market fund could be cash, so the liquidity share would read low for want of data.
+
+If any currency has no exchange rate, the rule returns **not enough data**.
+
+### Emergency fund
+
+Checks whether your emergency reserve goal is funded.
+
+This rule does not measure a portfolio share. It reads one maintained goal — the one identified in your X-ray settings, or the family's only active months-of-expenses reserve when no goal is chosen — and reports whether its balance meets its target.
+
+**Verdicts:**
+
+| Verdict | Condition |
+| --- | --- |
+| Pass | The goal's balance meets or exceeds its target |
+| Fail | The goal's balance is below its target |
+| Not enough data | No eligible goal found, or more than one months-of-expenses reserve exists and none is chosen |
+
+**How the goal is chosen:**
+
+1. If you have set a goal id in your X-ray settings, that goal is used.
+2. If the chosen goal is deleted, archived, a one-off, or belongs to another family, it counts as none chosen.
+3. If no goal is chosen, the rule reads the family's active maintained goals whose target mode is **months of expenses**. It uses that goal only when exactly one such goal exists. With none, or more than one, the rule returns **not enough data** — picking between two reserves could report a full reserve while the other is short.
+
+A paused reserve still counts: the rule can judge a reserve that is intentionally paused.
+
+**Missing exchange rates:**
+
+`Goal#status` treats a balance that cannot be converted as zero, and the Goals page warns about this beside the figure. The X-ray verdict has no place for a warning, so a reserve that is short only because a balance lacks an exchange rate returns **not enough data** rather than **fail**. A reserve that is fully funded even without the unconvertible balance still passes.
+
+## Settings
+
+X-ray settings are stored per user under `portfolio_x_ray` in user preferences. Each rule has its own entry keyed by the rule name (for example, `emergency_fund`).
+
+**Rule entry shape:**
+
+```json
+{
+  "enabled": true,
+  "goal_id": "uuid"
+}
+```
+
+Numeric threshold rules (all rules except emergency fund) also store their threshold values as numbers from 0 to 100.
+
+**Rules for stored values:**
+
+- A threshold value outside 0–100 is ignored and the default is used.
+- A goal id that is not a valid UUID format is ignored and the stored value is kept.
+- A blank or absent goal id clears the stored id.
+- An unrecognised key is silently dropped.
+
+The `emergency_fund` rule is the first rule to use an `ID_SETTINGS` field (`goal_id`). Earlier rules only stored numeric thresholds. Any rule can declare `ID_SETTINGS` to store a UUID reference to a record in the family.
+
+## Verdicts
+
+Each rule returns one result with these fields:
+
+| Field | Description |
+| --- | --- |
+| `key` | Rule identifier (for example, `emergency_fund`) |
+| `verdict` | `:pass`, `:fail`, or `:no_data` |
+| `figure` | Measured share in percent, or `nil` for rules that do not measure a share |
+| `threshold` | The limit the figure was held to (a single number or a `[min, max]` pair for range rules), or `nil` |
+| `detail` | The subject of the verdict: account name, currency code, asset class, or goal name |
+
+Rules that do not measure a portfolio share — currently only Emergency fund — return `nil` for `figure` and `threshold`.
+
+## Relationship to Goals
+
+The emergency fund rule reads the same `Goal#status` logic that the Goals page uses. A reserve that shows **Funded** on the Goals page passes the X-ray check, and one that shows **Depleted** fails it. The only difference is that the Goals page can show a warning beside a balance that cannot be converted, while the X-ray verdict returns **not enough data** in that case instead of **fail**.
+
+See [Goals](/guides/app-features/goals) for how to create and manage emergency fund reserves.
