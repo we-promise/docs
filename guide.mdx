@@ -412,6 +412,24 @@ The spending trend chart shows cumulative daily expenses for a selected month pl
 - On mobile, the x-axis shows tick labels for the selected month only and the header shows a compact date range (for example, "Sep 01 - 6, 2026") so the chart stays readable on narrow screens.
 - The chart uses the same transaction scoping as the Reports page: pending transactions, manually excluded transactions, tax-advantaged account activity, and investment portfolio movements (Transfers, Sweeps, Exchanges) are all excluded, so the totals always agree with what you see in Reports.
 
+### Cash flow chart
+
+The cash flow chart on the dashboard visualizes your income, expenses, and net cash flow as a Sankey diagram. Income sources flow in from the left, expense categories flow out to the right, and the gap between them is your surplus or deficit for the period.
+
+#### Label placement
+
+Labels appear beside each bar in the chart. The chart places labels largest-category first and slides a crowded label into free space above or below its bar as long as it still touches the bar. A category that runs out of room keeps smaller neighboring categories unlabeled, so a small category never displaces a larger one's label.
+
+Columns with spare height spread their nodes apart so labels fit without overlap. Long names that would reach the adjacent column's bar are shortened with an ellipsis; hovering shows the full name in a tooltip.
+
+#### Label every category
+
+When the compact chart cannot label every category, a button appears in the cash flow section header next to the expand button. Clicking it switches to **Label every category** mode: the chart grows vertically until every node in the most crowded column has a label-sized gap. Bar sizes stay the same; only the gaps between bars widen.
+
+The chart and card height animate between compact and expanded layouts. Clicking the button again collapses back to the default view. The toggle is hidden when every category is already labeled in the compact layout.
+
+The expanded dialog (opened with the expand button) always uses the compact layout.
+
 ## Reports
 
 The **Reports** page gives you a breakdown of your income and expenses by category for any date range.
