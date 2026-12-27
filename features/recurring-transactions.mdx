@@ -558,6 +558,8 @@ The full pipeline (detect patterns, materialize upcoming occurrences, repair pro
 
 You can also trigger it on demand using the **Find recurring transactions** button on an empty Bills page, or **Identify Patterns** under **Settings → Recurring transactions**.
 
+If a recurring transaction series is deleted while the pipeline is generating its upcoming occurrences — for example, via the UI, `DELETE /api/v1/recurring_transactions/:id`, or a cascading account or family deletion — the pipeline skips that series gracefully and continues. No error is raised and no incomplete data is written.
+
 ### First run on existing data
 
 The user-triggered detection actions backfill the last six months of history: past occurrences are generated and closed as paid where a real transaction anchors them. Past occurrences with no matching transaction are deleted rather than shown as missed, so the backfill reconstructs history without fabricating debt. The backfill is idempotent, so re-running detection never duplicates history. Background syncs never backfill. On an instance upgraded from a build without the Bills subsystem, run either detection action once to reconstruct history.
