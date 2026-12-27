@@ -58,6 +58,23 @@ Category mapping only applies to your existing Sure categories. If you have alre
 
 To turn off automatic category mapping, open the account in Sure, go to its settings, and disable the **Automatic category mapping** toggle. When disabled, imported transactions carry no auto-assigned category and are left for your rules or the AI categorizer to handle. The raw transaction data and MCC code are still imported; only the auto-category assignment is skipped.
 
+### Opening balance correction
+
+When you link a Monobank card or jar, Sure sets its opening balance to whatever the account held at linking time, dated two years back. That placeholder is usually wrong if you have transaction history older than the moment you linked.
+
+After each sync that fetches a complete statement without gaps or failed payments, Sure recalculates the opening balance automatically. It works backwards from today's balance — subtracting every imported payment — to arrive at what the account held before the first imported transaction. The opening balance is then moved to the day before that first transaction.
+
+The correction keeps moving as later syncs reach further back in history. It stops only when all imported payments are accounted for.
+
+**What is left unchanged:**
+
+- Opening balances you have set or edited manually are never overwritten.
+- Accounts that existed before this change retain their original opening balance. To trigger a correction, delete the opening balance on that account; the next successful sync will recalculate it.
+- If the balance reported by Monobank is missing or cannot be parsed, or if any payment in the statement cannot be converted (for example, a missing exchange rate for a foreign-currency transaction), the opening balance is left as it was.
+- Accounts linked before this change whose opening balance was later edited or confirmed at the same value are also left as they were.
+
+If you have a manually recorded balance on the account, that recorded balance is used as the starting point instead of today's current balance.
+
 ### Syncing cadence
 
 Monobank's rate limit shapes how syncing works. Each personal endpoint accepts one request per minute, and a single statement request may cover at most 31 days. So:
@@ -103,6 +120,8 @@ If the `operationAmount` cannot be parsed, `fx_amount` is left unset and the inc
 **Connection requires update**: The token was revoked or is invalid. Generate a new one at [api.monobank.ua](https://api.monobank.ua/) and update it in the provider panel.
 
 **A sync says accounts were skipped**: Either the statement request budget ran out for this run, or Monobank throttled the request. One request per minute per endpoint means a manual sync started right after a scheduled one collides. These are normal and leave the connection healthy. The next sync continues where this one stopped. Raise `MONOBANK_MAX_STATEMENT_REQUESTS_PER_SYNC` if you would rather trade a longer sync for fewer runs.
+
+**Opening balance looks wrong after linking**: The opening balance is set to your balance at link time and corrected automatically after each sync that fetches a complete statement. It converges toward the correct value as history is backfilled. If the account was linked before the opening-balance correction was introduced, delete the opening balance on that account; the next successful sync will recalculate it.
 
 **Older transactions are missing**: History arrives in 31-day steps, one step per sync. Set a start date on the connection to bound how far back it goes, then let it run.
 
