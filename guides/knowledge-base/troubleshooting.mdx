@@ -3,6 +3,22 @@ title: "Troubleshooting"
 ---
 
 
+## Account sidebar shows stale totals after a new exchange rate arrives
+
+In earlier versions, a future-dated exchange rate could prevent the account sidebar from refreshing its cached totals when a new rate for today arrived. The sidebar kept displaying the figures it had drawn before the rate was stored.
+
+<AccordionGroup>
+  <Accordion title="What caused this issue?">
+    The sidebar's cache key included only the most recent exchange rate dated on or before today for each foreign currency. When a rate arrived dated after today — for example, a rate imported for a future settlement date — that rate was not part of the key. Because the key did not change when today's rate was later stored, the cached sidebar was reused instead of rebuilt, leaving account totals stale until something else busted the cache.
+  </Accordion>
+
+  <Accordion title="How was it fixed?">
+    The cache key now includes two rate dates per currency: the latest rate dated on or before today, and the earliest rate dated after today. Adding the future-dated rate to the key means it can no longer hide the arrival of today's rate. When today's rate is stored, the key changes and the sidebar is rebuilt with up-to-date totals.
+
+    Upgrade to the latest build on `main` to get this fix. No configuration change is required.
+  </Accordion>
+</AccordionGroup>
+
 ## Sparklines not visible in the account sidebar
 
 Account trend sparklines — the small charts next to account groups and individual account rows in the sidebar — did not render in some versions. The charts appeared blank even though the sparkline data had loaded correctly.
