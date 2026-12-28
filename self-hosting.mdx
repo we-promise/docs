@@ -1160,6 +1160,26 @@ MARKET_DATA_SYNC_TIMEZONE=UTC     # IANA name such as Europe/Berlin; unknown nam
 Upgrading from an earlier version: the import used to be a fixed entry in `config/schedule.yml`. It is now created by the worker when it starts, from the settings above. Without any change on your side it keeps running at 22:00 UTC, Monday to Friday. If prices stop updating after an upgrade, open `/sidekiq` (see [Monitoring system health](#monitoring-system-health)), check that the **Cron** tab lists `import_market_data`, and look for `[MarketDataScheduler]` lines in the worker log (`docker compose logs worker`). Saving the import time once on the settings page recreates the job.
 </Note>
 
+## How long cached results are kept
+
+Sure caches calculated results, such as report totals and net worth charts, in Redis. An entry with no expiry of its own is removed after 2 days, so results that are no longer used don't fill Redis up. Anything still in use is recalculated the next time it is needed. To keep entries longer, set a whole number of days above 0 in your `.env` file:
+
+```txt
+CACHE_DEFAULT_EXPIRY_DAYS=7   # default 2
+```
+
+Leave it empty for the default. Any other value is ignored, with a warning in the log. A higher number means fewer recalculations but more memory used by Redis.
+
+The value only reaches the app if your compose file passes it. The current `compose.example.yml` and `compose.example.ai.yml` forward it in the `x-rails-env` block. If your `compose.yml` was copied from an older example, add this line under `x-rails-env`:
+
+```yaml
+CACHE_DEFAULT_EXPIRY_DAYS: ${CACHE_DEFAULT_EXPIRY_DAYS:-}
+```
+
+After changing it, run `docker compose up -d web worker` (or `docker compose -f compose.ai.yml up -d web worker` for the AI compose file) to recreate both services.
+
+The setting applies to entries written from that point on. Entries stored without an expiry by an earlier version stay in Redis until they expire naturally or are removed manually.
+
 ## Troubleshooting
 
 ### Database connection errors
