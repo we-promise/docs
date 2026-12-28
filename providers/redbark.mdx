@@ -19,6 +19,14 @@ See [Transaction history and import limits](/providers/transaction-history) for 
 3. Sure pulls your accounts, balances, and transactions from the Redbark API
 4. Syncs run automatically to keep your data current
 
+## API version
+
+Sure currently uses Redbark's API v1. A migration to API v2 is in progress and will roll out in upcoming Sure releases. The switch will apply to both new and existing connections automatically.
+
+When v2 goes live, Sure requires the `data:read` and `connections:read` scopes on the API key. Legacy keys issued before Redbark introduced scoped access hold both scopes and require no action. Keys created after Redbark added scoped access must have both scopes enabled; a key missing either scope will produce an authentication error on the next sync.
+
+No action is needed now. If a sync fails after a Sure update with a scope error, create a new Redbark API key with `data:read` and `connections:read` and update it in the Sure provider panel.
+
 ## Setting up Redbark
 
 <Note>
