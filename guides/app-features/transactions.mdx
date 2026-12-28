@@ -452,6 +452,20 @@ Amounts use the same sign convention as the transaction endpoints: positive for 
 
 Read requests need read scope and access to the account. Split writes need `read_write` scope and owner or full-control permission on the account. Use `amount_decimal` from the split response for exact amounts; inputs are rounded to four decimal places before checking their sum. See the [OpenAPI spec](https://docs.sure.am/openapi.yaml) for full request and response schemas.
 
+## Mobile app
+
+The mobile app shows your transactions across all accounts in the **Recent transactions** screen. Each row displays the transaction name, amount, category, merchant, and tag chips, with excluded rows dimmed — the same presentation as the web list.
+
+You can control how many transactions appear by tapping the filter icon in the top-right corner and selecting a limit (10, 20, 50, or 100). Pull down on the list to force a full refresh from the server.
+
+### Editing transactions on mobile
+
+Tap any synced row, or its pencil icon, to open the transaction editor. From there you can update the name, category, merchant, tags, and notes. The list refreshes automatically when you save.
+
+Pending and failed rows are not editable. A pending row has a local change waiting to sync; a failed row has a sync error. Both are dimmed to signal they cannot be opened for editing.
+
+Split parent rows are also dimmed. Edit a split transaction's children from the account transaction list or through the web app.
+
 ## Bill allocations
 
 When a transaction has been applied to one or more bill occurrences, an **Applied to** section appears at the bottom of the transaction detail view. Each entry shows the bill name (linked to the bill's detail page), the amount applied, and the due date of the occurrence.
