@@ -615,6 +615,34 @@ This conversion is not available for wallet-type crypto accounts. Only exchange 
 
 Excluded transactions cannot be converted, including originals excluded by an earlier conversion. Re-including the original removes that exclusion, so avoid converting it again and creating a duplicate trade.
 
+## Portfolio X-ray
+
+The X-ray section of your Portfolio page runs a set of simple checks over your whole portfolio and shows whether each one passes, fails, or has not enough data. The checks compare your portfolio against common limits and are not financial advice.
+
+### Checks
+
+| Check | What it measures | Default limits |
+| --- | --- | --- |
+| **Largest account** | Whether any single account holds too large a share of your investments | No more than 50% |
+| **Mix of asset classes** | Whether equity and fixed-income allocations fall within expected ranges | Equity 40–80%; fixed income 0–50% |
+| **Currencies** | Whether your main currency is sufficiently dominant and no single foreign currency is too large | Main currency at least 50%; any other currency no more than 50% |
+| **Cash** | Whether cash (the `liquidity` asset class) makes up enough of your portfolio | At least 5% |
+| **Emergency fund** | Whether your emergency-fund reserve goal is fully funded | Goal is at or above its target |
+
+Each check shows a result pill — **Pass**, **Fail**, or **Not enough data** — alongside an explanation of what was measured and the specific limit it was held to.
+
+A check shows **Not enough data** when required information is missing — for example, when unclassified holdings make an asset-class share unreliable, or when no reserve goal can be identified for the emergency fund check.
+
+### Customizing checks
+
+Select **Change checks** in the X-ray section to open the settings dialog. You can:
+
+- **Enable or disable any check** using the toggle beside its name. Turning off all checks shows a message in place of the results table rather than an empty table.
+- **Change the percentage limits** for checks that have them. Each limit must be a number from 0 to 100. For range checks (such as equity), the minimum cannot exceed the maximum — the form refuses the save if it does and keeps what you typed so you can correct it.
+- **Choose the emergency fund goal** from a dropdown that lists your active reserve goals. Select **Choose automatically** to let Sure pick the goal — it uses the single active reserve goal measured in months of expenses, or shows "not enough data" when there is none or more than one. When you have no reserve goals, the dialog says so.
+
+Your settings are stored in your own preferences, separate from other family members, so each person can tune the checks to their own situation.
+
 ## Adding Investment Accounts
 
 1. Click **+ Add Account** on your dashboard
