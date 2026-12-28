@@ -493,6 +493,35 @@ Excluded entries, pending transactions, and valuation entries do not count in an
 
 Setting the correct activity label on an entry is the primary way you control how it affects your portfolio return figures. An unlabeled deposit transaction with no in-scope transfer counterpart is classified as an external inflow and excluded from the investment return; a dividend labelled as a contribution would be counted as a cash flow in rather than as income. Use the activity label selector in the entry detail view to correct misclassified entries.
 
+## Benchmark comparison
+
+The portfolio return index chart can overlay a benchmark line so you can compare your portfolio's growth against a market index or any other security over the same period.
+
+### How the benchmark line is calculated
+
+Sure reads the benchmark security's stored price closes and rebases them to 100 on the day before the first date in your portfolio period — the same base point used by the portfolio's own return index. This means both lines start at the same value and you can compare their trajectories directly.
+
+The benchmark line:
+
+- Carries the previous close forward on any date that has no recorded price.
+- Uses only closes in the benchmark security's own currency. Closes recorded in a different currency are excluded so the line stays comparable.
+- Expresses return as a price return only: dividends are not included.
+
+The benchmark's period return is the last level divided by the base level, minus one (for example, 0.112 represents 11.2%), using the same fraction format as the portfolio's time-weighted return.
+
+### When no benchmark line is shown
+
+The benchmark line is unavailable when the two ends of the period cannot be reliably compared:
+
+| Condition | Reason |
+| --- | --- |
+| No stored close on or before the base day | A line starting mid-period would compare different intervals |
+| The quote at the base day or the last day is older than the health-check lookback | A security that stopped trading would appear flat instead of unavailable |
+| A stock split is recorded inside the period | Stored closes keep their old basis while new closes after the split may or may not be restated, depending on the provider, so the ratio cannot be applied safely |
+
+> [!NOTE]
+> The benchmark overlay is coming in a follow-up release. The calculation engine described here is already in place. Until a split-recording workflow is complete, a benchmark that undergoes a split may appear to move by the split ratio instead of showing as unavailable.
+
 ## Portfolio returns: time-weighted vs. money-weighted
 
 Sure tracks two different return figures for your investments, because no single number answers every question about performance.
