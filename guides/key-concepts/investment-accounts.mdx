@@ -615,6 +615,67 @@ This conversion is not available for wallet-type crypto accounts. Only exchange 
 
 Excluded transactions cannot be converted, including originals excluded by an earlier conversion. Re-including the original removes that exclusion, so avoid converting it again and creating a duplicate trade.
 
+## Allocation targets and rebalance planning
+
+<Note>
+Allocation targets and rebalance planning are preview features. Enable them under **Settings → Preferences → Preview features**.
+</Note>
+
+The allocation targets section of your portfolio page shows how far each asset class sits from your target mix, and lets you generate a rebalance plan that works out what to buy and sell to get there.
+
+### Setting allocation targets
+
+Targets are stored per user and cover the whole portfolio, including accounts shared with you that are included in your finances.
+
+To set or update your targets:
+
+1. Go to **Portfolio** in the left sidebar.
+2. Scroll to the **Allocation targets** section.
+3. Click **Set targets** (or **Edit targets** if targets are already saved).
+4. Choose a preset — **Balanced** (60% equity / 40% fixed income) or **Growth** (80% equity / 20% fixed income) — or enter weights for each asset class manually.
+5. Set a **tolerance band** in percentage points. Any class within this many points of its target is shown as on track. The default is 5 percentage points.
+6. Click **Save**. Weights must sum to 100%.
+
+The targets table shows each asset class with its target weight, actual weight, and the gap between them in percentage points and in your portfolio's currency. A pill label — on target, over, or under — reflects whether the class falls within the band.
+
+If any holding uses a currency for which no exchange rate is available, the section shows a warning and the rebalance plan is not offered until the missing rate is added under **Settings → Exchange rates**.
+
+Unclassified holdings — those with no asset class set on their security — are shown in a note below the table but are never included in target calculations or rebalance rows. You can classify securities in their detail view.
+
+### Planning a rebalance
+
+Once targets are set and all rates are present, a **Plan a rebalance** link appears below the targets table. Clicking it loads the plan in place.
+
+The plan asks for two inputs:
+
+- **New cash** — the amount of additional money you are adding to the portfolio (leave at 0 to rebalance from existing holdings only).
+- **Strategy** — choose between **Buy and sell** (spends cash first, then sells whatever is still over-weight to fund what is under-weight) or **Buy only** (spends new cash without selling anything).
+
+For each asset class the plan lists one of four actions:
+
+| Action | Meaning |
+| --- | --- |
+| **Buy** | Purchase securities in this class |
+| **Sell** | Sell securities in this class |
+| **Use cash** | Deploy liquidity already held in the portfolio |
+| **Keep as cash** | Leave liquidity in the portfolio rather than investing it |
+
+The plan covers the whole portfolio regardless of any account filter applied to the rest of the page. It leaves unclassified holdings alone. The plan stays open when a background sync refreshes the page.
+
+When the portfolio is already at its targets, or when a buy-only plan has no new cash to invest, the plan explains why there are no rows rather than showing an empty table.
+
+**Switching strategy** keeps the cash amount you have typed. **Updating the cash amount** keeps the strategy you have selected.
+
+You can copy the full plan as plain text using the **Copy** button.
+
+### How the buy-and-sell amounts are calculated
+
+The plan works in whole units of your portfolio currency (for example, cents for USD). It never sells more of a class than is currently held, and rounds down rather than up so a row never overshoots.
+
+Amounts are apportioned proportionally, with any leftover units distributed to the classes whose rounding remainder was largest. Ties go to the class holding more, so a portfolio already as close as whole units allow is not told to trade one.
+
+The plan reconciles exactly: everything bought equals new cash plus everything deployed from existing liquidity plus everything sold.
+
 ## Adding Investment Accounts
 
 1. Click **+ Add Account** on your dashboard
