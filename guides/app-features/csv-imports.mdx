@@ -223,9 +223,21 @@ QIF files support several date styles including:
 - `DD-MM-YYYY` (dash-separated)
 - `DD MMM YYYY` (e.g. `26 Jan 2026`, Amex-style)
 
+Quicken also exports dates with an apostrophe before a two-digit year, for example `12/15'27`. Sure reads these as 20xx when the resulting year is no more than 50 years ahead of today, and as 19xx otherwise — so `'27` becomes 2027 and `'97` remains 1997. Years written without an apostrophe are unaffected.
+
 ### Investment transactions
 
-QIF `!Type:Invst` sections are imported as investment activity. Trade actions (Buy, Sell, Cover, ShtSell, ReinvDiv) create Trade records. Non-trade actions (Div, IntInc, CGLong, CGShort, XIn, XOut, MiscInc, MiscExp) create Transaction records with appropriate labels.
+QIF `!Type:Invst` sections are imported as investment activity.
+
+**Trade actions** (Buy, Sell, Cover, CvrShrt, ShtSell, ReinvDiv) create Trade records.
+
+**Transaction actions** (Div, IntInc, CGLong, CGMid, CGShort, XIn, XOut, MiscInc, MiscExp, Cash, ContribX, RtrnCap, MargInt, WithdrwX, and their X-variants) create Transaction records with appropriate labels.
+
+**Actions ending in X** (BuyX, SellX, MiscIncX, DivX, IntIncX, CGLongX, CGMidX, CGShortX, RtrnCapX, MiscExpX, MargIntX, CvrShrtX, ShtSellX) are imported as two entries in the same account: the action itself plus a cash transfer to or from the linked account. The transfer uses the `$` amount field, or the total amount if `$` is absent. When both accounts appear in the same QIF file, Sure matches the two sides as a single transfer. Nothing is counted twice.
+
+**Inflow vs. outflow**: Cash, ContribX, CGMid, CGShort, CGLong, RtrnCap, Div, IntInc, MiscInc, and XIn entries count as money coming in. A negative Cash amount counts as money going out. MiscExp, MargInt, WithdrwX, and XOut entries count as money going out.
+
+**Future-dated entries**: entries dated after today are skipped during import. The Select step shows how many entries were left out. If you change the date format on that step and future-dated entries remain, the page reloads to show the updated count before you continue.
 
 Securities are resolved by matching the QIF security name to the ticker defined in the file's `!Type:Security` sections.
 
