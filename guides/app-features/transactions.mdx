@@ -435,6 +435,19 @@ Rules run automatically during account syncs. You can also apply rules manually 
 
 When you re-apply a single rule, Sure first runs all active rules above it in order before applying the selected rule. This means the result matches what the rule would produce during a full run — for example, a rename applied by a higher rule is visible to a categorization rule below it.
 
+### Rule health
+
+The Rule health page (**Settings → Rules → Rule health**) scans your rules for common problems. It counts matches only in accounts you can see. Rules are grouped into the following sections:
+
+- **Duplicates** — rules that have the same conditions, start date, and actions. They produce the same result, so the extras can be removed.
+- **Conflicts** — rules that share the same conditions but set the same field to different values. The higher rule wins in most cases; the report names the winner or explains why no rule currently wins.
+- **Shadowed** — active rules that match transactions but change nothing, because an earlier rule already claimed every field they would set, or stops processing before they run.
+- **Overlaps** — active rules (excluding duplicates, conflicts, and shadowed rules) where both a rule and a rule above it set the same field, and the two rules share transactions or name the same or contained text in their conditions. An overlap entry shows the rule, the earlier rule that runs first, the fields they compete on, and how many of the later rule's matches are also matched by the earlier one. When the two rules name the same or contained text in their conditions, the report notes that their conditions may overlap even if no current transactions match both.
+- **Match nothing today** — active rules that match no transactions in accounts you can see. The rule may still activate on future transactions.
+- **Couldn't be checked** — rules whose matches could not be read, for example because a regex pattern timed out.
+
+Pairs already reported as duplicates or conflicts are not listed again as overlaps. Shadowed and failed rules are also excluded from the overlaps check.
+
 ## Transaction splits API
 
 The API exposes a nested resource for managing transaction splits programmatically:
