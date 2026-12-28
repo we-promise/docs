@@ -2,6 +2,23 @@
 title: "Troubleshooting"
 ---
 
+## Logo uploaded during account creation is not saved
+
+If you upload a logo while creating a new account and the account shows initials instead of your image afterward, the file was not stored. The attachment record existed but the file was dropped before it could be written.
+
+<AccordionGroup>
+  <Accordion title="What caused this issue?">
+    Creating an account runs inside a database transaction. At the end of that transaction, Sure scheduled a background sync that reloaded the account with a row lock. Because the transaction had not committed yet, the reload returned a copy of the account without the pending upload attached, so Active Storage had nothing to store when the transaction finally committed.
+  </Accordion>
+
+  <Accordion title="How was it fixed?">
+    The sync is now scheduled on a separately loaded copy of the account after the transaction commits, so the instance holding the uploaded file is never reloaded. The account, its opening balance, and the first sync still save together or not at all.
+
+    Upgrade to a build containing [Sure PR #6906](https://github.com/we-promise/sure/pull/6906). No configuration change is required.
+
+    Logos lost before this fix cannot be recovered automatically. Open the account, edit it, and upload the logo again.
+  </Accordion>
+</AccordionGroup>
 
 ## Sparklines not visible in the account sidebar
 
