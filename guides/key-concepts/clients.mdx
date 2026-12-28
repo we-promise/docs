@@ -11,7 +11,7 @@ Sure is centered on a Rails server. Every client connects to that server and use
 | --- | --- | --- | --- |
 | Web app | Full everyday use, administration, and self-hosted access from any modern browser | Primary client | Run the Rails app and visit the server URL |
 | macOS desktop app | People who want Sure in a native Mac window with system app chrome and deep-link handling | Native shell around the web app | See the desktop README in the repository |
-| Mobile app | Basic mobile access on iOS and Android, currently focused on login and account balances | Flutter companion app | See the mobile README in the repository |
+| Mobile app | iOS and Android access to transactions, accounts, budgets, and other core features | Flutter companion app | See the mobile README in the repository |
 | LLM agents and assistants | Claude Desktop, GPT agents, local agents, or custom tools that need structured access to Sure data | MCP endpoint for external AI clients | See [MCP server](/development/mcp) |
 | Custom API clients | Scripts, services, importer experiments, dashboards, or other integrations | HTTP API | See the [API reference](/api-reference/accounts/list-accounts) |
 
@@ -45,7 +45,7 @@ The app supports servers hosted under a sub-path. If your self-hosted instance i
 
 ## Mobile app
 
-The mobile app is a Flutter companion app for iOS and Android. It connects to a Sure server through the API and currently focuses on core mobile flows such as authentication and viewing account balances. The app is available in English and Swedish, selected automatically based on the device locale.
+The mobile app is a Flutter companion app for iOS and Android. It connects to a Sure server through the API and supports core flows including authentication, accounts, transactions, and budgets. The app is available in English, French, and Swedish, selected automatically based on the device locale.
 
 Use it when someone needs phone access and the feature set they need is available in the mobile client. For the full application surface, use the web app.
 
