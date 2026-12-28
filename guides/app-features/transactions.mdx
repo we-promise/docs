@@ -294,6 +294,19 @@ If a source category has subcategories and the target is a parent category, Sure
 
 Rules let you automatically apply categories, merchants, tags, and other attributes to transactions that match a set of conditions. You can create and manage rules from **Settings → Rules**.
 
+### Similar rule warning
+
+When you create or edit a rule, Sure checks whether any of your existing rules are similar to the one you are saving. A rule is considered similar if it repeats the same conditions, shares the same conditions, or names the same or contained text and sets a field the new rule also sets.
+
+If similar rules are found, Sure shows a warning before saving. The warning lists each similar rule by name and position, along with:
+
+- How many transactions both rules match in accounts you can see (shown only for active rules when the new rule would run).
+- Whether the existing rule runs before the new one and would win on any shared matches because it has **Stop processing** enabled or sets a competing field.
+
+You can cancel and revise your rule, or select **Save anyway** to proceed. Your edits, any removed groups, and any unavailable selections are preserved when you confirm the save.
+
+This check only runs from the rule form. Rules created by the assistant, Quick Categorize, or imports are not checked.
+
 ### Condition types
 
 If a rule was created on an older version of Sure and includes a condition type that no longer exists, that condition shows an "Unsupported" label in the rule editor. The condition matches no transactions while in that state. You can delete the unsupported condition and replace it with a supported one to restore the rule's behavior.
