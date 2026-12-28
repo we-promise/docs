@@ -30,6 +30,12 @@ API access requires a Redbark Developer or Professional plan. It is not availabl
 3. In Sure, go to **Settings > Providers**, find the **Redbark** panel, and paste the key
 4. Link each bank account to an existing Sure account or create a new one from it
 
+### API key scopes
+
+Sure uses two scopes to read your data: `data:read` and `connections:read`. When you create a new API key in Redbark, make sure both scopes are enabled. Legacy keys that predate Redbark's scope system already hold all read scopes and work without changes.
+
+If Sure reports a missing scope error, go to **Settings > API Keys** in Redbark, create a new key with both scopes, and update it in the Sure provider panel.
+
 ## Features
 
 ### Account syncing
