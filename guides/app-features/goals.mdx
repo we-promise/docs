@@ -58,6 +58,24 @@ The contribution figure uses goal-linked depository accounts in the family’s p
 
 **Goals on track** shows how many active, deadline-bearing goals are saving at or above their required monthly pace, out of the total being tracked. Maintained goals, goals without a deadline, paused goals, and goals already reached are not counted in either the numerator or denominator.
 
+## Projection chart
+
+The goal detail page shows a projection chart with three lines:
+
+- **Saved** — your historical balance in the linked accounts, scaled to this goal's earmark
+- **Required** — the straight line from today's balance to the target amount by the deadline, calculated in 30-day months to match the monthly figure shown in the card
+- **Projected** — where your balance is headed at the current pace
+
+The chart draws dates in UTC so a daylight-saving transition cannot shift a data point by one day.
+
+### Milestone markers
+
+For one-off goals that have a measurable pace, the chart shows projected milestone markers at **25%**, **50%**, and **75%** of the target amount. Each marker shows the month and year the balance is expected to reach that level at the current pace. If a milestone is already reached, it is marked as such without a projected date. Milestones are not shown when the goal is paused, archived, completed, or maintained, or when the pace cannot be measured.
+
+### On-track color
+
+The projection line draws green when the projected end balance meets or exceeds the target amount (the goal is on track), and yellow when it falls short. A pace that lands exactly on the target is counted as on track and draws green.
+
 ## Tracking progress
 
 Each goal card shows:
