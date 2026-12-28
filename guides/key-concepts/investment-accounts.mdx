@@ -366,6 +366,31 @@ When creating a dividend or interest transaction:
 
 Some providers import dividend and interest income as labeled transactions rather than as qty:0 trades. Sure counts both forms in your investment totals, so the figures on your investment summary are accurate regardless of how your provider delivers the data.
 
+## Viewing income by security
+
+The Income section of the portfolio page breaks down dividends and interest by the security that paid them. Each security appears as a row in the table. Opening a row shows the individual payments that make up its total.
+
+### Year-over-year comparison
+
+When you open a security's income row, Sure displays both the last 12 months and the 12 months before that, so you can see at a glance whether a security paid more or less than a year earlier:
+
+> Recorded: $386.40 in the last 12 months, $243.60 in the 12 months before.
+
+Both figures follow the page's date, not the period picker. No percentage is shown because buying more of a security raises both amounts the same way a higher dividend rate would, and a percentage could be misread as a yield change.
+
+**When the comparison is hidden**
+
+Sure omits the prior-year figure when either year is known to be incomplete:
+
+- An exchange rate is missing for any payment in either year.
+- A dividend in either year does not name a security.
+- An account that received the dividend, or that holds the security now, is closed, or has no records reaching as far back as the first day of the earlier year. An opening balance is not counted as a record.
+- The security paid nothing net in the earlier year (payments were entirely reversed).
+
+The earlier year is only calculated when at least one account has records old enough to cover it. When those conditions are not met, only the last 12 months are shown.
+
+The amounts are labeled "Recorded" rather than "Paid" because even long-running accounts can have gaps — from a provider that stopped syncing, shares moved between brokers, or manually entered old trades.
+
 ## Trade Fees
 
 All trades support an optional **fee** field to track transaction costs like brokerage commissions, exchange fees, or other trading expenses.
