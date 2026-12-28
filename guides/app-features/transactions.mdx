@@ -458,8 +458,42 @@ When a transaction has been applied to one or more bill occurrences, an **Applie
 
 Due dates in this section are displayed in your configured language. To change the language, go to **Settings → Preferences → Language**.
 
+## Mobile app
+
+The Sure mobile app (iOS and Android) supports reviewing and editing transactions from the Recent transactions screen.
+
+### Recent transactions on mobile
+
+Recent transactions shows the latest activity across all your accounts in a single list. Each row includes:
+
+- Transaction name and account name
+- Amount (with sign flipped for asset and liability accounts to match accounting conventions)
+- Category pill — right-aligned above the amount, capped at a quarter of the screen width so long labels do not squeeze the transaction name
+- Merchant and tag chips
+- Notes line (when present)
+- Sync status badge
+
+Rows for excluded transactions are shown in a dimmed style, matching the web list.
+
+**Editing a transaction** — tap a synced transaction row, or its pencil icon, to open the transaction editor. After saving, the list updates immediately. Pending and failed transactions remain read-only and cannot be opened for editing.
+
+**Display limit** — the list defaults to 20 rows. Tap the filter icon in the top bar to switch between 10, 20, 50, or 100 rows. Pull down to refresh the list.
+
+**Category fallback labels** — when a transaction has no category assigned, the mobile app shows the same fallback pill the web list shows:
+
+| Label | When it appears |
+|---|---|
+| Payment | Matched transfer into a liability account (for example, a credit card payment) |
+| Transfer | Other matched transfers between accounts |
+| Uncategorized | All other transactions, including unmatched transfer legs and transactions eligible for categorization (loan payments, investment contributions) |
+
+The fallback pill is shown in a muted style. Split parent transactions do not receive a fallback pill because their child entries carry individual categories.
+
+Fallback labels are available in English, French, and Swedish.
+
 ## Related pages
 
 - [Budgets](/guides/app-features/budgets)
 - [CSV imports](/guides/app-features/csv-imports)
 - [Recurring transactions](/features/recurring-transactions)
+- [Sure clients](/guides/key-concepts/clients)
