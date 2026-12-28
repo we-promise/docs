@@ -35,6 +35,17 @@ For goals backed by **investment accounts**, Sure defaults to the **contribution
 6. Optionally add a color, icon, and notes. If you skip the color, Sure assigns a default color automatically. The progress ring on the goal card and the goal's avatar both use the same color, so they always match.
 7. Save.
 
+### Assumed annual return
+
+When creating or editing a one-off goal that uses the balance progress basis, you can enter an **Expected annual return** percentage. This tells Sure to model the goal's projection as a compound-growth curve instead of a straight line.
+
+- The return is compounded monthly.
+- It applies only to one-off goals with a target date and the balance progress basis. The field is ignored if you are tracking contributions only or if no target date is set.
+- Leave the field blank for cash savings accounts where no return is expected.
+- If a linked account's balance trend already includes market growth (because the account is measured from its balance), entering a return here would double-count that growth. The form warns you when this applies.
+
+When an assumed return is set, the projected completion date, the monthly savings required, and the progress milestone dates all use the curve calculation rather than a straight line.
+
 ### Emergency fund targets
 
 When creating a maintained goal you can set the target balance as a **fixed amount** or as **N months of expenses**. With the months-of-expenses mode, Sure derives the target balance from your family's median monthly spend at the moment you save the goal, then recalculates it automatically on the first of each month so the target balance stays meaningful as your spending changes.
@@ -111,6 +122,15 @@ Sure records the spend and adjusts the goal's earmark on the linked account so t
 - For goals linked to a **whole account** (no fixed amount set), the whole-account link is converted to a fixed earmark equal to what the goal still needs to reach its target, capped by what the account currently backs. This prevents the consumed amount from being counted twice when the account balance catches up after the transaction syncs.
 
 If the amount you enter exceeds what the account currently backs for this goal, the spend is refused.
+
+## Progress milestones
+
+For active one-off goals with a measurable pace, Sure dates three milestone marks along the way to the target: the 25%, 50%, and 75% points. Each mark is dated by the first day the projection is expected to reach it.
+
+- When a goal has an assumed annual return set, the milestone dates follow the same compound-growth curve the projection uses. Without an assumed return, the dates are calculated on a straight line from the current pace.
+- A mark that has already been passed shows as reached.
+- A mark is left undated when the pace is not measurable, the projection never reaches it (for example, when losses outweigh new contributions), the goal is paused, archived, or completed, or the date would fall after the target date.
+- For goals without a target date, a mark is left undated when it is more than 50 years away.
 
 ## Goal states
 
