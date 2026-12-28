@@ -1,0 +1,125 @@
+---
+title: Retirement planner
+description: Plan your path to financial independence with Sure's year-by-year retirement planner
+---
+
+The retirement planner helps you project how your portfolio will grow over time, estimate when you can retire, and stress-test your plan with Monte Carlo simulations. It is personal to each user — the plan is built from the accounts and transactions visible to you, not shared across your family.
+
+<Note>
+The retirement planner is a preview feature. The calculations and interface may change in future releases.
+</Note>
+
+## Opening the planner
+
+Navigate to **Retirement plan** in the left sidebar. If you have not saved any settings yet, the planner uses default values so you can explore the tool immediately. Save your own settings to tailor the projections to your situation.
+
+## Plan settings
+
+Click **Settings** (top right of the planner page) to open the settings form. The fields are:
+
+**Retirement mode**
+
+- **In specified date** (traditional) — you name a retirement year and the planner shows whether your portfolio lasts to your end age.
+- **As soon as savings allow** (FIRE) — the planner finds the earliest year your portfolio can sustain your spending through your end age. It tells you that year and your age at retirement.
+
+**Core inputs**
+
+| Setting | What it does |
+| --- | --- |
+| Birth year | Required for the year-by-year table and milestone ages. |
+| Retirement date | The year you plan to retire (traditional mode only). |
+| Plan through age | The age the planner projects to. Must be between 50 and 120. |
+| Safe withdrawal rate | The share of your portfolio you plan to spend each year in retirement. 4% is a common starting point. This rate determines your FI number. |
+| Expected annual return | Your portfolio's expected compound annual return before inflation and taxes. |
+| Inflation rate | The annual inflation rate used to convert future values to today's money. |
+| Savings rate | The fraction of your income you save each year before retirement. Leave blank to let Sure derive it from your tracked income and expenses over the last 12 full months. |
+| Return volatility | How much your annual return typically varies from the expected rate. Used by the Monte Carlo simulation. 12% is a typical figure for a balanced portfolio; an all-equity portfolio is higher. |
+| Desired success probability | The minimum Monte Carlo success rate you want to achieve. The planner uses this to find the earliest confident retirement year. |
+| Funding accounts | The accounts the planner draws balances from. Leave blank to include all cash, investment, and crypto accounts. |
+
+After saving, the planner recalculates and shows an updated projection.
+
+## Financial independence number
+
+The FI number is the portfolio size at which your safe withdrawal rate covers your living costs indefinitely. Sure calculates it from your median monthly spending over the last 12 full months, excluding loan payments and investment contributions (which stop at retirement). The formula is:
+
+**FI number = annual living costs ÷ safe withdrawal rate**
+
+The summary card at the top of the page shows:
+
+- Your FI number
+- Your current portfolio value (cash, investments, and crypto)
+- Progress as a percentage of the FI number
+- Your savings rate and the income it is calculated from (or derived from, if you left the savings rate blank)
+
+## Year-by-year plan
+
+The planner table shows one row per calendar year from the current year to your end age. Each row includes:
+
+| Column | Description |
+| --- | --- |
+| Year | Calendar year |
+| Age | Your age that year |
+| Contributions | Money added to the portfolio (savings from income, before retirement) |
+| Withdrawals | Money taken from the portfolio (spending, after retirement) |
+| Growth | Investment return for the year |
+| End value | Portfolio value at end of year |
+| In today's money | End value adjusted for inflation to today's purchasing power |
+
+The chart above the table plots portfolio value at year end in today's money, so you can see the real trajectory at a glance. A year where the portfolio is projected to run out is highlighted.
+
+The planner also shows an outcome sentence: when the money lasts to your end age, when it runs out and at what age, or (in FIRE mode) the earliest retirement year.
+
+## Milestones
+
+The milestones panel shows key points along your path to financial independence, in today's money:
+
+| Milestone | Meaning |
+| --- | --- |
+| 25% of target | Portfolio reaches one quarter of your FI number |
+| 50% of target | Portfolio reaches half your FI number |
+| 75% of target | Portfolio reaches three quarters of your FI number |
+| Financial independence | Portfolio reaches your full FI number |
+| Coast FI | Portfolio is large enough to reach your FI number by retirement with no further contributions |
+
+Each milestone shows the year it is reached and your age at that point, or "Beyond plan" if it falls outside your planning horizon.
+
+## Expenses and income streams
+
+The **Expenses and income** section lets you add named streams that the year-by-year plan uses after retirement. Each stream has:
+
+- **Type** — Expense, Income (such as a pension), or One-off amount
+- **Name** — a label for the stream
+- **Annual amount** — the yearly figure in your family currency
+- **Start year** — when the stream begins (defaults to the current year)
+- **End year** — when the stream ends (defaults to the end of the plan; leave blank for a one-off)
+- **Inflation-adjusted** — whether the amount grows with inflation each year. Disable this for fixed amounts like a loan payment.
+
+When you first save your settings, Sure seeds a living costs stream from your median monthly expenses.
+
+<Note>
+Streams affect the year-by-year projection but do not change your FI number. The FI number is always based on your last 12 months of tracked spending.
+</Note>
+
+To add a stream, click **Add** in the Expenses and income card. To edit or delete an existing stream, use the menu on its row.
+
+## Monte Carlo simulation
+
+The Monte Carlo section runs thousands of scenarios with varying annual returns to show the probability that your portfolio lasts to your end age. It loads lazily after the main page so it does not slow down the initial view.
+
+The results include:
+
+- **Success rate** — the share of scenarios in which the money lasts. Calculated at your chosen retirement year.
+- **Stress-tested rate** — the same scenarios, but with the worst-return years moved to the start of retirement (sequence-of-returns risk).
+- **Earliest confident year** — the earliest retirement year where the Monte Carlo success rate meets your desired probability target.
+- **Heatmap** — success rates across a grid of expected return and savings rate combinations, so you can see how sensitive the plan is to those two inputs.
+
+The simulation assumes annual returns vary around the expected rate with the volatility you set, independently from year to year, and does not account for taxes.
+
+## Currency notes
+
+If any of your accounts or streams use a currency for which Sure does not have today's exchange rate, those items are excluded from the plan. A warning appears at the top of the page identifying how many accounts or streams were left out. Add exchange rates or switch accounts to your family currency to include them.
+
+## Localization
+
+The retirement planner is fully translated into Russian. When Sure is set to Russian, all labels, settings, table headings, and Monte Carlo results display in Russian, including currency warning messages with correct Russian plural forms.
