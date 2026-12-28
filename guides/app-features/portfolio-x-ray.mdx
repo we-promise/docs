@@ -1,0 +1,77 @@
+---
+title: "Portfolio X-ray"
+description: "Run automatic checks on your portfolio allocation and see where it falls outside your limits."
+keywords: ["portfolio", "x-ray", "checks", "allocation", "emergency fund", "diversification"]
+---
+
+# Portfolio X-ray
+
+The X-ray section of the portfolio page runs a set of automatic checks against your whole portfolio and shows whether each one passes or fails. The checks compare your holdings against common allocation limits and are not financial advice.
+
+## Viewing the results
+
+The X-ray section appears on your portfolio page. Each row shows a check name and a **Pass**, **Fail**, or **Not enough data** status.
+
+A **Not enough data** result means Sure could not compute the check — for example, because exchange rate data is missing or no eligible emergency fund goal exists. The result detail explains the specific reason.
+
+## Customising the checks
+
+Select **Change checks** in the X-ray section to open the settings dialog. From there you can:
+
+- Toggle individual checks on or off.
+- Change the numeric limits for each check.
+- Choose which reserve goal the emergency fund check uses.
+
+Your settings are saved to your user account, so they apply across all your devices but do not affect other members of your family.
+
+Select **Save checks** to apply your changes. If a limit is not a number between 0 and 100, or a minimum is set above its maximum, the form is not saved and the invalid values remain in the fields so you can correct them.
+
+## Available checks
+
+### Largest account
+
+Fails when any single investment account holds more than a set share of your total portfolio value. The default limit is **50 %**.
+
+You can change the **Limit (%)** field to a value between 0 and 100.
+
+### Mix of asset classes
+
+Fails when your equity or fixed income allocation sits outside a target range. The defaults are:
+
+| Asset class | Minimum | Maximum |
+| ----------- | ------- | ------- |
+| Equity | 40 % | 80 % |
+| Fixed income | 0 % | 50 % |
+
+You can change each boundary independently. The check returns **Not enough data** when any non-cash holding has no asset class, because the unclassified amount would make the measured share unreliable.
+
+### Currencies
+
+Checks that your main currency makes up at least a minimum share of your portfolio, and that no single foreign currency exceeds its own limit. The check runs across all investment account holdings.
+
+### Cash
+
+Fails when cash — account cash and securities classified as liquidity — is below a minimum share of your portfolio. The default minimum is **5 %**.
+
+The check returns **Not enough data** when any non-cash holding is unclassified, because an unclassified money-market fund could be cash.
+
+### Emergency fund
+
+Checks that a designated reserve goal is fully funded.
+
+By default Sure looks for a single reserve goal set to track months of expenses. If your family has more than one such goal, the check cannot pick between them and reports **Not enough data**. Use the settings dialog to choose a specific goal.
+
+**Choosing a goal**
+
+Open **Change checks**, find the **Emergency fund** section, and select a goal from the list. The list shows active reserve goals for your family. Select **Choose automatically** to clear the choice and return to the default behaviour.
+
+If you have no reserve goals, the dialog says so and the choice is unavailable.
+
+**Not enough data**
+
+The check reports **Not enough data** when:
+
+- No reserve goal can be identified (no goal set, or more than one and none chosen).
+- A chosen goal holds money in a currency with no exchange rate, so its balance cannot be compared with its target.
+
+In each case the result detail names the goal when one is involved, so you can identify which one to fix.
