@@ -1133,6 +1133,7 @@ The official image ships with the memory tuning that makes 512 MB viable, so no 
 - **jemalloc** preloaded to reduce memory fragmentation
 - **YJIT** (Ruby's JIT) enabled
 - **Puma constrained to 1 worker × 3 threads** (`WEB_CONCURRENCY=1`, `RAILS_MAX_THREADS=3`)
+- **Optional integration gems loaded on demand** — Stripe, Plaid, Anthropic, OpenAI, Octokit, and pdf-reader are not required at startup. Each library is loaded the first time a request or background job uses it, reducing startup RSS by roughly 72 MiB for the Rails process and 60 MiB for Sidekiq. No configuration is required for this behavior.
 
 If you run your own process supervisor instead of the official image, set those same values.
 
