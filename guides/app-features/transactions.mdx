@@ -39,6 +39,22 @@ When you merge a pending duplicate into its posted counterpart, Sure carries ove
 - **Tags**: any tags on the pending transaction that the posted transaction does not already have are added to the posted transaction.
 - **Notes**: if only the pending transaction has notes, those notes are copied to the posted transaction. If the posted transaction already has notes, the pending notes are appended after a blank line, unless the same complete paragraphs already appear consecutively in the posted notes. A partial text match does not count as a duplicate.
 
+## Transactions on mobile
+
+The mobile app shows transactions in two places: a **Recent transactions** list that spans all accounts, and per-account transaction lists. Both lists display the same information — category pill, merchant name, tag chips, notes, and a dimmed style for excluded rows.
+
+**Editing from Recent transactions.** Tap any synced transaction row, or its pencil button, to open the Edit Transaction screen. After saving, the list updates immediately to reflect your changes. Pending and failed rows are not editable from the list.
+
+**Category labels.** When a transaction has no category, the mobile app shows a muted fallback label consistent with the web app:
+
+- **Uncategorized** — regular transactions and transfer legs that you can categorize (such as loan payments and investment contributions with no category assigned)
+- **Payment** — a matched transfer into a liability account (for example, a credit card payment)
+- **Transfer** — any other matched transfer between accounts
+
+Split parent transactions do not show a fallback label.
+
+**Category pill placement.** The category pill sits right-aligned above the amount. Long category names are truncated inside the pill so the merchant name is never cut off.
+
 ## Add a manual transaction
 
 To add a transaction that was not imported from a provider, select **Add transaction** from the Transactions screen. Fill in the date, amount, account, and any other details, then save.
