@@ -73,6 +73,8 @@ You can also pin the random seed to reproduce the same dataset across runs:
 SEED=12345 rake demo_data:default
 ```
 
+The demo budget includes an expected income figure derived from the average of the last three full months of categorized income transactions, rounded to the nearest $25. This keeps the budget page's income row populated with a realistic target. Families whose currency is not USD do not receive a computed expected income, since the sample budget is in USD and the actual income would be in a different currency.
+
 <Note>
 Demo data is only available when running Sure in development mode, not in production or self-hosted deployments.
 </Note>
