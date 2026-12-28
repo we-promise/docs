@@ -493,6 +493,43 @@ Excluded entries, pending transactions, and valuation entries do not count in an
 
 Setting the correct activity label on an entry is the primary way you control how it affects your portfolio return figures. An unlabeled deposit transaction with no in-scope transfer counterpart is classified as an external inflow and excluded from the investment return; a dividend labelled as a contribution would be counted as a cash flow in rather than as income. Use the activity label selector in the entry detail view to correct misclassified entries.
 
+## What moved the value
+
+The portfolio page includes a "What moved the value" section after the performance section. It breaks the period's change in portfolio value into the drivers that caused it, displayed as a table: the opening value, each driver as a signed amount, and the closing value.
+
+### Drivers
+
+| Driver | What it covers |
+| --- | --- |
+| **Opening value** | Portfolio value at the start of the period |
+| **Contributions and withdrawals** | Net external cash flows — deposits and transfers in, less withdrawals |
+| **Accounts added or removed** | Value that entered the scope when an account was added, or left it when one was removed |
+| **Dividends and interest** | Income thrown off by the holdings |
+| **Fees** | Account fees and commissions; shown as a negative (cost) |
+| **Market movement** | Price changes on trade-tracked accounts |
+| **Revaluations** | Valuation and reconciliation movement; for valuation-tracked accounts this carries the entire market move |
+| **Currency movement** | Measured per day from the exchange-rate change, not inferred as a residual |
+| **Unexplained** | Any gap the named drivers do not account for; shown with a warning when it exceeds the currency's tolerance |
+| **Closing value** | Portfolio value at the end of the period |
+
+Rows with a zero amount are hidden. Income, fees, market movement, revaluations, and currency movement are coloured by direction (green for positive, red for negative). Contributions, withdrawals, and accounts added or removed stay neutral.
+
+### Coloring and signs
+
+Fees are always shown as a negative number — they reduce the portfolio's value. All other coloured drivers use the amount's sign: a positive currency movement is green, a negative one is red.
+
+### Warnings and incomplete figures
+
+The section can display up to three notices:
+
+- **"Some accounts have no record of the money paid into or taken out of them"** — when an account's deposits and withdrawals are not on record, that money shows up under Revaluations instead of Contributions and withdrawals. The row is kept neutral and the section explains why.
+- **"Some of these amounts may be incomplete"** — shown when an exchange rate was missing for part of the period (amounts in that currency may be left out or converted at the wrong rate) or when units were transferred with no price to value them (their value is counted as market movement rather than being attributed to the correct driver).
+- **"These figures do not reconcile"** — when the named components do not add up to the actual change in value, the unexplained gap is shown as its own row and an alert explains that the gap is measured rather than assumed. This alert appears only when the gap exceeds the currency's tolerance (one minor unit for currencies like JPY and KRW; one cent for all others).
+
+### When the section is hidden
+
+The section is hidden when nothing moved the value during the period. Like the other portfolio sections, it follows the account filter, can be reordered on the page, and can be collapsed.
+
 ## Portfolio returns: time-weighted vs. money-weighted
 
 Sure tracks two different return figures for your investments, because no single number answers every question about performance.
