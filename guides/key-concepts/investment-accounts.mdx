@@ -530,6 +530,35 @@ A cash flow series that changes sign more than once can have two rates that both
 > [!NOTE]
 > The money-weighted return display in the UI is coming in a follow-up release. The calculation engine described here is already in place.
 
+## Income section on the portfolio page
+
+The portfolio page shows an **Income** section after realised gains. It covers dividends and interest paid in the selected period and the trailing twelve months, grouped by security.
+
+### What the section shows
+
+- **Period total** — dividends and interest received in the selected period.
+- **Trailing 12 months** — the total for the twelve months ending on the selected date, regardless of which period is picked.
+- **Cash received / Reinvested** — when some income was reinvested, the section splits the period total into cash received and the amount reinvested. This split is hidden when a reinvestment spent more than the income found for it, because the cash figure could then include the difference.
+- **Income by security** — a table of each security that paid, with a row for income recorded without a security (marked "Not tied to a security") and a total row. The table adds up to the period total.
+- **Fees** — fees charged against the same scope, shown beside income rather than netted into it. When the period has an average value, the fee ratio (fees as a share of average value, not annualised) appears next to the fee total.
+- **Reversals** — a month of net reversals is drawn on the second bar of the monthly chart. A payout and its reversal in the same period are listed rather than read as nothing paid.
+
+### When the period has no income
+
+The section stays visible with a "No dividends or interest were paid in this period" message. The trailing-twelve-month figure still appears, because a short period with no income says nothing about the full year.
+
+### Difference from the overview Income card
+
+The portfolio page income total can differ from the **Income** card on the overview. The card leaves out entries you excluded and accounts you closed, counts the cash accounts behind your brokers, and may use a different day's exchange rate. When the two figures are different, the income section explains why, showing the card's amount and the reason. The note is hidden when the figures match.
+
+### Missing exchange rates
+
+If an exchange rate to your family currency was missing on some days in the period, the section shows a warning. Income and fees in that currency may be left out of the figures or counted without conversion, so the totals may be understated.
+
+### Account filter
+
+The income section follows the account filter at the top of the portfolio page. It covers only accounts included in the current view.
+
 ## Understanding Gains and Losses
 
 Sure helps you track two types of gains:
