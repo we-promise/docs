@@ -406,6 +406,20 @@ If you edit the rule and change its match criteria — adding or removing a cond
 
 Editing any other part of the rule (name, action values, stop-processing toggle) does not reset the baseline.
 
+### Similar rule warning
+
+When you create or edit a rule, Sure checks whether a similar rule already exists before saving. If another rule shares the same or overlapping conditions or sets the same fields, a warning appears in the form listing the similar rules.
+
+For each similar rule, the warning shows:
+
+- The rule's name and position in the run order
+- How many transactions both rules match in accounts you can see
+- Whether the existing rule runs before the new one and would win on those shared matches
+
+You can select **Cancel** to go back and adjust your rule, or **Save anyway** to save it as written. Choosing **Save anyway** preserves your edits, any removed groups, and any conditions or actions that are unavailable for your current account access.
+
+The check runs only when you submit a create or update form that includes condition or action changes. Saving only the **Active** toggle or **Apply immediately** flag does not trigger it.
+
 ### Rule order
 
 Rules run from top to bottom in the order shown on **Settings → Rules**. You can drag any rule by its handle to change its position in the list. The order matters when two rules target the same field on the same transaction: the higher rule wins and the lower rule leaves that field alone. Tags are an exception — every matching rule adds its tags rather than the first one winning.
