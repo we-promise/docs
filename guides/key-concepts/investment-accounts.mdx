@@ -60,6 +60,8 @@ The same scoping applies to the 30-day sparkline shown in the sidebar for invest
 
 Investment accounts support manual trade entry to track your buy and sell activity.
 
+When you search for a security in the trade form, each result shows the ticker with its exchange in parentheses — for example, "VOO (NYSE Arca)" — followed by the security name. The currency and exchange country badges appear alongside each result. If a provider does not return an exchange for a security, the brackets are omitted — "AAPL - Apple Inc" rather than "AAPL () - Apple Inc". On narrow phone screens, long names wrap so the exchange and currency badges stay visible. The same format is used in buy/sell forms, convert-to-trade, and when changing a holding's security.
+
 ### Trade Types
 
 When recording a trade, you can specify:
@@ -602,7 +604,7 @@ To convert a transaction:
 2. Click the activity label badge on the transaction you want to convert.
 3. Select **Buy** or **Sell** from the label picker. Sure opens a conversion form pre-populated with the transaction's amount and date.
 4. Enter either a **quantity** or a **price per unit** — Sure calculates the missing value from the transaction amount automatically.
-5. Select the security (cryptocurrency) from the list, or choose **Enter custom ticker** to type one in.
+5. Select the security (cryptocurrency) from the list, or choose **Enter custom ticker** to type one in. Each result shows the ticker with its exchange in parentheses — for example, "VTI (NYSE Arca)" — followed by the security name. If a provider returns no exchange for a security, the brackets are omitted: "AAPL - Apple Inc". On narrow phone screens, long names wrap so the exchange and currency badges remain visible.
 6. Confirm the details and submit the form.
 
 Sure creates a new trade entry and marks the original transaction as excluded. The original transaction's name and date are preserved in a note on the trade.
