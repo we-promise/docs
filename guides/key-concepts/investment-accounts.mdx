@@ -615,6 +615,40 @@ This conversion is not available for wallet-type crypto accounts. Only exchange 
 
 Excluded transactions cannot be converted, including originals excluded by an earlier conversion. Re-including the original removes that exclusion, so avoid converting it again and creating a duplicate trade.
 
+## Portfolio X-ray
+
+The X-ray section appears at the bottom of your portfolio page. It runs a set of checks against your whole portfolio and shows a pass, fail, or "not enough data" result for each one, with a sentence explaining what was measured and the limit it was compared against.
+
+The checks always cover your entire portfolio. When you have filtered the portfolio page to one account, the X-ray section notes that it still reflects all of your investment accounts.
+
+### Checks
+
+| Check | What it measures | Default limit |
+| --- | --- | --- |
+| **Largest account** | The share held by your single largest investment account | At most 50% |
+| **Currencies** | The share held in your family's main currency (minimum), and the share held in any single other currency (maximum) | At least 50% in main currency; at most 50% in any other |
+| **Mix of asset classes** | The share in equity and in fixed income | Equity: 40%–80%; fixed income: up to 50% |
+| **Cash** | The share in the liquidity asset class (account cash and cash securities) | At least 5% |
+| **Emergency fund** | Whether your reserve goal is fully funded | Goal is at or above its target |
+
+### Verdicts
+
+Each check returns one of three results:
+
+- **Pass** — the portfolio is within the limit.
+- **Fail** — the portfolio has breached the limit. A share that rounds to exactly the limit but technically exceeds it is shown as "just over" or "just under" so you can tell which side it is on.
+- **Not enough data** — a required input is missing. The explanation names what is absent: an exchange rate, an asset class on a holding, a holding itself, or a reserve goal.
+
+### Asset class checks and unclassified holdings
+
+The mix of asset classes and cash checks both return "not enough data" when any non-cash holding has no asset class. An unclassified holding could belong to equity, fixed income, or another class, so the measured share would be understated. Classify your holdings to get a verdict.
+
+### Emergency fund check
+
+The emergency fund check reads a goal you have configured as your reserve. If no goal is configured, Sure looks for the one active goal that is set to track months of expenses. If there is none, or more than one, the check returns "not enough data."
+
+A reserve goal that holds money in a currency with no exchange rate also returns "not enough data" for that goal, since its balance cannot be compared with its target.
+
 ## Adding Investment Accounts
 
 1. Click **+ Add Account** on your dashboard
