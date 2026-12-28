@@ -1,0 +1,84 @@
+---
+title: "Retirement planner"
+description: "Project your path to financial independence with the FIRE planner."
+keywords: ["retirement", "FIRE", "Coast FI", "financial independence", "planner", "simulation"]
+---
+
+The retirement planner projects your portfolio year by year from today to your chosen end age, based on your current assets, spending, income, and expected returns. It supports two modes: **Traditional**, where you name a target retirement date, and **FIRE**, where the planner finds the earliest year your portfolio can support retirement.
+
+## Modes
+
+### Traditional mode
+
+You set a specific retirement date. The planner splits the retirement year at that date: days before it are treated as saving days (contributions still flow in), and days from it on are treated as retired days (the portfolio funds spending instead). Each part's share is proportional to its days within the year.
+
+A retirement date of January 1 gives the same result as a whole-year retirement.
+
+### FIRE mode
+
+You let the planner find the earliest viable retirement year. The solver steps through years until it finds one where the portfolio lasts to your end age. In FIRE mode, retirement always starts on January 1 of the solved year — the specific date you have saved is not used for the year-by-year projection.
+
+## Financial independence milestones
+
+The planner tracks five milestones on the way to FI:
+
+| Milestone | Meaning |
+|-----------|---------|
+| 25% FI | Portfolio reaches a quarter of the FI number |
+| 50% FI | Portfolio reaches half the FI number |
+| 75% FI | Portfolio reaches three-quarters of the FI number |
+| 100% FI | Portfolio reaches the full FI number |
+| Coast FI | Portfolio is large enough that, with no further saving, it grows to the FI number by retirement |
+
+All milestones are measured in today's money so years can be compared fairly.
+
+### Coast FI
+
+Coast FI is measured to your retirement date in Traditional mode, and to January 1 of the retirement year in FIRE mode. The Coast FI hint on the planner names the exact day, for example "by July 01, 2030".
+
+A year counts toward Coast FI only while the plan still saves in it. Once the retirement date has passed, there are no saving years left and Coast FI is no longer applicable.
+
+Today's Coast FI target grows your current assets from today to the retirement date. If your retirement date is later this year, your assets grow over the days between today and that date. Once the retirement date has passed, the portfolio has nothing left to grow toward.
+
+## The planner table
+
+Each row in the table covers one calendar year from the reference date's year to your end age.
+
+A row is marked as **retired** only when none of it saves. That means every year after the retirement year, plus the retirement year itself when retirement falls on January 1 or when today's date is already past the retirement date. A mid-year retirement year still has saving days before the date, so it is not marked retired.
+
+In FIRE mode, the solved retirement year is always marked retired.
+
+## Portfolio projection
+
+The first row counts only the remaining fraction of the current year from today, so a plan read on December 31 does not project a full year that has one day left.
+
+Before retirement, your portfolio grows by your annual contribution (income minus spending). From the retirement year on, withdrawals fund spending net of any income streams, and income beyond spending is reinvested.
+
+If the portfolio runs out before the end age, that year is flagged so you can see when depletion would occur.
+
+## Inputs
+
+| Input | What it does |
+|-------|-------------|
+| **Birth year** | Used to show your age at each milestone and limit the plan to your end age |
+| **End age** | The year the projection runs to |
+| **Retirement date** | (Traditional mode) The specific date retirement starts |
+| **Safe withdrawal rate** | The annual percentage of the portfolio you plan to spend in retirement; determines the FI number |
+| **Expected annual return** | Compound annual return before inflation |
+| **Inflation rate** | Used to express future values in today's money |
+| **Return volatility** | Standard deviation for Monte Carlo runs |
+| **Success target** | The confidence level the Monte Carlo simulation is optimized for |
+
+You can also add income and expense streams to model pensions, side income, one-off costs, and similar cash flows.
+
+## Monte Carlo simulation
+
+The planner includes a Monte Carlo simulation that runs many randomized paths through your plan to estimate the probability of success. For Traditional plans, the simulation replays the retirement-year split at the saved date. Runs exploring other years (for the confident-year search) retire on January 1 of each year.
+
+`MonteCarloCache::VERSION` is currently 2. Cached results from before this version are not reused.
+
+## What the planner does not model
+
+- Monthly rows or a month-level answer from the FIRE solver
+- Partial-year starts or ends for income and expense streams
+- Split rows in FIRE mode (retirement always starts January 1 of the solved year)
