@@ -11,6 +11,24 @@ Transactions are the day-to-day entries that drive Sure's budgets, reports, and 
 
 Open **Transactions** from the main navigation to see recent activity across your accounts.
 
+### Mobile transaction list
+
+On mobile, the **Recent transactions** list shows the same information as the per-account list: category, merchant, tag chips, and notes. Excluded transactions are dimmed in both views.
+
+Tapping a synced transaction row (or the pencil icon on the row) opens the Edit Transaction screen so you can update it without navigating to its account first. After saving, the list refreshes to reflect your change.
+
+Pending and failed transactions cannot be edited from the list. Those rows open in read-only mode.
+
+Transfer transactions display a category label based on how the transfer is matched:
+
+- **Payment** — the transaction moves money into a liability account (a matched card payment leg).
+- **Transfer** — the transaction is a matched transfer to any other account type.
+- **Uncategorized** — the transaction has no category and is not a matched transfer leg (including unmatched legs and categorizable transfers such as loan payments and investment contributions).
+
+Split parent transactions do not show a fallback category label; their child entries each carry their own category.
+
+The category label is right-aligned in a capped slot (maximum 140 px) so long category names are truncated rather than squeezing the transaction name.
+
 From this screen you can:
 
 - Search and filter by account, date, type, status, amount, category, tag, merchant, or attachments. The merchant filter includes a **No merchant** option to show only transactions without an assigned merchant; the tag filter includes an **Untagged** option to show only transactions with no tags; the attachments filter lets you show only transactions that have files attached or only those with no attachments.
