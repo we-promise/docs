@@ -45,9 +45,25 @@ The app supports servers hosted under a sub-path. If your self-hosted instance i
 
 ## Mobile app
 
-The mobile app is a Flutter companion app for iOS and Android. It connects to a Sure server through the API and currently focuses on core mobile flows such as authentication and viewing account balances. The app is available in English and Swedish, selected automatically based on the device locale.
+The mobile app is a Flutter companion app for iOS and Android. It connects to a Sure server through the API and supports authentication, viewing account balances, and reviewing and editing transactions. The app is available in English, French, and Swedish, selected automatically based on the device locale.
 
 Use it when someone needs phone access and the feature set they need is available in the mobile client. For the full application surface, use the web app.
+
+### Recent transactions
+
+The Recent transactions screen shows the latest activity across all accounts. Each row displays the transaction name, amount, account name, category pill, merchant and tag chips, notes, and sync status. Rows for excluded transactions are visually dimmed.
+
+You can tap a synced transaction row or its pencil button to open the transaction editor and update its details. Pending and failed transactions are shown read-only.
+
+The display limit can be changed from the filter icon in the top bar — choose 10, 20, 50, or 100 rows. Pull to refresh the list at any time.
+
+**Category labels** — when a transaction has no category, the mobile app uses the same fallback labels the web app shows:
+
+- **Payment** — a matched transfer into a liability account (for example, a credit card payment)
+- **Transfer** — any other matched transfer between accounts
+- **Uncategorized** — all other transactions, including unmatched transfers and loan or investment contributions that can be categorized
+
+The fallback label is shown in a muted style. Split parent transactions do not receive a fallback pill, since their child entries carry individual categories.
 
 ## LLM agents and MCP clients
 
