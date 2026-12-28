@@ -158,6 +158,51 @@ Each security can be classified by asset class, sub-class, sector, industry, and
 
 **Classification locked** is a boolean flag. When `true`, no automated source — provider, AI, or default — can overwrite the classification. Sure sets this automatically when you change a security's classification manually.
 
+## Allocation targets
+
+The portfolio page includes an **Allocation targets** section that lets you record how your portfolio should be split between asset classes and track how far it has drifted from that target.
+
+### Setting targets
+
+Until you save targets, the section shows a prompt. Click **Set targets** to open the form in a dialog. The form has:
+
+- A **weight** field for each asset class (the percentage you want that class to represent)
+- A **tolerance band** field (how many percentage points of drift are acceptable before a class is flagged)
+- Two **presets**: Balanced (60% equity / 40% fixed income) and Growth (80% equity / 20% fixed income)
+
+Weights must add up to exactly 100. If they do not, the form refuses to save and keeps what you typed so you can correct it. Weights of 1,000,000 or more, or with more than 20 decimal places, are also refused.
+
+Targets are stored in your own preferences, like the section order on the page. Any user who can open the portfolio page may set their own targets independently.
+
+### Reading the targets table
+
+After you save targets, the section shows a table with one row per asset class that is either targeted or currently held. Each row shows:
+
+| Column | What it shows |
+| --- | --- |
+| Asset class | The class name and an in-band / overweight / underweight status pill |
+| Target | The percentage weight you set |
+| Actual | The class's current share of your portfolio |
+| Gap | The difference in percentage points, and the equivalent money amount |
+
+A class is **in band** when its actual weight is within the tolerance band of the target. Outside that range it is **overweight** (too much) or **underweight** (too little).
+
+If you have holdings with no asset class assigned, the section names them on a separate line below the table. They are not counted in the base the weights are calculated over.
+
+### Editing targets
+
+Once targets are set, the **Set targets** button changes to **Edit targets**. Click it to reopen the same form with your current values.
+
+There is no way to clear saved targets entirely — they can be changed but not removed.
+
+### Coverage when filtering by account
+
+Targets always cover your whole portfolio, not just the account the page is filtered to. When the page is filtered to one account, the section says so and still shows figures for your full portfolio. This ensures the percentages are always meaningful regardless of which account filter is active.
+
+### Missing exchange rates
+
+When a holding is priced in a currency for which Sure has no exchange rate, the section cannot convert all holdings to a common currency. It names the missing currencies and shows no figures rather than producing an allocation based on incomplete data. Add the missing rates at **Settings → Exchange rates** to restore the view.
+
 ## Stock splits
 
 A stock split changes a security's share count without a trade. A 2-for-1 split turns 10 shares into 20; a 1-for-10 reverse split turns 100 into 10. The money invested does not change, so the cost per share moves by the inverse of the ratio.
