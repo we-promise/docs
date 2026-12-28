@@ -198,6 +198,20 @@ The task processes records in batches and prints a JSON summary of results when 
 
 SnapTrade deprecated the `/positions` endpoint for apps registered after their 2026 cutoff. Sure now uses the `/positions/all` replacement endpoint, so holdings should import correctly for all new and existing connections. If you connected a brokerage before this fix and see no holdings, run a manual sync from the account card to refresh.
 
+### An account stops updating with no error shown
+
+Before this fix, when SnapTrade could not return an account's holdings or activity during a sync, the sync completed with 0 errors — the account silently stopped updating with nothing on screen to explain why.
+
+Syncs now carry import errors through to the finished sync summary. If a linked account cannot be read, the error appears in the sync health summary (up to ten errors listed, with the total counted). The sync still completes and other linked accounts continue to update.
+
+If you see a linked account that has not updated recently:
+
+- Trigger a manual sync from the account card to get a fresh error count in the summary
+- Check the sync health panel for the account to see if any import errors are listed
+- If the connection requires reauthorization, a "Reconnect" prompt appears on the account card
+
+Disabled accounts and accounts pending deletion in Sure are skipped during the import phase and their errors are not shown on every sync.
+
 ### No accounts appear after connecting a brokerage
 
 - Wait for the initial sync to finish and refresh the setup page
