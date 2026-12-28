@@ -3,6 +3,24 @@ title: "Troubleshooting"
 ---
 
 
+## Realized gain differs between the holdings list and the investment report
+
+If a sale trade shows a different realized gain depending on whether you view it in a single-holding detail view versus the investment report (which prices many sales at once), the trade may have no quantity recorded.
+
+Earlier versions of the batched sale pricer (`Holding.avg_costs_before`) treated a missing quantity as if the trade were absent, while the single-sale path (`avg_cost_before`) treated it as zero — meaning a buy rather than a sell. The two paths could therefore produce different cost-basis figures for the same trade, causing the realized gain displayed in the investment report to differ from the figure shown when you open the trade directly.
+
+<AccordionGroup>
+  <Accordion title="What caused this issue?">
+    The single-sale cost path reads a missing quantity as zero, pricing it as a buy with no shares. The batched path that runs when the investment report lists multiple sales did not apply the same default, so a trade with no quantity was treated differently depending on which code path reached it. The realized gain shown in the report and the gain shown in the trade drawer could disagree.
+  </Accordion>
+
+  <Accordion title="How was it fixed?">
+    The batched sale pricer now reads a missing quantity as zero, matching the single-sale path. Both paths produce the same cost basis for the same trade, so realized gain figures are consistent between the trade detail view and the investment report.
+
+    This is fixed in builds containing [Sure PR #6971](https://github.com/we-promise/sure/pull/6971). As of December 28, 2026, the fix is on `main`. No configuration change is required.
+  </Accordion>
+</AccordionGroup>
+
 ## Sparklines not visible in the account sidebar
 
 Account trend sparklines — the small charts next to account groups and individual account rows in the sidebar — did not render in some versions. The charts appeared blank even though the sparkline data had loaded correctly.
