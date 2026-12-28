@@ -471,7 +471,11 @@ The response includes per-currency totals (active monthly equivalent spend, over
 
 For an open occurrence, `current_occurrence.state` is schedule-derived when the series is active (`overdue`, `due`, or `upcoming`). For a non-active series, it returns the displayed lifecycle status instead: `"paused"` for paused or inactive series, and `"ended"` for ended series. Settled occurrences retain `paid`, `skipped`, or `missed` regardless of the series lifecycle status. Use the `status` filter to find bills by lifecycle state.
 
-**`get_bill_details`** — returns one bill's full story: configuration, every open occurrence, the last 12 settled occurrences with their payments, upcoming due dates for the next 400 days (first 3), price-change history (24-month window), and cost analytics. Analytics are derived from confirmed payments only, never from estimates. Pass the exact `bill_id` returned by `get_bills`.
+**`get_bill_details`** — returns one bill's full story: configuration, every open occurrence, the last 12 settled occurrences with their payments, upcoming due dates for the next 400 days (first 3), price-change history (24-month window), and cost analytics.
+
+Analytics are null until at least one paid occurrence has a confirmed payment. `average_paid`, `lowest_paid`, and `highest_paid` use the confirmed payment totals for each paid occurrence. `annualized_cost` projects that average over a year (payment-derived run rate). `annualized_declared` uses the bill's declared amount and cadence, so you can compare the two. `paid_this_year` sums all confirmed payments dated on or after January 1 of the current year, including confirmed partial payments on open occurrences — so it can exceed the sum of paid-cycle totals when a partial payment has been recorded on the current cycle.
+
+Pass the exact `bill_id` returned by `get_bills`.
 
 **`get_bill_audit`** — a deterministic review of your bills that surfaces:
 
