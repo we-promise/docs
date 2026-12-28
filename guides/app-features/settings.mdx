@@ -325,6 +325,19 @@ The widget displays:
 
 The widget is hidden when there is no spending data for the selected month.
 
+### Privacy mode
+
+Privacy mode blurs financial numbers across the app so you can use Sure in public without exposing sensitive figures.
+
+Click the eye icon in the top navigation bar to toggle privacy mode on or off. The icon switches between an open eye (mode off) and a closed eye (mode on). Your preference is saved in your browser so it persists across page navigations and browser restarts.
+
+When privacy mode is on:
+
+- Figures marked as privacy-sensitive are blurred with a CSS filter.
+- Blurred elements are not selectable and cannot be interacted with by the pointer, except on interactive charts where the hover overlays remain active so the chart still responds to mouse events.
+- Chart tooltips inside blurred areas are hidden completely. Because the blur filter makes the chart its tooltip's containing block, an opacity-hidden tooltip would otherwise overflow the page and add a horizontal scrollbar to the dashboard. Hiding tooltips prevents that scrollbar from appearing.
+- Tooltips attached to the page body (such as the Sankey and treemap charts) are unaffected because they sit outside the blurred container.
+
 ### Theme selection
 
 Sure supports multiple theme options to match your preference:
