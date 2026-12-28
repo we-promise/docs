@@ -246,6 +246,26 @@ A stored cost basis of zero is shown as 0.00 in the editor so you can review it.
 > [!TIP]
 > Enter either the per-share cost or the total — Sure calculates the other in real time.
 
+### Cost currency retention
+
+When you save a lot cost, Sure stores the currency alongside the figure and keeps that currency until you clear the cost. If your account's currency later changes — either manually or through a provider sync — the original figure is not reinterpreted in the new currency.
+
+**How the editor handles a currency mismatch:**
+
+- The editor always displays the saved cost in the currency it was originally saved in.
+- When the lot's saved currency differs from the account's current currency, the editor names the currency explicitly so you can tell them apart (some currencies share a symbol).
+- If a sync changes the account's currency while the form is open, submitting the form is rejected. Reload the page to see the updated currency before saving.
+
+**How gains are calculated:**
+
+- Sure converts the saved cost into the account currency using the exchange rate on the day the lot was acquired.
+- If no rate is available for that day, the cost basis is unknown rather than incorrect. Sure looks back up to five days when searching for a rate.
+- A saved cost of zero needs no rate — it is used as-is.
+
+**Export and import:**
+
+The data export file includes the currency of each lot cost alongside the figure. When you import a file that contains a currency, Sure uses it. A file without a currency for a given lot is treated as though the cost was saved in the account's current currency, matching the behaviour before this feature was added. A currency value that is not a valid currency code is rejected.
+
 ### Lock Protection
 
 When you manually set a cost basis, Sure automatically **locks** it to prevent automatic updates from overwriting your value. You'll see a lock icon indicating the value is protected.
