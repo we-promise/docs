@@ -412,6 +412,27 @@ The spending trend chart shows cumulative daily expenses for a selected month pl
 - On mobile, the x-axis shows tick labels for the selected month only and the header shows a compact date range (for example, "Sep 01 - 6, 2026") so the chart stays readable on narrow screens.
 - The chart uses the same transaction scoping as the Reports page: pending transactions, manually excluded transactions, tax-advantaged account activity, and investment portfolio movements (Transfers, Sweeps, Exchanges) are all excluded, so the totals always agree with what you see in Reports.
 
+## Portfolio
+
+The **Portfolio** page shows what you hold across your investment accounts and what each account is worth. It is a preview feature, available from the left sidebar.
+
+The page is organized into reorderable sections — drag a section header to rearrange them, or collapse sections you don't need.
+
+### Account comparison
+
+The **Account comparison** section plots the whole portfolio's return index alongside each of its five largest accounts' own index on a shared chart. It lets you see which account is driving the portfolio's overall return.
+
+Each line starts at 100 on the first day that account held anything, and breaks during any period where the account held nothing — a flat line in a gap would read as a 0% return, so the chart leaves it blank instead. Lines stop at today.
+
+Each account is measured on its own. Money moved in from another account counts as a contribution to that account, not as a return.
+
+The section is hidden when:
+
+- Fewer than two accounts can be compared (including when the page is filtered to a single account)
+- The whole portfolio has no return index of its own — for example, because an overdrawn account leaves the portfolio with nothing held, or the portfolio's index is withheld
+
+The caption below the chart notes whether contributions and withdrawals are removed from every account's line. When some accounts have no record of deposits or withdrawals, that money shifts their lines rather than being excluded, and the caption says so.
+
 ## Reports
 
 The **Reports** page gives you a breakdown of your income and expenses by category for any date range.
