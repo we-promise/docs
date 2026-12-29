@@ -27,6 +27,28 @@ The Investments panel on the dashboard and in reports aggregates your holdings b
 
 Portfolio weight shown in the top holdings table and in the allocation view is calculated as a percentage of your total portfolio value (including cash). Both views share the same denominator, so the same security always shows the same weight in both places.
 
+### Expected payments
+
+The income section of a holding that pays dividends or interest on a cadence ends with an **Expected payments** list, marked "Inferred". Each row shows:
+
+- The security
+- The approximate next payment date
+- How many past payments the cadence is based on
+- The last recorded payment amount (not a forecast — the expectation is that the next amount will be similar)
+
+Sure infers a cadence from the last several payments recorded for that security. The number of payments required, and the tolerance for the date window, vary by frequency:
+
+| Cadence | Date tolerance | Payments needed |
+| --- | --- | --- |
+| Monthly | ±7 days | 4 |
+| Quarterly | ±14 days | 4 |
+| Half-yearly | ±21 days | 4 |
+| Yearly | ±21 days | 3 |
+
+A security that does not follow any of these cadences has no row. If the expected payment date has passed but it has not been recorded yet, the row says "not recorded yet" until the tolerance window runs out — after that the row disappears until the next expected date. One payment that falls outside the cadence pattern for every four that fit is treated as a one-off and does not break the cadence.
+
+Expected payments do not appear while an exchange rate needed for the last 12 months' payments is missing, or while a holding has an unsecured dividend (a dividend with no security attached that is newer than the last confirmed payment for that security).
+
 ### Provider-synced holdings
 
 When a provider (such as SimpleFIN, SnapTrade, or CoinStats) imports your holdings, it delivers a snapshot of your positions on a specific day. Sure tracks which day each snapshot came from and only shows holdings from the **most recent provider import day** in investment views. Holdings from earlier snapshots are excluded so that stale positions do not appear alongside your current portfolio.
