@@ -580,9 +580,20 @@ This is a generic message that does not expose internal database index names or 
 
 Enabling or disabling two-factor authentication requires the user's current password before the change is applied. This prevents anyone who reaches an unlocked browser from stripping or adding a second factor without knowing the password.
 
-A wrong password during MFA setup does not discard the setup in progress — the user can correct their password and retry without starting over.
+A wrong password during MFA setup does not discard the setup in progress. The user can correct their password and retry without starting over.
 
-Users without a local password cannot access the MFA setup and teardown pages; the Settings page tells them where to manage two-factor authentication in their IdP instead.
+Users without a local password cannot access the MFA setup and teardown pages. The Settings page tells them where to manage two-factor authentication in their IdP instead.
+
+**Rate limiting for MFA changes**
+
+Both the enable and disable flows share the same rate limits, including during admin impersonation sessions:
+
+- Rack::Attack allows 10 submissions per minute per IP address and 10 per minute per account. When both limits apply, the longer remaining wait is shown.
+- A secondary limit tracks failed password confirmations in the security audit log. After 10 failures within a 15-minute rolling window, further MFA changes are paused until the oldest failure expires. A correct password clears the failure count without deleting the history.
+
+When the limit is reached, Sure returns HTTP 429. The browser shows a localized message with a back link and the remaining wait time. The pending enrollment or the existing factor is left intact. If the audit log is temporarily unavailable, MFA changes also pause as a precaution.
+
+The enrollment and disable forms include a fingerprint of the factor state shown to the user. After password confirmation, the fingerprint is verified under a row lock. A stale or duplicate form submission cannot clear a replacement factor, its backup codes, or registered passkeys.
 
 ### TOTP one-time use
 
@@ -638,6 +649,8 @@ Every endpoint that checks a password, TOTP code, or backup code is throttled by
 | `POST /sessions/passkey_options` — passkey challenge (conditional mediation) | IP | 30 req/min |
 | `POST /settings/webauthn_credentials/options` — passkey registration code check | User ID | 10 req/min |
 | `POST /settings/webauthn_credentials` — passkey registration code spend | User ID | 10 req/min |
+| `POST /mfa` — enable 2FA (password confirmation) | IP + user ID | 10 req/min each |
+| `DELETE /mfa/disable` — disable 2FA (password confirmation) | IP + user ID | 10 req/min each |
 | Admin endpoints (`/admin/*`) | IP | 10 req/min |
 
 Requests that exceed a limit receive HTTP 429. The throttle also matches format-suffixed paths (e.g. `/sessions.json`) so scripted clients cannot bypass it by appending a file extension.
