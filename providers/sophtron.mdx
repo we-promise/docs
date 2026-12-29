@@ -66,7 +66,9 @@ Sure polls Sophtron for the connection status while the institution login is in 
 
 #### Connection timeouts and retries
 
-If Sophtron does not finish connecting within the expected time, the connection dialog gives you the option to check again or retry. Failed or timed-out connection jobs are reset so you can start a fresh attempt without re-entering your provider credentials.
+Sure polls Sophtron for connection status up to 45 times at 4-second intervals, giving the institution up to 3 minutes to complete. The same limit applies across all phases: initial login, login-progress checks, and post-MFA verification. This means slow MFA steps — such as waiting for an SMS code or approving a push notification — have enough time to appear before the connection times out.
+
+If Sophtron does not finish connecting within that window, the connection dialog gives you the option to check again or retry. Failed or timed-out connection jobs are reset so you can start a fresh attempt without re-entering your provider credentials.
 
 ### Linking accounts
 
