@@ -88,6 +88,8 @@ When a pending transaction settles, the posted version replaces it automatically
 
 **An account is missing**: check the account's consent is still active in Redbark under **Settings > Consents**, and note that brokerage accounts are not synced.
 
+**"Could not load accounts from the provider. Please try again later."**: This alert appears during account setup when the Redbark API is temporarily unreachable. Wait a few minutes and retry the setup step. If the message persists, check Redbark's status page.
+
 **Sync errors**: Provider sync failures are captured in Sure's debug log. Super admins can find them at **Settings > Debug**, including counts of skipped and failed rows.
 
 **Credit card or loan balance was incorrect before**: earlier versions of Sure negated all Redbark credit card and loan balances regardless of the upstream provider. Fiskil (AU/CDR) reports those balances as negative, so negating them is correct. Plaid (US/CA) reports them as positive, so negating them produced the wrong sign and overstated net worth by twice the amount owed. Sure now applies the correct sign for each provider. If your net worth figure changed after updating, this correction is the cause. Trigger a manual sync from the account page to confirm the balance is current.
