@@ -1,0 +1,98 @@
+---
+title: Retirement planner
+description: Plan your path to financial independence with Sure's year-by-year retirement planner
+---
+
+The retirement planner helps you answer two questions: how much do you need to retire, and when can you get there? It builds your financial independence (FI) number from your actual spending, tracks your savings rate from your income and expenses, and projects your portfolio year by year.
+
+You can reach the planner from the **Dashboard** — it appears as a widget showing your FI number and progress. Click **Year-by-year planner** to open the full plan, or **Settings** to adjust its inputs.
+
+## How the FI number is calculated
+
+Your FI number is the portfolio size at which you could live off investment returns indefinitely. Sure calculates it as:
+
+**FI number = annual living costs ÷ safe withdrawal rate**
+
+For example, with $3,000 a month in living costs and a 4% withdrawal rate, your FI number is $900,000.
+
+Annual living costs are the median monthly spending over the last 12 whole months, multiplied by 12. The median smooths out one-off months without throwing away the whole year.
+
+**What the living costs figure leaves out:**
+
+- Loan payments — these stop when a loan is paid off, so they are not costs a retired portfolio has to fund every year. Each loan gets its own stream in the year-by-year plan instead.
+- Interest charged on a loan with repayment terms, in a month that loan is being repaid — the loan payment already covers this cost, and the planner models it through the loan's own stream. Counting it again would inflate both the FI number and the spending behind your savings rate. Interest stays in living costs for loans with no repayment terms entered, and for any loan that is still owed after its last scheduled payment.
+- Investment contributions — money moved into investment accounts is saving, not spending.
+
+## Settings
+
+Open **Settings** (the gear icon on the planner widget, or **Settings** in the full planner) to configure the plan.
+
+| Setting | What it does |
+|---|---|
+| Safe withdrawal rate | The share of your portfolio you plan to draw each year. 4% is the common starting point. |
+| Expected annual return | Your expected yearly compound return before inflation and before tax. |
+| Savings rate | Leave blank to derive it from your tracked income and spending. Enter a value to override it. |
+| Retirement date | For a traditional plan: the date you plan to stop working. |
+| Plan to | Choose **Retire on my retirement date** or **Retire as early as the money allows** (FIRE mode). |
+| Year of birth | Needed for the year-by-year planner to show your age at each step. |
+| Plan to age | The age the plan runs to. |
+| Inflation | Used to show figures in today's money and to adjust indexed spending lines. |
+| Return volatility | How much returns vary year to year. Used in the Monte Carlo simulation. |
+| Confidence target | The share of simulated markets in which you want the money to last. |
+| Fund the plan from | Which accounts count as your portfolio. Defaults to all cash, investment, and crypto accounts. |
+
+### Derived savings rate
+
+When you leave the savings rate blank, Sure derives it from your median monthly income and median monthly spending over the last 12 whole months:
+
+**Savings rate = (income − spending) ÷ income**
+
+Investment contributions are excluded from spending for this calculation — money moved into investment accounts counts as saving, not spending. Loan payments stay in spending because they represent money you have to find each month until the loan is paid off.
+
+If your tracked spending equals or exceeds your tracked income, the derived savings rate is 0% and the plan adds nothing from your income. Set an explicit savings rate in settings to override this.
+
+## Year-by-year planner
+
+The full planner shows your projected portfolio at each year end, in both nominal and today's money. Each row covers one year and shows:
+
+- **Paid in** — contributions from your savings rate
+- **Taken out** — withdrawals in retirement
+- **Growth** — investment returns for the year
+- **End of year** — portfolio value at year end
+- **In today's money** — the same figure adjusted for inflation
+
+The planner also tracks milestones: when your portfolio reaches 25%, 50%, and 75% of your FI number, when you reach financial independence, and when you reach Coast FI (the point at which your savings alone would grow to your FI number by retirement without further contributions).
+
+### FIRE mode
+
+In FIRE mode, the planner finds the earliest year in which the money lasts to the end of the plan. It reports that year and your age at retirement. If no year works within the plan, it retires you in the last year with spending to fund and shows how far the money reaches.
+
+## Spending and income lines
+
+The year-by-year planner is driven by spending and income lines. When you first save your settings, Sure seeds two lines automatically: your living costs (from your median spending) and a line for each loan that has repayment terms entered.
+
+You can add, edit, and remove lines. Each line has:
+
+- **Type** — Spending, Income (such as a pension), or One-off
+- **Name** — a label for the line
+- **Amount** — the annual amount
+- **From / To** — the years the line applies. Leave blank to start now or run to the end of the plan.
+- **Rises with inflation** — on by default. Turn off for fixed amounts such as a loan repayment.
+
+Changes to spending lines move the year-by-year plan but do not change your FI number, which is always built from your actual transaction history.
+
+## Monte Carlo simulation
+
+The Monte Carlo tab runs thousands of simulations of your plan using randomized yearly returns around your expected return and volatility. It reports:
+
+- **Chance the money lasts** — the share of simulations in which the portfolio survives to the end of the plan
+- **If the worst years come first** — the same simulations reordered to put the worst returns at the start of retirement (sequence-of-returns risk)
+- **Earliest retirement at your confidence target** — the earliest year that reaches your target success rate
+
+The heatmap shows how success probability changes across a grid of expected returns and savings rates, so you can see which inputs matter most.
+
+## Loan interest and the FI number
+
+When you have a loan with repayment terms (rate, term, and principal), Sure recognizes that the loan has a fixed endpoint. The planner adds a stream for the loan's scheduled repayments and excludes the interest the loan charges in months those repayments count — from both living costs and the spending behind your savings rate. This prevents the interest from being counted twice (once in the repayment stream and once in living costs).
+
+This applies to standard amortizing loans. Lines of credit and home-equity loans are excluded from this logic because purchases and draws are made on them. A loan with no repayment terms entered keeps all its charges in living costs, so entering the rate and term in the loan's settings is recommended for accurate planning.
