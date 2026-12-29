@@ -48,6 +48,22 @@ Mercury API tokens are stored using ActiveRecord Encryption when encryption keys
 
 ## Troubleshooting
 
+### Error messages when linking accounts
+
+When account linking fails, Sure shows a short translated message describing the kind of problem rather than the raw API response. The four messages and what they mean for Mercury:
+
+- **"The provider rejected the saved credentials. Update them in Provider Settings."** — Mercury rejected the token (401). The token may be invalid, revoked, or missing the `secret-token:` prefix. See "Invalid API token" below.
+- **"The saved credentials can't read these accounts. Check their permissions and your plan with the provider."** — Mercury accepted the token but the token does not have read access to these accounts (403). See "Insufficient permissions" below.
+- **"The provider is limiting requests. Wait a few minutes, then try again."** — Mercury rate-limited the request. Wait and retry.
+- **"Could not load accounts from the provider. Please try again later."** — The Mercury API was unreachable or returned an unexpected error.
+
+For IP-related and token-format errors, Sure shows specific advice:
+
+- **"Mercury doesn't allow this server's IP address (\<ip\>). Add it to the API token's whitelist in the Mercury dashboard."** — Your server's IP is not on the token's allowlist. Add it and retry.
+- **"Mercury doesn't recognise this token. Make sure it includes the 'secret-token:' prefix."** — The token is malformed. Regenerate and copy the full token including the prefix.
+
+The full API response is recorded in the debug log for diagnostics, but is never shown in the UI.
+
 ### Invalid API token
 
 Make sure you copied the full token, including the `secret-token:` prefix. Verify that the token has not been revoked in your Mercury account. Generate a new token if needed.
@@ -58,7 +74,7 @@ The token must have **Read Only** access. Tokens created with write access or no
 
 ### Expired credentials
 
-Mercury tokens can be revoked from the developer settings. When Mercury rejects the token with a 401 or 403, Sure marks the connection as requiring an update and the sync fails — the connection card shows a **Reconnect** prompt instead of a green "Connected" status. Generate a new token and update the connection in **Settings → Providers → Mercury**.
+Mercury tokens can be revoked from the developer settings. When Mercury rejects the token, Sure marks the connection as requiring an update and the sync fails. The connection card shows a **Reconnect** prompt instead of a green "Connected" status. Generate a new token and update the connection in **Settings → Providers → Mercury**.
 
 ### Connection fails with a network error
 

@@ -51,6 +51,8 @@ Category mapping only applies to your existing Sure categories. If your family h
 
 ## Troubleshooting
 
+**Error messages when linking accounts**: When account linking fails, Sure shows a short translated message rather than the raw API response. "The provider rejected the saved credentials" means Up rejected the token — generate a new one in the Up app and update it in Sure. "The saved credentials can't read these accounts" means the token lacks access to those accounts. "The provider is limiting requests" means Up rate-limited the request — wait a few minutes and retry. "Could not load accounts from the provider" means the Up API was unreachable. The full API response is in the debug log for diagnostics.
+
 **"Configure Up in provider settings first" error**: If you see this alert when trying to add an Up account, the selected connection has no configured personal access token. Go to **Settings > Providers > Up**, paste your token, and save before adding accounts.
 
 **Missing categories after sync**: Check that you have categories configured in Sure under **Settings > Categories**. If no categories exist, Up transactions arrive uncategorised by design.

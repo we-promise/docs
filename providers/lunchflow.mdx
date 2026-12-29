@@ -175,9 +175,20 @@ LUNCHFLOW_DEBUG_RAW=1
 
 If you submit the Lunchflow connection form with a missing or blank API key, Sure redirects back to the Accounts page and displays an alert describing the validation error (for example, "Api key can't be blank"). Correct the API key and try again.
 
+### Error messages when linking accounts
+
+When account linking fails, Sure shows a short translated message rather than the raw API response. The four messages and what they mean for Lunch Flow:
+
+- **"The provider rejected the saved credentials. Update them in Provider Settings."** — Lunch Flow rejected the API key. It may be revoked or entered incorrectly.
+- **"The saved credentials can't read these accounts. Check their permissions and your plan with the provider."** — The key was accepted but lacks access to these accounts. Check your Lunch Flow plan and permissions.
+- **"The provider is limiting requests. Wait a few minutes, then try again."** — Lunch Flow rate-limited the request. Wait and retry.
+- **"Could not load accounts from the provider. Please try again later."** — The Lunch Flow API was unreachable or returned an unexpected error.
+
+The full API response is recorded in the debug log for diagnostics, but is never shown in the UI.
+
 ### Rejected credentials
 
-When Lunch Flow rejects the API key with a 401 or 403, Sure marks the connection as requiring an update and the sync fails. The connection card shows a **Reconnect** prompt instead of a green "Connected" status. Update the API key in **Settings -> Providers** to restore syncing.
+When Lunch Flow rejects the API key, Sure marks the connection as requiring an update and the sync fails. The connection card shows a **Reconnect** prompt instead of a green "Connected" status. Update the API key in **Settings -> Providers** to restore syncing.
 
 ### Sync marked unhealthy after a fetch failure
 
