@@ -74,6 +74,8 @@ For users who authenticate with a local password, super admins can set a new pas
 
 Empty families (no members) can be deleted from the admin user list. Families with active users cannot be deleted.
 
+If a family is purged or deleted while a member has an active web session in progress, Sure detects that the session's family no longer exists and signs the user out cleanly. The session cookie is cleared, the session row is destroyed, and the user is redirected to the sign-in page. Super admins who are impersonating a user at the time have their impersonation ended and retain their own session.
+
 ## Deactivating users
 
 Super admins can deactivate a user to immediately cut off all access without permanently removing the account or its data. Deactivation is reversible.
