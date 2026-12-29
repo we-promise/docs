@@ -69,6 +69,48 @@ When recording a trade, you can specify:
 - **Dividend**: Dividend income (recorded as a trade with qty: 0 and price: 0)
 - **Interest**: Interest income (recorded as a trade with qty: 0 and price: 0)
 
+## Expected payments
+
+The income section of your portfolio ends with an **Expected payments** block, marked **Inferred**. It lists each security you hold that pays on a regular cadence and shows when that security is next expected to pay, how many past payments the estimate is based on, and what was last paid.
+
+The amount shown is the last payment received, not a forecast. No company or provider has announced these payments.
+
+### How cadences are detected
+
+Sure reads up to three years of your income history and looks for a repeating pattern. Four cadences are supported:
+
+| Cadence | Tolerance | Payments needed |
+| --- | --- | --- |
+| Monthly | ±7 days | 4 |
+| Quarterly | ±14 days | 4 |
+| Half-yearly | ±21 days | 4 |
+| Yearly | ±21 days | 3 |
+
+One payment outside the cadence for every four on it is treated as a one-off special and does not break the run. A security that follows none of the cadences above has no row.
+
+Each account is read separately, because two brokers can credit the same dividend days apart. When multiple accounts expect a payment within the same tolerance window, Sure combines them into one row and sums the last paid amount.
+
+### "Not recorded yet"
+
+If a payment was due by today but has not appeared in your records, the row shows **Around [date], not recorded yet**. The row stays until the tolerance window for that cadence expires, then it disappears.
+
+### When rows are hidden
+
+Sure hides the Expected payments block entirely when:
+
+- An exchange rate is missing for a currency in your income history within the last 12 months.
+- An account holding a security has an unnamed dividend more recent than the last confirmed payment into that account.
+
+Either condition means the latest payment may not be known, so an expected date cannot be reliably calculated.
+
+### Known limits
+
+The inference is based on your payment history alone and can be off in a few situations:
+
+- A security that slows its cadence shows no row until most of the old payments under the previous cadence are more than three years old.
+- A special payment that falls closer to the expected date than the regular payment may be mistaken for the regular one.
+- Withheld tax refunded on its own, weeks after the dividend, can be read as a payment.
+
 ### Recording Dividends and Interest
 
 Dividends and interest are recorded as trades to maintain data integrity:
