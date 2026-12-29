@@ -1,0 +1,107 @@
+---
+title: "Retirement planner"
+description: "Model your retirement savings year by year, run Monte Carlo simulations, and track your financial independence number in Sure"
+---
+
+# Retirement planner
+
+The Retirement planner shows your portfolio year by year from today to the age you plan to reach, based on your savings rate, expected returns, and spending. It is a preview feature — go to **Settings → Preferences** and turn on **Enable preview features** to access it.
+
+## Financial independence summary
+
+The summary card at the top of the page shows:
+
+- **Financial independence number** — the portfolio size that, at your chosen withdrawal rate, could fund a year of your spending indefinitely. The number is calculated from your median monthly spending over the last 12 complete months, excluding loan repayments and investment spending.
+- **Progress** — your current cash and investment balances as a share of the FI number.
+- **Savings rate** — either the rate you set manually, or one derived from your tracked income and spending.
+
+If your tracked spending is at or above your tracked income, the derived savings rate is 0% and the plan adds nothing from income. Set a savings rate manually in settings to plan with one.
+
+## Planning modes
+
+You can plan in one of two ways:
+
+**Retire on my retirement date** — the plan stops saving and starts drawing on the date you specify. Use this for a traditional fixed-date retirement plan.
+
+**Retire as early as the money allows** — the plan finds the earliest year in which the money lasts to the end of your planning horizon. Use this for a FIRE (financial independence, retire early) approach.
+
+## Settings
+
+Open settings from the **Settings** link on the planner page. The key inputs are:
+
+| Field | Description |
+| --- | --- |
+| Safe withdrawal rate (%) | The share of your portfolio you plan to live on each year. 4% is the common rule of thumb. |
+| Expected annual return (%) | Your expected yearly compound return before inflation. |
+| Inflation (%) | Used to express future values in today's money. |
+| Return volatility (%) | How far a year's return typically strays from the expected one. Around 12% is typical for a balanced portfolio. |
+| Savings rate (%) | Leave blank to use the rate derived from your income and spending. |
+| Retirement date | For fixed-date mode. |
+| Year of birth | Used to convert years into ages in the chart and table. |
+| Plan to age | The age the plan runs to. |
+| Confidence target (%) | The minimum share of Monte Carlo simulations that must succeed for a retirement year to count as confident. Used in the Monte Carlo section. |
+| Fund the plan from | Tick the accounts the plan draws on. With none ticked, it uses all your cash, investment, and crypto accounts. |
+
+Changes to settings take effect when you save. The planner recalculates immediately.
+
+## Year-by-year planner
+
+The main chart and table show your projected portfolio at each year end, in today's money (adjusted for inflation). Each row in the table shows:
+
+| Column | Description |
+| --- | --- |
+| Year | Calendar year |
+| Age | Your age at year end |
+| Paid in | Contributions from savings |
+| Taken out | Withdrawals to cover spending |
+| Growth | Investment growth after inflation |
+| End of year | Portfolio value at year end |
+| In today's money | End-of-year value expressed in today's purchasing power |
+
+The chart displays the same data visually, with milestones marked.
+
+### Milestones
+
+The planner tracks five milestones, each expressed in today's money:
+
+| Milestone | Meaning |
+| --- | --- |
+| 25% of your FI number | A quarter of the way to financial independence |
+| 50% of your FI number | Halfway |
+| 75% of your FI number | Three-quarters of the way |
+| Financial independence | Portfolio reaches your FI number |
+| Coast FI | The point where your savings alone, left untouched, would grow to your FI number by retirement |
+
+If you are planning to retire before reaching your full FI number (for example, because a pension will cover part of your costs), the planner notes why retirement can come before the FI milestone.
+
+## Spending and income streams
+
+The planner uses year-by-year streams to model the money flowing in and out during retirement. Your first save of settings seeds the plan with a living costs stream, taken from your median monthly spending.
+
+You can add, edit, or remove streams from the **Spending and income** section. Each stream has:
+
+| Field | Description |
+| --- | --- |
+| Type | Spending, Income (such as a pension), or One-off |
+| Name | A label for the stream |
+| Amount | Annual amount for spending or income; for a one-off, the total paid once in the From year |
+| From year | The year the stream starts (leave blank for now) |
+| To year | The year the stream ends (leave blank for end of plan; leave blank for one-offs too) |
+| Rises with inflation | Turn off for fixed amounts, such as a loan repayment |
+
+Changes to streams recalculate the plan immediately.
+
+## Monte Carlo simulation
+
+The **Chance of success** section runs your plan through many simulated market scenarios, each with yearly returns that vary randomly around your expected return at the volatility you set. It reports:
+
+- **Chance the money lasts** — the share of simulations in which the money reaches the end of the plan, retiring in the year the planner projects.
+- **If the worst years come first** — the same simulations, but with each scenario's worst-performing years moved to the start of retirement (a stress test).
+- **Earliest retirement at your confidence target** — the earliest year in which at least your target share of simulations succeed.
+- **Heatmap** — chance of success across a range of expected returns and savings rates, so you can see how sensitive the plan is to those two inputs.
+
+The simulation is not available if your year of birth, retirement date (or retire-early mode), or retirement spending are missing from settings.
+
+## Multi-currency accounts
+
+If some of your funding accounts use a different currency, the planner converts balances at today's exchange rate. Accounts that cannot be converted because no rate exists for today are excluded, and a warning appears. Streams in an unconvertible currency are also excluded from the plan.

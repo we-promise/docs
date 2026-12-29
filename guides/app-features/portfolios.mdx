@@ -1,0 +1,91 @@
+---
+title: "Portfolios"
+description: "Track your investments across accounts, analyze performance, review income, and monitor allocation targets in Sure's Portfolio view"
+---
+
+# Portfolios
+
+The Portfolio page gives you a consolidated view of everything you hold across your investment and crypto accounts. It is a preview feature — go to **Settings → Preferences** and turn on **Enable preview features** to access it.
+
+## Sections
+
+The portfolio is organized into sections that you can reorder and collapse. All sections respect the account filter and period picker at the top of the page.
+
+### Portfolio value
+
+A chart of your total portfolio value over the selected period. Use the period picker to zoom in or out.
+
+### Holdings
+
+A table of every security you hold, aggregated across all investment accounts. Columns include quantity, current value, day change, unrealized P&L, weight in the portfolio, and average cost.
+
+For securities held in multiple accounts, the table rolls up all positions into a single row. Expand a row to see per-account positions.
+
+### Account comparison
+
+Compares your largest accounts against each other and the whole portfolio. Each line starts at 100 on the first day the account held anything. The return-based view strips out the effect of contributions and withdrawals so you can compare performance on equal terms. The value-change view shows the raw change, including money flows, for accounts where no contribution records exist.
+
+### Value drivers
+
+Breaks the change in your portfolio value over the period into components:
+
+| Component | What it measures |
+| --- | --- |
+| Market movement | Price changes on securities you held |
+| Dividends and interest | Income paid into your accounts |
+| Fees | Account and transaction fees charged |
+| Currency movement | Gains or losses from exchange rate changes |
+| Contributions and withdrawals | Net money you moved in or out |
+| Revaluations | Manual valuations and entries that cannot be classified further |
+| Accounts added or removed | Opening balance of accounts added, or closing balance of accounts removed |
+
+If the components do not add up exactly to the total change, the page shows an **Unexplained** remainder and notes that the gap is measured rather than assumed — it points at data the page cannot account for.
+
+### Income
+
+Dividends and interest received during the selected period, broken down by security. The section shows cash received, amounts reinvested, and any reversals. An expected payments view lists upcoming payments based on past income patterns.
+
+### Performance
+
+Time-weighted and money-weighted returns for the period. See [investment accounts](/guides/key-concepts/investment-accounts) for details on how each return is calculated.
+
+### Realized P&L
+
+Completed sales during the period, showing proceeds, cost basis, and realized gain or loss per trade. Transfers, sweeps, and exchanges between your own accounts are excluded from the sales report.
+
+### Allocation targets
+
+Shows how your portfolio is currently split across asset classes, compared with the targets you have set. Each class is shown as in band, overweight, or underweight, with the gap in percentage points.
+
+To set or change targets:
+
+1. Click **Edit targets** in the Allocation targets section.
+2. Enter a target weight (%) for each asset class you want to hold. Weights must sum to 100.
+3. Optionally set a **tolerance band** — how many percentage points of drift you accept before the class is flagged.
+4. Use a preset (Balanced or Growth) as a starting point, or enter weights manually.
+5. Click **Save targets**.
+
+### X-ray
+
+Simple checks that compare your whole portfolio against common limits. The checks are not financial advice — they flag concentrations that often warrant a review.
+
+| Check | What it measures |
+| --- | --- |
+| Largest account | Whether any single account holds more than the limit of your total portfolio |
+| Mix of asset classes | Whether equity and fixed income are within their target ranges |
+| Currencies | Whether your main currency meets its minimum share and no foreign currency exceeds its maximum |
+| Emergency fund | Whether you have an emergency fund goal and whether it is funded |
+
+To turn checks on or off, or to change limits, click **Change checks** in the X-ray section.
+
+### Rebalance plan
+
+When allocation targets are set, you can open a rebalance plan that tells you which securities to buy or sell (and by how much) to bring each asset class back within its target band. The plan can suggest using available cash before proposing trades.
+
+## Account filter
+
+If you have more than one investment account, an account picker appears at the top of the page. Selecting an account scopes most sections to that account. The Allocation targets and X-ray sections always cover your whole portfolio regardless of the filter, because rebalancing decisions depend on the full picture.
+
+## Period picker
+
+The period picker applies to the value chart, value drivers, income, performance, and realized P&L sections. Holdings and allocation sections always reflect the latest data.
