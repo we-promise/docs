@@ -3,7 +3,7 @@ title: SnapTrade
 description: Connect brokerage accounts through the SnapTrade aggregation network
 ---
 
-SnapTrade is a third-party provider for brokerage connectivity. In Sure, it is focused on **investment** and **crypto** accounts rather than checking or credit card accounts.
+SnapTrade is a third-party provider for brokerage connectivity. In Sure, it supports **investment**, **crypto**, **deposit**, **line of credit**, **mortgage**, and **annuity** accounts.
 
 It is a good fit if you want to import holdings, balances, and brokerage activity from supported brokers such as Fidelity, Vanguard, Schwab, and Robinhood without building a custom brokerage integration yourself.
 
@@ -71,14 +71,29 @@ SnapTrade's free tier covers **5 brokerage connections**. If you hit the limit, 
 
 ## Supported account types
 
-Sure currently uses SnapTrade for:
+Sure maps SnapTrade account categories to Sure account types as follows:
 
-- **Investment** accounts
-- **Crypto** accounts
+| SnapTrade category | Sure account type |
+|---|---|
+| `INVESTMENT` | Investment (or Crypto if the name suggests crypto) |
+| `DEPOSIT` | Depository |
+| `LOC` | CreditCard (if the name contains "card"), otherwise Loan |
+| `MORTGAGE` | Loan |
+| `ANNUITY` | Investment |
 
 Brokerage-specific account subtypes such as IRA, Roth IRA, 401(k), TFSA, RRSP, margin, cash, joint, and Cash Management Account (CMA) are mapped into Sure's investment account model automatically.
 
+The suggested type is a default shown during account setup. You can select a different type before saving.
+
 ## Features
+
+### Account discovery
+
+Sure fetches the account list via `GET /accounts` on every sync. SnapTrade deprecated that endpoint for users who signed up after December 1, 2026, and responds with `410 Gone`. When that happens, Sure automatically falls back to `GET /accounts/all`, which uses a different response shape. Sure maps the fields from that response onto the standard shape so the rest of the sync proceeds normally.
+
+Institution names are not included in the `/accounts/all` response. Sure reads them from the account's connection via `GET /authorizations` instead.
+
+If a row in the account list is malformed or cannot be imported, Sure logs the error, skips that row, and continues importing the remaining accounts. Stored accounts are only pruned when every row in the response had a valid UUID account ID and imported successfully. This prevents a partial or unexpected response from removing accounts that were imported previously.
 
 ### Brokerage syncing
 
@@ -200,9 +215,12 @@ SnapTrade deprecated the `/positions` endpoint for apps registered after their 2
 
 ### No accounts appear after connecting a brokerage
 
+SnapTrade returns `410 Gone` from `GET /accounts` for users who registered after December 1, 2026. Sure automatically falls back to `GET /accounts/all` when this happens, so new users should see their accounts listed after a successful sync. If accounts still do not appear:
+
 - Wait for the initial sync to finish and refresh the setup page
 - Check whether the brokerage was connected successfully in **Manage Connections**
 - Try running another sync from the SnapTrade account card in Sure
+- Check **Settings > Debug** for any sync errors recorded during account discovery
 
 ### Hit the free-tier connection limit
 
