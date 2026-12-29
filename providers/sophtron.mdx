@@ -96,6 +96,8 @@ When linking accounts, you can also select a subtype (e.g., checking vs. savings
 - **Balance tracking**: Fetches current balances for all linked accounts
 - **Transaction history**: Imports transactions with date range filtering
 - **Refresh polling**: Sync jobs poll Sophtron's job status endpoint and complete once the refresh job finishes
+- **Transactions during pending refresh**: When a refresh is still in progress, Sure imports any transactions Sophtron already holds and enqueues a poll job to pick up the rest once the refresh completes
+- **Transactions during MFA challenge**: When a refresh requires MFA, Sure imports the transactions Sophtron already holds and marks the connection as `requires_update`. The sync is not marked successful, so `last_synced_at` does not advance past the blocked period and no transactions are skipped when you complete the challenge
 - **Reconnect on auth recovery**: When an institution refresh requires re-authentication or a new MFA challenge, Sure marks the connection as `requires_update` so you can complete the challenge and resume syncing
 
 ### Transaction syncing
@@ -170,5 +172,5 @@ If syncing fails intermittently:
 
 - Check whether you have hit the API rate limit (wait and retry)
 - Verify your credentials have not been revoked
-- If the connection is marked **requires update**, reopen the connection dialog and complete the new MFA challenge
+- If the connection is marked **requires update**, reopen the connection dialog and complete the new MFA challenge. Sure imports any transactions already available from Sophtron before stopping, so no data is lost while the challenge is pending
 - Review the sync status in your accounts page for specific error messages
