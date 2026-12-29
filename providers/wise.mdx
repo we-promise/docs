@@ -46,6 +46,19 @@ For testing, Wise provides a sandbox environment at `https://api.wise-sandbox.co
 - Cross-currency incoming transfers use the amount actually received, not the amount sent
 - When a same-currency transfer includes a fee, the fee is imported as a separate "Wise fee" transaction
 
+### Card refund categorization
+
+When Wise issues a card refund, Sure automatically assigns it the same category as the original purchase. This keeps reports accurate: without the matching category, the refund would count as income while the purchase still counted as spending.
+
+Sure matches a refund to its purchase when all of the following are true:
+
+- The refund is uncategorized and its category is not locked
+- The purchase is in the same account and currency, for exactly the refunded amount, and occurred within 120 days before the refund
+- Either the refund and purchase share the same card transaction reference (`CARD-<id>`), or — for activity-based refunds only — the merchant names match (for example, `Vinted` matches `Mgp*Vinted Vilnius`)
+- Exactly one purchase matches and it has a category
+
+Partial refunds, refunds that could match more than one purchase, and refunds on locked categories are left unchanged. The match is recorded internally so you can see which purchase the category came from.
+
 ### Jar activity
 
 - Deposits and withdrawals to a Jar are imported as "Transfer to Jar" / "Transfer from Jar" transactions
