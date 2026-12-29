@@ -1527,11 +1527,25 @@ components:
           format: uuid
         amount:
           type: string
+          description: >-
+            Absolute transfer amount in the caller's own currency. For same-currency
+            transfers this is the same as the inflow amount. For cross-currency
+            transfers where the inflow leg is inaccessible, this comes from the
+            caller's own leg so the hidden account's currency and received amount
+            are not revealed.
         currency:
           type: string
+          description: >-
+            Currency of `amount`. Comes from the caller's own leg when the inflow
+            leg belongs to an account the caller cannot access.
         other_account:
-          "$ref": "#/components/schemas/Account"
-          nullable: true
+          description: >-
+            The account on the other leg of the transfer. `null` when the caller
+            does not have access to that account, matching the web transaction list
+            and the assistant's `get_transactions` behavior.
+          anyOf:
+            - "$ref": "#/components/schemas/Account"
+            - type: "null"
     RecurringTransaction:
       type: object
       required:
