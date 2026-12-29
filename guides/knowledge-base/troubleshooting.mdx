@@ -3,6 +3,26 @@ title: "Troubleshooting"
 ---
 
 
+## Retirement plan page fails to load in Russian when Coast FI is showing
+
+When the interface language is set to Russian and a retirement plan reaches the Coast FI milestone, the planner page fails with a server error instead of rendering.
+
+<AccordionGroup>
+  <Accordion title="What caused this issue?">
+    An earlier change updated the Coast FI milestone hint to reference a specific date (`%{date}`) rather than a year (`%{year}`). The Russian translation was added the same day but still used `%{year}`. When Rails tried to render the hint, the missing interpolation argument raised `I18n::MissingInterpolationArgument` and the page failed entirely.
+
+    The retirement date hint in Russian also still said the plan always retires on 1 January, which no longer matched the English text that was updated at the same time.
+  </Accordion>
+
+  <Accordion title="How was it fixed?">
+    The Russian Coast FI hint now names the date, matching the English text. The Russian retirement date hint was also updated to match the English version: on your retirement date the plan stops saving and starts drawing, and retiring as early as the money allows it retires on 1 January of the year it finds.
+
+    A test was added that renders the Coast FI hint in every locale and verifies the date appears, so a similar mismatch will be caught before it reaches production.
+
+    Upgrade to a build containing [Sure PR #6973](https://github.com/we-promise/sure/pull/6973). No configuration change is required.
+  </Accordion>
+</AccordionGroup>
+
 ## Sparklines not visible in the account sidebar
 
 Account trend sparklines — the small charts next to account groups and individual account rows in the sidebar — did not render in some versions. The charts appeared blank even though the sparkline data had loaded correctly.
