@@ -300,6 +300,14 @@ Rules run automatically during family syncs or can be triggered manually. Unders
     - Manual sync button on accounts page
     - After CSV imports complete (`Import` model calls `family.sync_later`)
   </Accordion>
+
+  <Accordion title="After a standalone provider sync (Apply immediately rules only)">
+    When a provider connection syncs on its own — on its sync schedule, hourly via `SyncHourlyJob`, or when you press the Sync button — only rules marked **Apply immediately** run against the transactions that sync imported or changed. Other rules wait for the nightly family sync.
+
+    This applies to top-level provider syncs only. Provider syncs that are nested inside a family sync are already covered by that family sync. Standalone account syncs do not trigger this.
+
+    Nothing is enqueued if the sync imported or changed no transactions.
+  </Accordion>
   
   <Accordion title="When rules do NOT run">
     Rules are **not** triggered in these scenarios:
