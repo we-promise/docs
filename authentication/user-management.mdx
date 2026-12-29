@@ -146,7 +146,8 @@ Deleting a user is permanent. All of their data is removed and cannot be recover
 2. Check the user's auth type pill — if it shows only SSO and their provider is misconfigured, they won't be able to log in.
 3. Verify the SSO provider is enabled and configured correctly under `/admin/sso_providers`.
 4. If they have a local password, you can reset it from the actions popover.
-5. Review audit logs for specific error messages.
+5. If the instance recently went through an email encryption migration or a `SECRET_KEY_BASE` rotation, check for duplicate records sharing the same address — see "User can't log in after email encryption migration" below.
+6. Review audit logs for specific error messages.
 
 ### User is locked out after disconnecting their SSO provider
 
@@ -164,6 +165,28 @@ Open the actions popover for the user and update their role. Note that super adm
 1. Identify the primary account to keep
 2. Delete the duplicate account from the actions popover (requires email confirmation)
 3. Update the user's email in the identity provider if needed
+
+### User can't log in after email encryption migration
+
+If two user records share the same email address across legacy plaintext and encrypted storage formats — a situation that can arise mid-migration — sign-in returns an invalid-credentials response rather than picking one account. This is intentional: Sure refuses to guess which record to authenticate.
+
+**Symptoms:**
+- The user is certain their password is correct
+- The login attempt costs a full password-hash operation and returns an error
+- The user was able to log in before an encryption migration or `SECRET_KEY_BASE` rotation
+
+**To resolve:**
+1. In the Rails console, locate the two conflicting records:
+   ```ruby
+   User.where("email = ?", "user@example.com")
+   ```
+2. Determine which record is the authoritative one (check last login, session history, associated data)
+3. Delete or reassign the duplicate from `/admin/users` using the **Delete User** action (requires email confirmation)
+4. The user can log in normally once only one record matches the address
+
+No automatic merge, deletion, or reassignment is performed. Existing sessions on the conflicted account are not repaired automatically — the user must log in again after resolution.
+
+**Preventing new conflicts:** Sure also blocks email changes that would claim an address already held by a legacy plaintext record. If a user gets a "has already been taken" error when updating their email, resolve the existing conflict for that address first.
 
 ## Best practices
 
