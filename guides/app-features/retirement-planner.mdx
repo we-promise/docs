@@ -1,0 +1,114 @@
+---
+title: "Retirement planner"
+description: "Plan your path to financial independence with Sure's year-by-year retirement planner"
+keywords: ["retirement", "FIRE", "financial independence", "FI number", "living costs", "planner"]
+---
+
+# Retirement planner
+
+The retirement planner calculates your financial independence (FI) number, projects your portfolio year by year, and shows milestone dates on your path to retirement. It supports both a traditional fixed-date plan and a FIRE ("retire as early as the money allows") mode.
+
+Access the planner from **Plan → Retirement plan**.
+
+## FI number
+
+Your FI number is the portfolio balance that, drawn down at your safe withdrawal rate, funds your retirement spending indefinitely. It is displayed on the plan summary card alongside your current progress toward it.
+
+### How the FI number is calculated
+
+The planner derives your FI number from your living costs:
+
+- **Before you set a Living costs amount:** the planner uses your median monthly spending over the last 12 months (excluding investment contributions and loan payments) and multiplies it by 12.
+- **After you set the amount on the Living costs line:** the planner uses that line's amount for the first year of retirement instead, adjusted for inflation and converted to your family's currency. The last 12 months' spending no longer affects the FI number once the line is set.
+
+The Living costs line is the expense line the planner seeds automatically the first time you save your settings. It appears in the **Spending and income** table on the planner page.
+
+### When the Living costs line applies
+
+For the planner to use the Living costs line's amount, the line must cover the first year of retirement. Specifically, the line's start year must be in or before that year, and its end year must be in or after it.
+
+Which year the planner checks depends on your plan:
+
+| Situation | Year checked |
+|---|---|
+| Retirement date saved | The year of your saved retirement date |
+| Retirement date already passed | The current year |
+| FIRE mode, no retirement date saved | The current year |
+| Traditional mode, no retirement date saved | The Living costs line is not used; the FI number stays on spending |
+
+If the line does not cover the checked year, or if its currency has no exchange rate, the planner falls back to the last 12 months' spending.
+
+<Note>
+Only a change to the amount on the seeded Living costs line marks it as "set by you." Renaming the line, editing other fields, or adding a manual line does not trigger this. Deleting the line and saving new settings reseeds it, which resets the flag.
+</Note>
+
+### Exchange rates and the Living costs line
+
+The Living costs line and the year-by-year simulation share the same currency conversion. If the line is in a foreign currency and no exchange rate is available, the FI number falls back to spending and the planner displays a note explaining why. Once a rate becomes available, the line takes effect automatically.
+
+## Plan modes
+
+### Traditional
+
+You choose a fixed retirement date. The planner projects your portfolio from today to that date, then models drawdown to your end age. The FI number uses your Living costs line if the line covers the year of that date.
+
+### FIRE
+
+The planner finds the earliest year the money lasts to your end age. You do not need to set a retirement date, though you can save one for milestone calculations. In FIRE mode, the planner checks the current year when deciding whether the Living costs line applies, since the solved retirement year changes as your finances change.
+
+## Spending and income lines
+
+The **Spending and income** table lists the lines that drive your plan year by year. Each line has a name, type (spending, income, or one-off), year range, and annual amount.
+
+### Seeded lines
+
+When you save your settings for the first time, the planner creates two types of lines automatically:
+
+- **Living costs** — your recurring retirement spending, seeded from your last 12 months' spending (excluding investment contributions and loan payments).
+- **Loan repayments** — one line per active loan with scheduled payments, covering the years until each loan is paid off.
+
+### Adding lines
+
+Click **Add** in the **Spending and income** section to add a spending, income, or one-off line. Use income lines for pensions or other retirement income that offsets your spending. Use one-off lines for large single expenses or windfalls.
+
+### Editing the Living costs line
+
+To have the FI number follow your Living costs line:
+
+1. Find the **Living costs** line in the table and click **Edit**.
+2. Change the **Amount** to reflect the annual spending you expect in retirement.
+3. Set the **Years** range so the line covers the first year of retirement (see the table above for which year the planner checks).
+4. Save.
+
+The FI number updates to use this amount once the line covers the right year and a currency rate is available.
+
+## Milestones
+
+The planner shows four FI milestones (25%, 50%, 75%, and 100% of your FI number) and a Coast FI date. Coast FI is the point at which your current portfolio, left to grow at the expected return with no further contributions, reaches your FI number by the retirement date.
+
+Milestones require the year-by-year plan to be active: you need a birth year, a retirement date (or FIRE mode), and spending to fund in retirement.
+
+## Settings
+
+Open **Settings** from the planner page to configure:
+
+| Setting | Description |
+|---|---|
+| Mode | Traditional (fixed date) or FIRE (earliest possible) |
+| Retirement date | The date you plan to retire (traditional mode) |
+| Year of birth | Used to calculate ages and your end age |
+| Plan to age | The age the planner models drawdown to |
+| Safe withdrawal rate | The annual percentage drawn from the portfolio in retirement |
+| Expected annual return | The assumed yearly portfolio growth rate |
+| Inflation rate | Used to carry line amounts forward in real terms |
+| Return volatility | Standard deviation used in the Monte Carlo simulation |
+| Monte Carlo success target | The probability of success the Monte Carlo aims for |
+| Savings rate | Leave blank to have the planner derive it from your income and spending |
+
+## Monte Carlo simulation
+
+The planner runs 5,000 simulated paths using your expected return and volatility. It reports the probability that the portfolio lasts to your end age and, in FIRE mode, the year at which that probability meets your success target. The simulation uses the same retirement year and spending as the main projection.
+
+## Multi-currency plans
+
+Spending and income lines can each be in a different currency. The planner converts every line into your family's currency once per date. If a line's currency has no exchange rate for a given date, that line is left out of the simulation and a warning appears on the page. The same conversion result is used for both the FI number and the simulation, so they always agree on whether a line counts.
