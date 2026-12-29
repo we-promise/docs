@@ -1052,7 +1052,7 @@ Set the variable to a JSON object of header names and values:
 # Static header — sent on every request
 OPENAI_EXTRA_HEADERS='{"x-my-gateway-key": "abc123"}'
 
-# Session-scoped header — value is replaced with the chat's UUID per request
+# Session-scoped header — replaced with the chat UUID for chat, or the job's correlation ID for background AI requests
 OPENAI_EXTRA_HEADERS='{"x-opencode-session": "{session_id}"}'
 ```
 
@@ -1060,7 +1060,7 @@ OPENAI_EXTRA_HEADERS='{"x-opencode-session": "{session_id}"}'
 
 - The value must be a valid JSON object. If it is missing, not an object, or not valid JSON, Sure logs an error and falls back to no extra headers. Chat continues normally.
 - String keys and values are used as-is. Blank values are dropped.
-- If a header value contains the literal `{session_id}`, Sure substitutes the current chat's UUID at request time. This identifies requests per conversation rather than per installation. The substitution only happens for chat requests — batch flows such as auto-categorization, merchant detection, and PDF processing never receive session headers.
+- If a header value contains the literal `{session_id}`, Sure substitutes a session identifier at request time. Chat requests receive the chat's UUID, so requests are attributable per conversation. Background AI requests (PDF import, auto-categorization, merchant detection) receive the correlation ID of the job that makes them — for example, `pdf_import:<id>` for a PDF import or a sync ID for a sync — so one job's requests share a session. For some background jobs the value is built from the family ID (`family:<id>:<feature>`), so separate runs for one family can share a session. A request made outside a job takes the call's own ID. The chat and tool health checks send the session header filled with the call's own ID; the model list health check does not. Embedding requests and native OCR do not carry the header.
 - This variable is environment-only. There is no Settings UI equivalent.
 
 <Note>
