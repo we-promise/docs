@@ -84,6 +84,8 @@ When a pending transaction settles, the posted version replaces it automatically
 
 ## Troubleshooting
 
+**Error messages when linking accounts**: When account linking fails, Sure shows a short translated message rather than the raw API response. "The provider rejected the saved credentials" means Redbark rejected the API key — create a new one and update it in the provider panel. "The saved credentials can't read these accounts" means the key lacks access to those accounts. "The provider is limiting requests" means Redbark rate-limited the request — wait a few minutes and retry. "Could not load accounts from the provider" means the Redbark API was unreachable. The full API response is in the debug log for diagnostics.
+
 **Connection requires update**: your API key was revoked or expired. Create a new key in Redbark and update it in the Sure provider panel.
 
 **An account is missing**: check the account's consent is still active in Redbark under **Settings > Consents**, and note that brokerage accounts are not synced.

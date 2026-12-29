@@ -68,6 +68,17 @@ This means refunds and statement credits appear in your transaction list rather 
 
 ## Troubleshooting
 
+### Error messages when linking accounts
+
+When account linking fails, Sure shows a short translated message rather than the raw API response. The four messages and what they mean for Brex:
+
+- **"The provider rejected the saved credentials. Update them in Provider Settings."** — Brex rejected the token. It may be revoked, expired, or copied incorrectly.
+- **"The saved credentials can't read these accounts. Check their permissions and your plan with the provider."** — The token was accepted but lacks the required read scopes for these accounts.
+- **"The provider is limiting requests. Wait a few minutes, then try again."** — Brex rate-limited the request. Wait and retry.
+- **"Could not load accounts from the provider. Please try again later."** — The Brex API was unreachable or returned an unexpected error.
+
+The full API response is recorded in the debug log for diagnostics, but is never shown in the UI.
+
 ### Invalid API token
 
 Check that you copied the full token and that the token has not been revoked. Generate a new token from the Brex developer settings if needed.
@@ -78,7 +89,7 @@ The token must include all four required scopes: `accounts.cash.readonly`, `acco
 
 ### Expired credentials
 
-Brex tokens can expire or be revoked. When Brex rejects the token with a 401 or 403, Sure marks the connection as requiring an update and the sync fails — the connection card shows a **Reconnect** prompt instead of a green "Connected" status. This also applies when the token can list your accounts but is refused access to their transactions. Generate a new token and update the connection in **Settings → Providers → Brex**.
+Brex tokens can expire or be revoked. When Brex rejects the token, Sure marks the connection as requiring an update and the sync fails. The connection card shows a **Reconnect** prompt instead of a green "Connected" status. This also applies when the token can list your accounts but is refused access to their transactions. Generate a new token and update the connection in **Settings → Providers → Brex**.
 
 ### No accounts found after syncing
 
