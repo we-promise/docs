@@ -354,6 +354,25 @@ BRAND_NAME=MyOrg
 
 The combined value appears in the footer as `© <year>, <BRAND_NAME> <PRODUCT_NAME>`, and in the default email sender name. Other UI copy can use the product name or brand name separately.
 
+### Interface language variables
+
+By default, Sure loads translations for every supported interface language at startup. On single-language installations, you can reduce startup memory by restricting which languages are loaded.
+
+```txt
+# Comma-separated list of interface language codes to load at startup.
+# English is always included as a fallback. Leave blank to load all languages.
+# SURE_LOCALES=en
+# SURE_LOCALES=fr,pt-BR
+```
+
+Setting `SURE_LOCALES=en` loads English only and reduces startup memory by roughly 30–40 MiB on the web and worker processes. Setting `SURE_LOCALES=fr,pt-BR` loads those languages plus English. An empty value or a list with no recognized codes preserves the default behavior and loads all languages. Unknown codes in a valid list are ignored, and Sure logs them at startup.
+
+The language selector, URL parameters, and browser language negotiation use only the enabled languages. A saved preference for a disabled language no longer selects the interface but remains valid for unrelated profile changes. No migration is required.
+
+Both example Compose files pass this setting to the web and worker services. For an older Compose file, add `SURE_LOCALES: ${SURE_LOCALES:-}` under `x-rails-env`. Recreate both services after changing the setting.
+
+Use the language codes shown in **Settings → Preferences**.
+
 ### Market data provider variables
 
 Sure supports multiple securities pricing providers. You can configure them through environment variables or in the UI under **Settings > Self-Hosting**. See [market data providers](/providers/market-data) for details on each provider.
