@@ -109,6 +109,8 @@ After you change a transaction's category, a prompt may appear offering to creat
 
 Use subcategories when you want more detail within a broader category. For example, a parent category such as **Food & Dining** can contain subcategories such as **Groceries**, **Restaurants**, and **Coffee**. The category picker groups subcategories under their parent and indents them with a hierarchy indicator, so the full structure is visible in the transaction form, bulk edit, rule builder, search filters, and import mapping. Budgets can use subcategories individually or share the parent budget.
 
+When you assign a subcategory or view an applied filter, the full parent path is shown — for example, **Food & Dining > Restaurants**. In the picker list, a subcategory that is visible beneath its parent shows only its own name; when a search hides the parent row, both names are shown together so the context is clear. Searching for a parent name also returns its subcategories in the results. The applied filter badges, the transaction detail view, and the category filters in reports all use the same **Parent > Subcategory** format.
+
 ### Category filter sidebar
 
 When you filter transactions by category in the sidebar, parent and subcategory checkboxes are linked:
@@ -405,6 +407,12 @@ When a rule has a send email notification action, Sure records the set of transa
 If you edit the rule and change its match criteria — adding or removing a condition, changing a condition's type, operator, or value, or updating the rule's effective date — Sure re-records that baseline using the new conditions. Transactions that match the new criteria when the edit is saved are recorded as already delivered and are not included in the next digest. This prevents older transactions from appearing in the email as if they were new after a rule is widened.
 
 Editing any other part of the rule (name, action values, stop-processing toggle) does not reset the baseline.
+
+### Similar rule warning
+
+When you create or edit a rule, Sure checks whether another rule in your family already has overlapping conditions. If a similar rule is found, the form shows a list of those rules before saving. You can review the existing rules and either adjust your new rule or save it anyway.
+
+This check is advisory — it does not block saving. It runs only when you submit the rule form; rules created by the AI assistant, imports, or Quick Categorize are not checked.
 
 ### Rule order
 
