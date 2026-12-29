@@ -38,7 +38,7 @@ The current `Assistant.function_classes` registry exposes the following tools. T
 | `get_holdings` | Search Investment and Crypto account holdings, including portfolio, performance, and cost-basis data; results are paginated |
 | `get_balance_sheet` | Retrieve balance-sheet and net-worth data with historical information |
 | `get_income_statement` | Retrieve income and expenses by category for a date range |
-| `get_budget` | Compare a monthly budget with spending by category, with an optional prior-month trend comparison |
+| `get_budget` | Compare a monthly budget with spending by category, with an optional prior-month trend comparison. The `month` parameter must be a string in `YYYY-MM` or `MMM-YYYY` format, or absent (defaults to the current month). Passing a non-string value such as a number or array returns an error. |
 | `get_merchants` | List merchants with the IDs that `update_transaction` accepts and the exact names that `get_transactions` filters on |
 | `get_tags` | List family tags alphabetically |
 | `get_categories` | List family categories hierarchically, including IDs and parent relationships |
@@ -76,7 +76,7 @@ New rules are saved inactive; renaming an existing active rule can leave it acti
 | `unmatch_transfer` | Unlink a confirmed or pending transfer between two accounts, keeping both transactions. A confirmed transfer’s legs return to standard kinds; a pending match’s existing kinds are preserved. Pass the `transaction_id` of either side or the `transfer_id`. By default the pairing is rejected so auto-match won't suggest it again; pass `reject: false` to only unlink. Fee transactions attached to the transfer are deleted with it and listed in the result. Pass `dry_run: true` to preview the effect first. |
 | `update_transfer` | Switch a confirmed transfer from a non-investment, non-crypto account into an investment or crypto account between an investment contribution and a plain transfer. Both accounts must be writable. Contributions count as spending by default, unless the family turns off **Count investing as spending**. Use this when a brokerage or crypto account only converts currency and the round trip should not appear as an expense. Pass `dry_run: true` to preview the change first. |
 | `update_transaction` | Update an existing transaction's name, notes, category, merchant, or tags after finding it with `get_transactions` |
-| `update_budget` | Update budget allocations for a month |
+| `update_budget` | Update budget allocations for a month. The `month` parameter must be a string in `YYYY-MM` or `MMM-YYYY` format, or absent (defaults to the current month). Passing a non-string value such as a number or array returns an error. |
 | `set_opening_balance` | Set a manual account's opening balance and, optionally, the date it applies from. Returns whether the current balance will change as a result. Pass `dry_run: true` to preview the effect without writing. Accounts synced from a provider are refused. |
 
 `create_transaction` and `delete_transaction` write to the ledger. `delete_transaction` is permanent and irreversible. `import_bank_statement` is not read-only. It requires a bank-statement PDF already uploaded to Sure and creates an import for review; it does not publish the import automatically. Because MCP access is scoped to the Sure user who authorizes the client, tools can access that user's family data. Review tool calls whenever your client offers that option.
