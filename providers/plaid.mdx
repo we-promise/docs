@@ -375,6 +375,14 @@ Sure now gates the liabilities fetch on `billed_products` and `consented_product
 
 After upgrading, retry the institution's sync from **Accounts** using its refresh control. If it still fails, inspect the remaining sync error; this fix addresses the unconsented liabilities call.
 
+### Plaid import created default categories unexpectedly
+
+If you connected a Plaid account when your family had no categories set up, Sure previously created the full default category set during the import. This meant a family that intentionally had no categories would find them added after a Plaid sync.
+
+Plaid imports are now non-destructive with respect to categories. When your family has no categories, imported transactions arrive uncategorised instead. Category matching resumes automatically once you create categories.
+
+If default categories were created by an earlier import and you do not want them, you can delete them from **Edit categories** on the Transactions page.
+
 ### Retracted transactions not removed
 
 When Plaid removes a transaction (for example, a pending transaction that never settled, or a duplicate Plaid later corrects), Sure deletes the matching entry from your account during the next sync.
