@@ -989,7 +989,7 @@ On self-hosted instances, the securities and exchange-rate checks link super-adm
 | Service | What is checked |
 | --- | --- |
 | Langfuse | Whether `LANGFUSE_PUBLIC_KEY` and `LANGFUSE_SECRET_KEY` are both set. |
-| Sentry | Whether a DSN is configured and whether Sentry is enabled in the current environment. |
+| Sentry | Whether a DSN is configured and whether Sentry is enabled in the current environment. See [Error monitoring with Sentry](/self-hosting-sentry) for setup instructions. |
 | Skylight | Whether `SKYLIGHT_AUTHENTICATION` is present and whether `SKYLIGHT_ENABLED=false` has explicitly disabled it. |
 | Stripe | Whether `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET` are set. On managed instances, `STRIPE_MONTHLY_PRICE_ID` and `STRIPE_ANNUAL_PRICE_ID` are also required. On self-hosted instances those price IDs are noted as not required because the hosted checkout UI is disabled. |
 | PostHog | The effective key and host loaded at boot, plus browser analytics status and, on self-hosted instances, shared feedback status. An unset `POSTHOG_HOST` defaults to `https://us.i.posthog.com`; an explicitly blank host with a key reports incomplete configuration. |

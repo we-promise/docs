@@ -1,0 +1,64 @@
+---
+title: Error monitoring with Sentry
+description: Set up Sentry to receive error reports from your self-hosted Sure instance
+keywords: ['sentry', 'error monitoring', 'self-hosting', 'observability']
+---
+
+Sure can send errors to [Sentry](https://sentry.io) so you find out when something breaks. It's optional: without a DSN configured, nothing is sent.
+
+You can use Sentry's hosted service or [run Sentry yourself](https://develop.sentry.dev/self-hosted/). Self-hosting Sentry is free but resource-heavy: Sentry recommends at least 16 GB of RAM plus 16 GB of swap.
+
+## What leaves your server
+
+Sure sends Sentry more than error reports:
+
+- **Errors** from web requests and background jobs.
+- **Who was signed in.** Reports for signed-in users include their user ID, email address, display name, and IP address.
+- **App logs.** Some lines contain users' email addresses. For example, each API request logs the email of the user who made it.
+- **Performance data** for 25% of requests and jobs, with profiles for some of those.
+
+If you use the hosted service, this personal data goes to Sentry. Check that this fits your privacy obligations before enabling it.
+
+## Setup
+
+<Steps>
+  <Step title="Create a Sentry project">
+    In Sentry, create a project for Rails. Copy its DSN from **Settings > Projects > your project > Client Keys (DSN)**.
+  </Step>
+  <Step title="Set the DSN environment variable">
+    Set `SENTRY_DSN` for both the `web` and `worker` services:
+
+    ```bash
+    SENTRY_DSN=https://your-key@your-sentry-host/1
+    ```
+
+    With Docker Compose, add it to the shared `x-rails-env` anchor so both services receive it.
+  </Step>
+  <Step title="Restart both services">
+    ```bash
+    docker compose up -d
+    ```
+  </Step>
+  <Step title="Verify the configuration">
+    As a super admin, open the System Health page and check that Sentry shows as configured. This checks the settings only and sends no test event.
+
+    You can also check Sentry's status from the **Config** tab at `/admin/system_health?tab=configuration` under **Optional services**.
+  </Step>
+</Steps>
+
+Sure only sends error reports from the production environment.
+
+## Controlling volume
+
+Sure limits Redis errors itself, because a Redis outage can raise an error on nearly every request (Redis backs the page cache, Sidekiq, and the API rate limit). Each process sends at most one Sentry event per minute for each kind of Redis error. This means the event count in Sentry does not reflect how many requests were affected during a Redis outage. App logs are not limited this way.
+
+Sentry has its own controls for everything else:
+
+| Control | Hosted | Self-hosted |
+|---|---|---|
+| [Spike Protection](https://docs.sentry.io/pricing/quotas/spike-protection/) | On by default | Not available |
+| [Rate limit per client key](https://docs.sentry.io/pricing/quotas/manage-event-stream-guide/) | Business and Enterprise plans | Depends on your version |
+
+A per-key rate limit applies to every error sent with that key, so a flood of one error type can hide unrelated ones.
+
+The share of performance data captured is set in `config/initializers/sentry.rb` and has no environment variable.
