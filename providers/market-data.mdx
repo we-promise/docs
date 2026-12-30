@@ -47,9 +47,17 @@ When you set `SECURITIES_PROVIDERS` as an environment variable, it takes precede
 
 ### Multiple providers
 
-You can enable multiple securities providers at the same time. When searching for securities, Sure queries the active provider and assigns each security to the provider that found it. This lets you use different providers for different asset types — for example, Yahoo Finance for US stocks and MFAPI for Indian mutual funds.
+You can enable multiple securities providers at the same time. When searching for securities, Sure queries the active providers and assigns each security to the provider that found it. This lets you use different providers for different asset types — for example, Yahoo Finance for US stocks and MFAPI for Indian mutual funds.
 
-If you disable a provider that has securities assigned to it, those securities are marked offline until the provider is re-enabled.
+How Sure sets a security's price provider depends on whether the lookup was triggered automatically or by a user:
+
+- **User pick** — when you select a security from search results, your choice always sets the price provider, replacing any existing one.
+- **Automatic lookup** — when a bank sync or import resolves a security without a user pick, it preserves whichever provider the security already has. The existing provider is kept even if it is currently disabled.
+- **New or unassigned security** — if a security has no provider yet, the one found during the search is assigned.
+
+This means a bank sync or import cannot silently redirect a security's prices to a different provider for everyone holding it. If a security's provider is disabled, its prices remain paused until you re-enable the provider or pick a different one manually.
+
+If you disable a provider that has securities assigned to it, those securities are marked offline until the provider is re-enabled or you assign them to another provider.
 
 ## Provider details
 
