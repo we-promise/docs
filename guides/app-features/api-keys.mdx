@@ -63,7 +63,7 @@ When a key exceeds its limit, the API returns HTTP `429 Too Many Requests`. The 
 }
 ```
 
-Every API response includes rate limit headers:
+Successful API responses include rate limit headers when the rate-limit service is reachable:
 
 | Header | Description |
 | --- | --- |
@@ -71,9 +71,22 @@ Every API response includes rate limit headers:
 | `X-RateLimit-Remaining` | Requests remaining in the current window |
 | `X-RateLimit-Reset` | Seconds until the window resets |
 
+These headers may be absent if the rate-limit service is temporarily unreachable. In that case the request still succeeds and is usually not counted against the limit.
+
 <Note>
 Rate limiting only applies to hosted instances. Self-hosted deployments have no rate limit applied to API key requests.
 </Note>
+
+## Checking your usage
+
+You can query your current usage for an API key:
+
+```bash
+curl https://your-sure-instance.com/api/v1/usage \
+  -H "X-Api-Key: your-key-here"
+```
+
+This endpoint returns your current request count, remaining requests, and reset time. It requires the rate-limit service to be reachable — if it is not, the endpoint returns an error rather than partial data.
 
 ## Exporting to Google Sheets
 
