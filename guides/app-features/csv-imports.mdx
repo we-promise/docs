@@ -296,6 +296,25 @@ Categorize groceries,transaction,true,2024-01-01,"[{""condition_type"":""transac
 Tag coffee runs,transaction,true,,"[{""condition_type"":""transaction_name"",""operator"":""like"",""value"":""coffee""}]","[{""action_type"":""set_transaction_tags"",""value"":""Coffee,Personal""}]"
 ```
 
+## Creating imports via the API
+
+The `POST /api/v1/imports` endpoint lets you create an import programmatically. When you include CSV column-mapping parameters and set `publish=true`, Sure runs the same processing pipeline as the web configure flow:
+
+1. Saves the import record.
+2. Generates rows from the CSV content.
+3. Syncs category, tag, and account mappings for the import.
+4. Checks publishing conditions and queues the import job.
+
+Publishing is blocked and returns a 422 if any account mappings remain unassigned or invalid. It returns a 403 if you do not have write access to every target account, or if you are a guest and the import would create new categories or tags.
+
+All error responses from a failed publish include an `import_id` field. Use that ID to fetch the import with `GET /api/v1/imports/{id}` and inspect its state, or navigate to the imports page in the web app to finish configuring and publishing it manually.
+
+If row generation or mapping sync fails after the file is accepted, the import is marked as failed and a 500 is returned with the `import_id`. The import record is preserved so you can review the error and decide whether to delete it or retry from the web app.
+
+<Note>
+Mapping sync for one import does not remove or affect mappings belonging to other imports. Each sync pass is scoped to the import being processed.
+</Note>
+
 ## Tips for successful imports
 
 1. **Use templates**: Download CSV templates from the import screen for the correct format
@@ -338,6 +357,17 @@ When importing transactions, ensure the account names in your CSV exactly match 
 ### Duplicate transactions
 
 Sure will import all rows from your CSV. Review your data before importing to avoid duplicates.
+
+### API import created but not published when using publish=true
+
+If you create an import via the API with `publish=true` and receive a 422 response, the import was created and rows were generated, but Sure could not publish it. The response body includes an `import_id`. Common causes:
+
+- **Unmapped accounts**: the CSV references account names that could not be matched to existing accounts. Use `GET /api/v1/imports/{import_id}` to check `stats.unassigned_mappings_count`, then complete the mapping in the web app.
+- **Invalid mappings**: one or more mappings failed validation. Open the import in the web app to review and correct them.
+
+If you receive a 403, either you do not have write access to a target account, or the import would create new categories or tags and your token belongs to a guest user.
+
+In both cases, the import is preserved. Navigate to **Settings → Imports** in the web app and use the returned `import_id` to locate and complete it.
 
 ### Rule import with tag conditions produces broken rules
 
