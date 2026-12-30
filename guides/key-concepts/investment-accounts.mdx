@@ -615,6 +615,62 @@ This conversion is not available for wallet-type crypto accounts. Only exchange 
 
 Excluded transactions cannot be converted, including originals excluded by an earlier conversion. Re-including the original removes that exclusion, so avoid converting it again and creating a duplicate trade.
 
+## Stock plan grants and vesting
+
+A **stock plan** investment account (subtype `stock_plan`) tracks employer equity awards — RSUs and stock options — alongside their vesting schedules. Grants on a stock plan account are tracked as a plan, not as holdings: vests do not create lots, so they do not change the account balance or your net worth.
+
+### What a grant records
+
+Each grant (`EquityGrant`) stores:
+
+| Field | Description |
+| --- | --- |
+| Ticker | The company's stock ticker symbol (up to 20 characters) |
+| Grant type | `rsu` (Restricted Stock Units) or `option` (stock option) |
+| Total units | The total number of units awarded (optional) |
+| Strike price | The exercise price per unit for options (optional) |
+| Grant date | The date the award was made (optional) |
+| Grant identifier | An optional reference number for the grant (up to 100 characters) |
+| Notes | Free-text notes (up to 500 characters) |
+| Forfeited on | The date the grant was forfeited, if applicable |
+
+Each vest event (`EquityVest`) within a grant records:
+
+| Field | Description |
+| --- | --- |
+| Vest date | The date units vest |
+| Units | The number of units vesting on this date |
+| Units withheld | Units withheld for taxes (optional) |
+| Net proceeds | Net proceeds received on vesting (optional) |
+
+### How vesting is calculated
+
+- **Vested units** — vest events whose date has passed and that fall before any forfeiture date.
+- **Unvested units** — vest events scheduled after today, plus any units granted but not yet on a vest schedule (when total units exceeds the sum of scheduled vests).
+- If a grant was forfeited, vest events after the forfeiture date are excluded from both counts.
+- If the vesting schedule adds up to more than the total units granted, the grant is flagged as overscheduled. Both numbers are kept, and you can correct whichever is wrong.
+
+### Pricing
+
+Sure looks up the grant's security in the background when you first enter or change a ticker. The security is then priced nightly along with benchmarks and watchlist items. Only an exact ticker match counts — ACME is never priced as ACMEX. When a ticker is listed in several countries, Sure tries your account's own country first.
+
+If a security lookup fails (the provider is unavailable), Sure retries it on the next nightly import. When a ticker is not known to any provider, the grant keeps an offline security rather than leaving pricing blank indefinitely.
+
+### What changes on a grant affect
+
+- **Changing the ticker** drops the old security link immediately and queues a fresh lookup.
+- **Merging duplicate securities** moves their associated grants to the surviving security.
+- **Moving a stale SimpleFIN account** to a replacement account moves its grants too. If the destination account cannot hold grants (it is not an investment account), the move stops and nothing is lost.
+
+### Adding a stock plan account
+
+1. Click **+ Add Account** on your dashboard.
+2. Select **Investment**.
+3. Choose **Stock plan** from the subtype list.
+4. Enter the account name and click **Create Account**.
+
+A screen to enter individual grants is coming in a follow-up release.
+
 ## Adding Investment Accounts
 
 1. Click **+ Add Account** on your dashboard
