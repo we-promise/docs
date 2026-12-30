@@ -63,7 +63,7 @@ When a key exceeds its limit, the API returns HTTP `429 Too Many Requests`. The 
 }
 ```
 
-Every API response includes rate limit headers:
+Successful API responses normally include rate limit headers:
 
 | Header | Description |
 | --- | --- |
@@ -71,9 +71,30 @@ Every API response includes rate limit headers:
 | `X-RateLimit-Remaining` | Requests remaining in the current window |
 | `X-RateLimit-Reset` | Seconds until the window resets |
 
+These headers may be absent if the rate limit service is temporarily unavailable. The request still succeeds in that case — the missing headers do not indicate an error.
+
 <Note>
 Rate limiting only applies to hosted instances. Self-hosted deployments have no rate limit applied to API key requests.
 </Note>
+
+## Checking your usage
+
+`GET /api/v1/usage` returns the current request count, limit, remaining requests, and reset time for your API key:
+
+```json
+{
+  "rate_limit": {
+    "tier": "standard",
+    "limit": 100,
+    "current_count": 42,
+    "remaining": 58,
+    "reset_in_seconds": 1800,
+    "reset_at": "2024-01-01T13:00:00Z"
+  }
+}
+```
+
+This endpoint reads directly from the rate limit service. It returns an error if that service is unreachable, unlike other endpoints that continue working when it is down.
 
 ## Exporting to Google Sheets
 
