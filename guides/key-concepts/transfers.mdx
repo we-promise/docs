@@ -114,6 +114,16 @@ Sure looks for transaction pairs that:
 - Have opposite amounts (one positive, one negative)
 - Occurred within a date window
 
+**When matches appear during a family sync**
+
+When a family sync runs, Sure defers transfer matching until all accounts in the family have finished syncing. Matches appear together when the whole family sync completes rather than one account at a time. This reduces redundant matching work as family size grows.
+
+If a family sync goes stale — for example, because a worker restarted — and accounts had already finished syncing before the sync was marked stale, Sure queues one matching pass for those accounts. Without this, accounts that completed before the interruption would not get their matches until the next full sync.
+
+Standalone account syncs (triggered manually or by a provider event outside a family sync) still match for themselves immediately after completing, so single-account syncs are not affected.
+
+If the matching pass fails, Sure retries it in a background job so the family sync's completion is preserved.
+
 ### Date Windows
 
 | Transaction Status | Window |
@@ -304,6 +314,12 @@ If a transfer is rejected or deleted after creation, the idempotency key is clea
 ### Transfer matching stops mid-sync
 
 When two account syncs run at the same time, each transfer candidate is matched in its own isolated savepoint. A conflict on one pair no longer affects the others, so all remaining candidates continue to be processed.
+
+### Matches not appearing until all accounts finish syncing
+
+During a family sync, Sure runs one matching pass after all accounts complete rather than matching after each account. If some accounts in your family are slow or still running, matches for already-finished accounts will not appear until the full family sync ends.
+
+If a sync is running and a worker restarts before it completes, the sync is marked stale after 24 hours. Sure then queues a matching pass for the accounts that had already finished. Matches from those accounts appear once that job runs.
 
 ### Unmatched Transfers
 
