@@ -1,0 +1,93 @@
+---
+title: Portfolio analytics
+description: Track your investments across all accounts, set allocation targets, review income and realized gains, and use X-ray checks to spot concentration risks.
+keywords: ['portfolio', 'investments', 'allocation targets', 'rebalance', 'x-ray', 'realized gains', 'asset allocation']
+---
+
+The Portfolio page shows everything you hold across your investment and crypto accounts in one place. It is a preview feature — you need preview features enabled to access it.
+
+## Sections
+
+The Portfolio page is split into sections that you can reorder and collapse to fit how you work. Sections include:
+
+- **Overview** — key figures such as total value, performance, and return
+- **Portfolio value** — a chart of your portfolio's value over the selected period
+- **Return index** — a chart rebased to 100 at the start of the period, with the effect of money you paid in or took out removed; a level of 121 means a 21% return
+- **Holdings** — every security you hold, with quantity, price, value, and cost basis
+- **Accounts** — your individual investment and crypto accounts with their balances
+- **Account comparison** — your largest accounts measured against the whole portfolio; each line starts at 100 on the first day it held anything, so it shows how well an account did, not how big it is
+- **What moved the value** — a breakdown of what drove the change in your portfolio value: market movement, dividends and interest, contributions and withdrawals, fees, currency movement, and revaluations
+- **Income** — dividends and interest received over the period, with expected payments
+- **Realised P&L** — realized gains and losses from securities you have sold
+- **Allocation targets** — how your portfolio sits against your chosen asset-class targets
+- **X-ray** — simple checks on how your portfolio is spread
+
+## Filtering by account
+
+If you hold investments across more than one account, an account filter appears at the top of the page. Selecting an account narrows every section to that account. The allocation targets section always covers your whole portfolio, regardless of the account filter.
+
+## Allocation targets
+
+Allocation targets let you set a desired weight for each asset class and see how far your portfolio has moved from that.
+
+To set targets:
+
+<Steps>
+  <Step title="Open the Allocation targets section">
+    Scroll to the Allocation targets section on the Portfolio page and click **Set targets** (or **Edit targets** if you have already set some).
+  </Step>
+  <Step title="Choose a preset or enter weights">
+    Select a preset such as Balanced (60% equity, 40% fixed income) or Growth (80% equity, 20% fixed income) to start from, or enter each asset class's weight directly. Weights must add up to 100. Leave a class empty if you do not want to hold it.
+  </Step>
+  <Step title="Set a tolerance band">
+    Enter a tolerance band in percentage points. A class is shown as "in band" while it is within that many points of its target.
+  </Step>
+  <Step title="Save targets">
+    Click **Save targets**. The section updates to show each asset class's actual weight, its target, and whether it is overweight, underweight, or in band.
+  </Step>
+</Steps>
+
+Asset classes are assigned to your holdings automatically based on the security's classification. If a holding has no asset class, it is excluded from the allocation comparison.
+
+## Rebalance plan
+
+Once you have allocation targets set, the Allocation targets section shows a **Plan a rebalance** link. The rebalance plan works out the buys and sells that would move your whole portfolio towards its targets.
+
+You can choose how to reach the targets:
+
+- **Buy only** — only add money; never sell anything
+- **Buy and sell** — sell overweight positions and buy underweight ones
+
+If you have new cash to invest, enter the amount in the **New cash to invest** field and the plan adjusts to deploy it towards your targets first.
+
+Holdings that are not classified by asset class are left out of the plan. The plan does not account for taxes or trading fees.
+
+## X-ray checks
+
+X-ray runs a set of simple checks on how your portfolio is spread and flags anything outside common limits. The checks are not financial advice — they are guardrails to prompt review.
+
+The default checks are:
+
+| Check | What it measures |
+| --- | --- |
+| **Largest account** | Whether any single account holds more than the limit of your total investments |
+| **Mix of asset classes** | Whether equity and fixed income are within their configured ranges |
+| **Currencies** | Whether your main currency stays above a minimum share, and whether any foreign currency exceeds its limit |
+| **Emergency fund** | Whether a goal you designate as your emergency fund is fully funded |
+| **Liquidity** | Whether enough of your portfolio is in liquid assets |
+
+To adjust the limits or turn a check off, click **Change checks** in the X-ray section.
+
+## Realized P&L
+
+The Realised P&L section shows gains and losses from securities you have sold. Each row shows the security, the gain or loss, and the proceeds.
+
+Trades labeled **Transfer**, **Sweep In**, or **Sweep Out** are excluded from the report because those labels mean the asset moved to another account you own, not an actual sale. Trades labeled **Exchange** on a security are included because a security-for-security exchange can be a taxable disposal.
+
+## Income
+
+The Income section shows dividends and interest received over the selected period, broken down by security and by month. Expected payments show dividends that have been declared but not yet paid into your account.
+
+<Note>
+Expected payments only appear for securities where the data provider has supplied a declared dividend date.
+</Note>

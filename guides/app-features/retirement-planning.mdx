@@ -1,0 +1,118 @@
+---
+title: Retirement planning
+description: Use Sure's retirement planner to set a financial independence number, project your portfolio year by year, and run Monte Carlo simulations to test your plan.
+keywords: ['retirement', 'retirement planning', 'FIRE', 'financial independence', 'monte carlo', 'retirement planner']
+---
+
+The retirement planner projects your portfolio year by year and helps you work out when you can retire. It is a preview feature — you need preview features enabled to access it.
+
+The planner is personal: it uses the accounts your user can see and stores one plan per user, not per household.
+
+## How the plan works
+
+The planner builds a year-by-year projection from:
+
+- **Your current savings** — the cash, investment, and crypto accounts you choose to fund the plan from (or all of them if you do not select any)
+- **Your savings rate** — either a rate you set or one derived from your median monthly income and spending over the last 12 whole months
+- **A set of spending and income lines** — living costs and loan repayments are seeded automatically from your account data the first time you save your settings; you can add, edit, and remove lines from there
+
+Each year the plan adds what you save, deducts what you spend, and applies the expected annual return before inflation. The year-by-year table shows the portfolio at each year end in today's money (real terms).
+
+## Planning modes
+
+The planner has two modes, set in **Settings**:
+
+| Mode | Description |
+| --- | --- |
+| **Retire on my retirement date** | The plan saves until your retirement date, then draws down. You set the date in settings. |
+| **Retire as early as the money allows** | The plan finds the earliest year your savings cover your spending to the end of the plan at the expected return. It retires on 1 January of that year. |
+
+## Configuring settings
+
+Open **Settings** from the retirement planner to adjust:
+
+| Setting | Description |
+| --- | --- |
+| **Safe withdrawal rate** | The share of your portfolio you plan to live on each year. 4% is the common rule of thumb. |
+| **Expected annual return** | Your expected yearly compound return before inflation. |
+| **Inflation** | The inflation rate used to convert future values into today's money. |
+| **Return volatility** | How much a year's return typically varies from the expected one. Used by Monte Carlo simulations. 12% is roughly a balanced portfolio. |
+| **Savings rate** | Leave blank to derive it from your income and spending, or set a rate to override it. |
+| **Retirement date** | The date you plan to retire, used in traditional mode. |
+| **Year of birth** | Needed to show your age alongside each year in the table. |
+| **Plan to age** | The age the projection runs to. Must be between 50 and 120. |
+| **Confidence target** | The minimum success rate used to find the earliest confident retirement year in Monte Carlo. |
+| **Fund the plan from** | The accounts the plan draws its opening balance from. If none are ticked, it uses all cash, investment, and crypto accounts. |
+
+## Financial independence number
+
+The financial independence (FI) number is the portfolio value that would fund your living costs indefinitely at your chosen withdrawal rate:
+
+```
+FI number = annual living costs ÷ safe withdrawal rate
+```
+
+The living costs figure comes from your median monthly spending over the last 12 whole months, leaving out loan payments, interest payments, and money you invest (which are already counted as contributions).
+
+Once you add a living-costs line to the planner, that line's amount replaces the derived figure.
+
+## Spending and income lines
+
+Lines let you model future spending and income beyond what you already track. The first time you save your settings, Sure seeds the plan with your current living costs and loan repayments.
+
+Each line has:
+
+- **Type** — Spending, Income (such as a pension), or One-off (a single payment in a specific year)
+- **Name**
+- **Amount** — the annual amount for spending or income; a one-off is paid once in the From year
+- **From year / To year** — the years the line runs between; leave blank to run from now to the end of the plan
+- **Rises with inflation** — turn off for fixed amounts such as a loan repayment
+
+To add a line, click **Add** in the Spending and income section. To edit or delete an existing line, use the row's edit and delete controls.
+
+<Note>
+Spending and income lines that are in a currency without an exchange rate for today are excluded from the plan. The page shows how many lines are affected.
+</Note>
+
+## Year-by-year table
+
+The table shows one row per calendar year from the current year to the year you plan to. Each row shows:
+
+| Column | Description |
+| --- | --- |
+| **Year** | The calendar year |
+| **Age** | Your age at the end of that year (requires year of birth in settings) |
+| **Paid in** | Contributions that year, from your savings rate |
+| **Taken out** | Withdrawals that year, from your spending lines |
+| **Growth** | Investment return that year |
+| **End of year** | Portfolio value at year end |
+| **In today's money** | End-of-year value in real terms (adjusted for inflation) |
+
+The first year counts only the fraction of the year remaining from today. This means a plan read on 31 December counts only one day of the current year rather than a full year.
+
+## Milestones
+
+Milestones mark key points in the plan, shown in today's money:
+
+| Milestone | Description |
+| --- | --- |
+| **25% / 50% / 75% of your FI number** | Intermediate targets on the path to financial independence |
+| **Financial independence** | When the portfolio first reaches your FI number |
+| **Coast FI** | When your savings alone, with nothing more added, would grow to your FI number by your retirement date |
+
+## Monte Carlo simulations
+
+The **Chance of success** section runs your plan through many simulated markets with varying returns and shows how often the money lasts to the end of the plan.
+
+Simulations model returns as varying around your expected annual return by the return volatility you set, independently each year. The results show:
+
+- **Chance the money lasts** — the share of simulated markets where the portfolio lasts to the end of the plan
+- **If the worst years come first** — the same simulations with each run's worst years moved to the start of retirement (a stress test)
+- **Earliest retirement at your confidence target** — the earliest year where the chance of success meets or exceeds your confidence target
+- **Heatmap** — chance of success across different expected return and savings rate combinations
+
+The simulation requires a saved plan with a retirement year. If the planner has not found a retirement year (for example, because no spending lines are set), the simulation section is not shown.
+
+<Note>
+Monte Carlo figures are before tax. Returns vary independently each year — no correlation or regime structure is modelled.
+</Note>
