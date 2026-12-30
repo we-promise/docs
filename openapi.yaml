@@ -7733,7 +7733,10 @@ paths:
               schema:
                 "$ref": "#/components/schemas/ImportResponse"
         '403':
-          description: guest users cannot import family configuration
+          description: 'guest users cannot import family configuration; or publish=true
+            was set and the requester lacks write access to a target account, or is
+            a guest trying to create categories or tags. import_id is included so
+            the import can be retrieved or completed via the web app.'
           content:
             application/json:
               schema:
@@ -7741,7 +7744,10 @@ paths:
                 - "$ref": "#/components/schemas/ErrorResponse"
                 - "$ref": "#/components/schemas/ErrorResponseWithImportId"
         '422':
-          description: validation error or publish rejection
+          description: 'validation error, invalid import type, or publish rejection.
+            When publish=true is set and account mappings are unassigned or invalid,
+            the import is created but not published; import_id is included so the
+            import can be completed via the web app.'
           content:
             application/json:
               schema:
@@ -7749,7 +7755,9 @@ paths:
                 - "$ref": "#/components/schemas/ErrorResponse"
                 - "$ref": "#/components/schemas/ErrorResponseWithImportId"
         '500':
-          description: import uploaded but publish enqueue failed
+          description: 'import was uploaded and rows were generated, but processing
+            (row generation or mapping sync) failed. The import is marked failed;
+            import_id is included for retry or inspection.'
           content:
             application/json:
               schema:
@@ -7787,8 +7795,13 @@ paths:
                   description: Account ID to import into
                 publish:
                   type: string
-                  description: Set to "true" to automatically queue for processing
-                    if configuration is valid
+                  description: Set to "true" to automatically queue the import for
+                    processing after row generation and mapping sync. Publishing is
+                    blocked and returns a 422 if any account mappings are unassigned
+                    or invalid. Returns 403 if you lack write access to any target
+                    account or if a guest tries to create categories or tags. The
+                    import ID is included in all error responses so you can retrieve
+                    or complete the import later.
                 date_col_label:
                   type: string
                   description: CSV imports only. Header name for the date column
@@ -7898,8 +7911,13 @@ paths:
                   description: Account ID to import into
                 publish:
                   type: string
-                  description: Set to "true" to automatically queue for processing
-                    if configuration is valid
+                  description: Set to "true" to automatically queue the import for
+                    processing after row generation and mapping sync. Publishing is
+                    blocked and returns a 422 if any account mappings are unassigned
+                    or invalid. Returns 403 if you lack write access to any target
+                    account or if a guest tries to create categories or tags. The
+                    import ID is included in all error responses so you can retrieve
+                    or complete the import later.
                 date_col_label:
                   type: string
                   description: CSV imports only. Header name for the date column
