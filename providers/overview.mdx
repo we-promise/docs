@@ -120,6 +120,14 @@ Available providers include Yahoo Finance, Twelve Data, Tiingo, EODHD, Alpha Van
 - **Pricing**: Paid service (API access requires a Redbark Developer or Professional plan)
 - **Documentation**: [Redbark](/providers/redbark)
 
+## Provider redirect behavior
+
+Provider clients follow redirects only within the same origin. A redirect is followed when the destination shares the same scheme, host, and port as the original request, or when the redirect goes from a bare domain to its own `www` subdomain (for example, `example.com` to `www.example.com`).
+
+Any other redirect — to a different host, scheme, or port — is not followed. The provider client receives the 3xx response with an empty body and raises its usual sync error. No credentials or request body are forwarded to the redirect destination.
+
+Blocked and `www` redirects are recorded in **Settings → Debug** with the provider name, HTTP status, and origin pair so you can diagnose sync failures caused by an unexpected redirect.
+
 ## Account visibility for family members
 
 Provider connection cards on the accounts page show each family member only accounts they own or that have been shared with them. If an admin connects a provider with multiple accounts and shares only some of them with a member, that member's card lists only their accessible accounts.
