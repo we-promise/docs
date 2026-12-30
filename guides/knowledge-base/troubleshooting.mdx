@@ -3,6 +3,26 @@ title: "Troubleshooting"
 ---
 
 
+## Retirement planner deducts too much loan interest from living costs
+
+The retirement planner left loan interest out of living costs when a repayment already covered it. In two cases it left out too much, so projected living costs appeared lower than they should have been.
+
+<AccordionGroup>
+  <Accordion title="What caused this issue?">
+    **Repayment in a currency with no exchange rate into the loan's currency.** A repayment in a foreign currency was treated as covering every charge on the loan — even charges in its own currency — when no rate existed to convert between them. For example, a £100 repayment and a £300 lender credit against a £1,000 charge would leave only £400 in spending instead of £600.
+
+    **Weekend premium misidentified as interest.** When a lender posts weekend interest after the weekend and a holiday ahead of it, a small premium charged on the weekend could be counted as ordinary interest. For example, a $43 premium beside $560 of interest was excluded from living costs as though the repayment had covered it. Only the $560 is actual interest.
+  </Accordion>
+
+  <Accordion title="How was it fixed?">
+    When all of a month's payments are in a single currency, the planner now totals those payments in that currency and compares them only with charges in the same currency. Payments in multiple currencies, or charges in a currency the payments can't be compared with, continue to be treated as covering those charges, as before.
+
+    The weekend premium check now requires every day between the first and last lender postings to have an interest entry. A holiday posted in the other direction no longer satisfies that requirement, so a premium beside ordinary interest stays in living costs.
+
+    This fix was merged in [Sure PR #7059](https://github.com/we-promise/sure/pull/7059). Upgrade to the latest release to get this fix. No configuration change is required.
+  </Accordion>
+</AccordionGroup>
+
 ## Sparklines not visible in the account sidebar
 
 Account trend sparklines — the small charts next to account groups and individual account rows in the sidebar — did not render in some versions. The charts appeared blank even though the sparkline data had loaded correctly.
