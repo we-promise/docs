@@ -3,6 +3,30 @@ title: "Troubleshooting"
 ---
 
 
+## Trade or dividend save appears to fail when a queue outage occurs
+
+If you saved a dividend or trade that referenced a security with a pending placeholder, the request could look like it failed — showing no success notice, leaving attribute locking and account sync skipped, and causing trade imports to be marked failed and re-imported on retry — even though the entry was saved correctly.
+
+<AccordionGroup>
+  <Accordion title="What caused this issue?">
+    When a ticker has both a pending placeholder security and a listed security, Sure queues a background job (`SecurityPlaceholderSettlementJob`) to merge the placeholder into the listed record. The job was scheduled to run after the database transaction committed. If the job queue (Redis) was unreachable or rejected the job at that moment, the exception escaped the transaction after the dividend was already saved. The request appeared failed, and attribute locking, the account sync, and `mark_user_modified!` never ran.
+
+    The same failure caused the trades API to return a 500 for a successfully saved dividend, and trade imports to be marked failed and retried, risking duplicate entries.
+  </Accordion>
+
+  <Accordion title="How was it fixed?">
+    The resolver now queues the settlement job through `SecurityPlaceholderSettlementJob.enqueue`, which waits for every open transaction to commit before attempting the enqueue. If the job cannot be queued, Sure records the failure (Rails log, Sentry, and a `security_resolution` debug log entry with both security IDs and the family) instead of raising. The placeholder stays in `resolution_pending` state, so the next lookup of the same ticker queues the settlement again automatically. There is no new scheduled retry.
+
+    Only the settlement enqueue failure is rescued. Other save, commit, and queue errors surface as before.
+
+    Upgrade to a build containing [Sure PR #7023](https://github.com/we-promise/sure/pull/7023). No configuration change is required.
+  </Accordion>
+
+  <Accordion title="How do I confirm the settlement will retry?">
+    Go to **Settings → Debug** and filter by the `security_resolution` category. An `error`-level entry confirms that the placeholder settlement could not be queued and includes both security IDs and the ticker. The placeholder remains `resolution_pending`, so the next trade or dividend entry for that ticker without an exchange will queue the settlement again.
+  </Accordion>
+</AccordionGroup>
+
 ## Sparklines not visible in the account sidebar
 
 Account trend sparklines — the small charts next to account groups and individual account rows in the sidebar — did not render in some versions. The charts appeared blank even though the sparkline data had loaded correctly.
