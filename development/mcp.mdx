@@ -75,6 +75,7 @@ New rules are saved inactive; renaming an existing active rule can leave it acti
 | `review_transfer` | Confirm or reject a pending auto-matched transfer. Pass the `transfer_id` from `get_transfer_match_candidates` and `action: "confirm"` or `action: "reject"`. Confirming keeps the match and sets the transfer kinds. Rejecting unlinks the two transactions and stops auto-match from suggesting that pairing again. Only pending transfers can be reviewed; both accounts must be writable. |
 | `unmatch_transfer` | Unlink a confirmed or pending transfer between two accounts, keeping both transactions. A confirmed transfer’s legs return to standard kinds; a pending match’s existing kinds are preserved. Pass the `transaction_id` of either side or the `transfer_id`. By default the pairing is rejected so auto-match won't suggest it again; pass `reject: false` to only unlink. Fee transactions attached to the transfer are deleted with it and listed in the result. Pass `dry_run: true` to preview the effect first. |
 | `update_transfer` | Switch a confirmed transfer from a non-investment, non-crypto account into an investment or crypto account between an investment contribution and a plain transfer. Both accounts must be writable. Contributions count as spending by default, unless the family turns off **Count investing as spending**. Use this when a brokerage or crypto account only converts currency and the round trip should not appear as an expense. Pass `dry_run: true` to preview the change first. |
+| `split_transaction` / `unsplit_transaction` | Split a transaction into parts with their own amounts, categories, and tags (optionally excluding some, such as a flatmate's share), re-split it, or undo the split |
 | `update_transaction` | Update an existing transaction's name, notes, category, merchant, or tags after finding it with `get_transactions` |
 | `update_budget` | Update budget allocations for a month |
 | `set_opening_balance` | Set a manual account's opening balance and, optionally, the date it applies from. Returns whether the current balance will change as a result. Pass `dry_run: true` to preview the effect without writing. Accounts synced from a provider are refused. |
@@ -103,6 +104,8 @@ These tools appear only when the MCP user has opted into preview features under 
 | `create_bill` | Create a bill, subscription, installment plan, or income schedule; confirm key details with the user before calling |
 | `update_bill` | Update one bill's configuration; amount changes apply from today forward and status accepts `active` or `paused` |
 | `record_bill_payment` | Record a partial or full payment against a bill's open occurrence |
+| `prepare_trade_import` | Map a broker's trade CSV to a pending trade import with the manual import's steps, and report the mapping, detected date format, invalid rows, and a sample. Nothing is imported — the import stays pending until it is published from the Imports page |
+| `suggest_security_classification` | Propose an asset class, sub-class, sector, and region for held securities. Records a proposal for a person to approve and changes no security; securities classified by hand or locked are skipped |
 
 These tools are designed for agents that maintain a document-backed record of a family's wealth over time.
 
@@ -110,7 +113,11 @@ These tools are designed for agents that maintain a document-backed record of a 
 
 Sure serves MCP over JSON-RPC 2.0 at the URL displayed in **Settings > MCP Server**. The endpoint supports `initialize`, `tools/list`, and `tools/call` over HTTP `POST` requests. MCP-compatible clients use this URL and handle browser-based sign-in and authorization with Sure.
 
-Sure authenticates each MCP request with an active OAuth access token that has the `read_write` scope. The token's resource owner determines the Sure user and family available to the tools. Sure creates a fresh transient session for that user for the request so an existing browser or impersonation session is not reused.
+Sure authenticates each MCP request with an active OAuth access token that has the `mcp:read_write` scope. The token's resource owner determines the Sure user and family available to the tools. Sure creates a fresh transient session for that user for the request so an existing browser or impersonation session is not reused.
+
+<Note>
+**MCP OAuth scope migration:** New dynamic client registrations receive the `mcp:read_write` scope only. If you have an existing MCP client that was registered before this change, reconnect it within 90 days of the upgrade migration. After the cutoff, `/mcp` returns HTTP 403 `insufficient_scope` for tokens without the MCP scope. If your client registration does not support `mcp:read_write`, remove and re-add the connector to register a new client. The `WWW-Authenticate` response header identifies the required scope and the protected resource metadata URL. Static `MCP_API_TOKEN` authentication and ordinary JSON API clients are not affected.
+</Note>
 
 ### Dynamic client registration redirect URIs
 
