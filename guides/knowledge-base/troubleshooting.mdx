@@ -1183,6 +1183,24 @@ Sure caches AI-generated results to avoid redundant API calls and costs. Once a 
 
 </AccordionGroup>
 
+## Monthly Breakdown totals are higher than the summary cards with a mid-month custom range
+
+When you set a custom date range that starts partway through a month — for example, September 15 to October 15 — the first row of the Monthly Breakdown in Reports previously covered the entire calendar month rather than starting from your selected start date. That made the first row's total and the computed monthly averages larger than the summary cards, which correctly reflected only the transactions within your range.
+
+<AccordionGroup>
+  <Accordion title="What caused this issue?">
+    The function that builds Monthly Breakdown data (`build_trends_data`) started each month's row on the 1st and only clamped the end of the last row. The first row therefore included transactions from the beginning of the month even when your custom range started later, causing the row total to exceed the report's summary figures.
+
+    For example, a range of September 15 to October 15 would show September's full month expenses in the first row instead of only the expenses from September 15 onward.
+  </Accordion>
+
+  <Accordion title="How was it fixed?">
+    The first row of Monthly Breakdown now starts at your custom start date. The row label and the current-month indicator still use the calendar month name. All subsequent rows begin on the 1st of their respective months as before.
+
+    This fix is in [Sure PR #4636](https://github.com/we-promise/sure/pull/4636) on `main`. Upgrade to a build containing that fix. No configuration change is required.
+  </Accordion>
+</AccordionGroup>
+
 ## Drawer close button missing on mobile, or two Customize buttons visible on the dashboard
 
 On mobile, certain drawers (transactions, trades, transfers, holdings, and valuations) showed no close button because the responsive close button was configured to appear only at large screen widths. On the dashboard, the desktop Customize button appeared alongside the mobile button because `hidden` was not overriding the component's `inline-flex` display.
