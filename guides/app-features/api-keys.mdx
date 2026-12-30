@@ -71,6 +71,36 @@ Every API response includes rate limit headers:
 | `X-RateLimit-Remaining` | Requests remaining in the current window |
 | `X-RateLimit-Reset` | Seconds until the window resets |
 
+### Checking usage programmatically
+
+`GET /api/v1/usage` returns the current rate limit status for the authenticated API key without counting against the limit:
+
+```bash
+curl https://your-sure-instance.com/api/v1/usage \
+  -H "X-Api-Key: your-key-here"
+```
+
+```json
+{
+  "api_key": {
+    "name": "Budget export script",
+    "scopes": ["read"],
+    "last_used_at": "2026-12-30T09:00:00Z",
+    "created_at": "2026-01-01T00:00:00Z"
+  },
+  "rate_limit": {
+    "tier": "standard",
+    "limit": 100,
+    "current_count": 42,
+    "remaining": 58,
+    "reset_in_seconds": 1800,
+    "reset_at": "2026-12-30T10:00:00Z"
+  }
+}
+```
+
+This endpoint requires at least `read` scope. OAuth tokens receive a message indicating that detailed usage tracking is only available for API key authentication.
+
 <Note>
 Rate limiting only applies to hosted instances. Self-hosted deployments have no rate limit applied to API key requests.
 </Note>
