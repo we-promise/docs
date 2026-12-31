@@ -3,6 +3,26 @@ title: "Troubleshooting"
 ---
 
 
+## Default period changes unexpectedly on the portfolio page
+
+Hovering over period options in the portfolio period menu — without clicking — could change your saved default period. For example, moving the pointer over "Last 365 days" on the dashboard would save that as your default, overwriting the period you had previously selected.
+
+The same hover behavior also caused unnecessary page loads: moving across three rows of the period menu triggered three full `/portfolio` requests, most of them for periods that were not cached.
+
+<AccordionGroup>
+  <Accordion title="What caused this issue?">
+    Turbo preloads a link's destination when the pointer rests on it. The portfolio period menu, account filter, and holdings sort headers are all navigation links. Each hover triggered a full page request for that period or filter — without a click. Because selecting a period also saves it as your default, hovering was enough to overwrite it.
+  </Accordion>
+
+  <Accordion title="How was it fixed?">
+    `data-turbo-prefetch="false"` is now set on the period menu rows (including the custom date range), the portfolio account filter, and the holdings table sort headers. Turbo no longer preloads those links on hover, so no request is sent until you click. Your saved default period only changes when you explicitly select a period.
+
+    The dashboard and account chart period menus share the same component, so they benefit from the same fix.
+
+    Clicking a period may feel slightly slower on the first visit because the load no longer starts on hover. Upgrade to a build containing [Sure PR #7117](https://github.com/we-promise/sure/pull/7117). No configuration change is required.
+  </Accordion>
+</AccordionGroup>
+
 ## Sparklines not visible in the account sidebar
 
 Account trend sparklines — the small charts next to account groups and individual account rows in the sidebar — did not render in some versions. The charts appeared blank even though the sparkline data had loaded correctly.
