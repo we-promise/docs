@@ -3,6 +3,22 @@ title: "Troubleshooting"
 ---
 
 
+## Email confirmation link returns a 500 error with a malformed token
+
+Visiting an email confirmation link where the `token` query parameter is an array or hash (for example, `GET /email_confirmation/new?token[]=abc`) previously caused a 500 error. The `ActiveSupport::MessageVerifier` called `valid_encoding?` on the token value, which is not defined for `Array` or `Hash`, resulting in a `NoMethodError`.
+
+<AccordionGroup>
+  <Accordion title="What was affected?">
+    The email confirmation endpoint (`GET /email_confirmation/new`) used the `token` parameter directly without checking its type. Any request that supplied an array-valued or hash-valued token — such as `?token[]=abc` or `?token[key]=value` — triggered the error. Standard confirmation links with a plain string token were unaffected.
+  </Accordion>
+
+  <Accordion title="How was it fixed?">
+    The controller now checks that the token parameter is a `String` before passing it to `User.find_by_token_for`. A non-string value is treated as `nil`, which causes the lookup to return `nil` and the request to redirect to the home page with the standard invalid token message instead of raising an error.
+
+    Upgrade to the latest release to get this fix. No configuration change is required.
+  </Accordion>
+</AccordionGroup>
+
 ## Sparklines not visible in the account sidebar
 
 Account trend sparklines — the small charts next to account groups and individual account rows in the sidebar — did not render in some versions. The charts appeared blank even though the sparkline data had loaded correctly.
