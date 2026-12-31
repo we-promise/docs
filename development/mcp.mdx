@@ -100,9 +100,10 @@ These tools appear only when the MCP user has opted into preview features under 
 | `get_bill_details` | One bill's full configuration, open occurrences, payment history, price-change history, and cost analytics; pass the exact `bill_id` returned by `get_bills` |
 | `get_paycheck_plan` | Income plan sliced into pay periods: what is due before the next payday, what stays reserved for later bills, and what is safe to spend; requires at least one declared income schedule |
 | `get_bill_audit` | Deterministic review of bills: possible duplicates, price changes, trials about to convert, upcoming renewals, long-overdue bills, dormant bills, and undeclared recurring patterns |
-| `create_bill` | Create a bill, subscription, installment plan, or income schedule; confirm key details with the user before calling |
-| `update_bill` | Update one bill's configuration; amount changes apply from today forward and status accepts `active` or `paused` |
+| `create_bill` | Create a bill, subscription, installment plan, or income schedule, including a custom every-N-weeks/months/years cadence; confirm key details with the user before calling |
+| `update_bill` | Update one bill's configuration; amount changes apply from today forward. Can set a custom cadence (`frequency: "custom"` with `interval_count` and `interval_unit`), re-anchor the series on a new next due date with `anchor_date` (rebuilding only open future occurrences), and preview occurrence changes with `dry_run` |
 | `record_bill_payment` | Record a partial or full payment against a bill's open occurrence |
+| `skip_bill_occurrence` | Mark one open occurrence skipped (a duplicate or phantom date), as Skip does on the Bills page |
 
 These tools are designed for agents that maintain a document-backed record of a family's wealth over time.
 
