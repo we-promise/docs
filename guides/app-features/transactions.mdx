@@ -416,6 +416,14 @@ Each rule has a **Stop processing further rules** toggle. When a transaction mat
 
 When a rule with stop processing is enabled, a **Stop** badge appears next to it in the list as a visual reminder.
 
+### Apply immediately
+
+Each rule has an **Apply immediately to new and changed transactions** toggle. When enabled, the rule runs right after a transaction is created or changed — by hand, in a bulk edit, in the Categorize flow, via the API, by the AI assistant, or by a provider sync — in addition to running during the nightly sync.
+
+Transactions that change are matched against the rule along with the active rules above it, in order, so context from higher rules is available.
+
+When no rules in a family have this toggle on, Sure skips the transaction lookup entirely after each provider sync, which keeps sync time lower for families that don't use the feature.
+
 ### Built-in classifier rules
 
 Two built-in rules appear at the top of your rules list and run the Classifier without an AI provider:
