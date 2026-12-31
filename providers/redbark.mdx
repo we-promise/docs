@@ -76,6 +76,40 @@ REDBARK_INCLUDE_PENDING=true
 
 When a pending transaction settles, the posted version replaces it automatically.
 
+### Transaction categories
+
+v2 can send subcategories such as `FOOD_AND_DRINK_GROCERIES`. Sure maps subcategories to their parent category automatically, so your existing category rules continue to work without changes.
+
+### Closed accounts
+
+When a bank closes an account, v2 continues to list it with a status flag rather than dropping it. Sure keeps any closed account that is already linked, skips fetching its data, and preserves its last known balance so manual corrections stay. A closed account that is not linked and was not previously skipped is removed.
+
+### Rate limiting
+
+v2 allows 30 transaction requests per minute. When Redbark asks Sure to wait, Sure pauses for up to 60 seconds before continuing. If the wait would exceed 60 seconds, the remaining accounts are left for the next scheduled sync. Loan accounts with the most outdated data are fetched first during each sync.
+
+## API v2
+
+Redbark v1 is retired at the end of January 2027 (Sydney time). After that date, `/v1` returns `410 Gone`. To switch to v2 before it is retired, set this in your Sure environment:
+
+```
+REDBARK_API_VERSION=v2
+```
+
+The default remains v1. Setting this variable to anything other than `v2` (including leaving it unset) keeps v1.
+
+### Key scopes required for v2
+
+v2 enforces API key scopes. Your Redbark key needs the `data:read` and `connections:read` scopes. A legacy key (created before Redbark introduced scopes) holds all read scopes and works without changes. A write scope (`data:write`, `connections:write`) also satisfies its matching read scope requirement.
+
+If a sync fails because a scope is missing, Sure marks the connection as requiring an update and reports which scope is absent. Create a new key in Redbark with the required scopes and update it in the Sure provider panel.
+
+### Account recognition check on first v2 sync
+
+The first sync after switching from v1 to v2 (or back) includes a safety check: Sure compares the account IDs returned by the new version against the IDs it already has stored. If none match, Sure makes no changes and shows an error message telling you what to do. This prevents a silent data loss if Redbark's ID encoding ever changes between versions.
+
+If you replaced every bank in Redbark between your last v1 sync and your first v2 sync, this check stops the import. Remove the connection in Sure and add it again to bypass the check.
+
 ## Limitations
 
 - Banking accounts only; brokerage accounts connected to Redbark are not imported
@@ -84,9 +118,9 @@ When a pending transaction settles, the posted version replaces it automatically
 
 ## Troubleshooting
 
-**Connection requires update**: your API key was revoked or expired. Create a new key in Redbark and update it in the Sure provider panel.
+**Connection requires update**: your API key was revoked, expired, or is missing a required scope (v2 only). Create a new key in Redbark with the `data:read` and `connections:read` scopes and update it in the Sure provider panel.
 
-**An account is missing**: check the account's consent is still active in Redbark under **Settings > Consents**, and note that brokerage accounts are not synced.
+**An account is missing**: check the account's consent is still active in Redbark under **Settings > Consents**, and note that brokerage accounts are not synced. Under v2, a bank-closed account is kept if it was previously linked; if it has disappeared entirely, the bank may have removed it from the Redbark listing.
 
 **Sync errors**: Provider sync failures are captured in Sure's debug log. Super admins can find them at **Settings > Debug**, including counts of skipped and failed rows.
 
