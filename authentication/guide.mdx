@@ -310,14 +310,16 @@ Behavior:
 - `POST /sessions` with local credentials blocked
 - Password reset routes disabled
 - `/password/edit` (self-service password change) is blocked — users are redirected away and cannot set a local password while local login is disabled
+- Local signup is also disabled: `POST /registration` redirects to the sign-in page, and the "Create account" tab is hidden on the sign-in page
+- Invitation accept pages show the configured SSO buttons instead of a create-account link; when no SSO provider is configured, a warning is shown
 - Users must authenticate via SSO
 
 ### Mobile API enforcement
 
-The mobile API enforces the same login restrictions as the web interface:
+The mobile API enforces the same login and signup restrictions as the web interface:
 
 - `POST /api/v1/auth/login` returns HTTP 403 when `AUTH_LOCAL_LOGIN_ENABLED=false` and the account is not a super admin using the emergency override.
-- `POST /api/v1/auth/signup` returns HTTP 403 when the instance is closed to new registrations.
+- `POST /api/v1/auth/signup` returns HTTP 403 when `AUTH_LOCAL_LOGIN_ENABLED=false`. Signup is also blocked when the instance is closed to new registrations.
 - When local login is permitted, login (`POST /api/v1/auth/login`) returns HTTP 401 for a deactivated account. The local-login restriction is checked first and can instead return HTTP 403. Token refresh (`POST /api/v1/auth/refresh`) returns HTTP 401 for a deactivated account.
 
 Previously these checks applied only to web sessions; the mobile API now honours them as well.
