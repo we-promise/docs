@@ -1202,3 +1202,19 @@ On mobile, certain drawers (transactions, trades, transfers, holdings, and valua
     Upgrade to a build containing [Sure PR #4342](https://github.com/we-promise/sure/pull/4342). As of October 21, 2026, the fix is on `main` but is not in the latest stable release, `v0.7.5-hotfix.2`. No configuration change is required.
   </Accordion>
 </AccordionGroup>
+
+## Requests to /accounts with a non-HTML Accept header returned a 500 error
+
+When a client sent a request to `/accounts` with an `Accept: application/json` header — for example, from a browser extension or an HTTP client — Rails raised an `ActionView::MissingTemplate` exception because no JSON view exists for that page. The result was a 500 Internal Server Error.
+
+<AccordionGroup>
+  <Accordion title="What caused this issue?">
+    `AccountsController#index` previously called `render layout: "settings"` without restricting which response formats it would accept. When Rails received a request negotiating a JSON response, it tried to find an `accounts/index.json` template, could not find one, and raised `ActionView::MissingTemplate`, producing an unhandled 500 error.
+  </Accordion>
+
+  <Accordion title="How was it fixed?">
+    The render call is now wrapped in a `respond_to` block that declares only `format.html`. Requests that negotiate any other format — including JSON — receive a `406 Not Acceptable` HTTP response instead of a 500 error. A regression test was added to confirm the behavior.
+
+    Upgrade to a build containing [Sure PR #7127](https://github.com/we-promise/sure/pull/7127). No configuration change is required.
+  </Accordion>
+</AccordionGroup>
