@@ -16,7 +16,7 @@ A historical export can fill gaps left by a bank connection. File imports use th
 - Do not assume that file imports automatically deduplicate transactions already received from a provider.
 
 <Note>
-The general transaction-import account mapping dropdown currently lists manual accounts only. Although the backend supports an account-specific import targeting a linked account, that path has not been browser-verified for this guide. These instructions do not promise that an existing linked account will appear in the dropdown. Do not create a duplicate account or unlink an existing connection merely to bypass this limitation.
+The general transaction-import account mapping dropdown lists only the manual accounts you have write access to. If a name in the file already matches an account you can only read, that match still appears so you can see it, but publishing into a read-only account is refused. Although the backend supports an account-specific import targeting a linked account, that path has not been browser-verified for this guide. Do not create a duplicate account or unlink an existing connection to bypass this limitation.
 </Note>
 
 ## Supported import types
@@ -144,11 +144,21 @@ This covers:
 - The primary destination account selected during mapping
 - Any accounts referenced via column mappings
 - Accounts that already received entries from a previous publish of the same import
-- For QIF files with embedded account names: any existing Sure accounts whose names match those in the file
+- For QIF files with embedded account names: any existing Sure accounts the publisher can see whose names match those in the file
 
 If your access to an account has been downgraded to read-only since the import was configured, the publish or revert step will fail with a permissions error. Ask the account owner to grant you write access, or have them complete the action themselves.
 
+Sure also rechecks your access when a queued import job runs. If you have left the family, been deactivated, or lost write access to a targeted account between publishing and when the job executes, the import stops with an error rather than proceeding with stale permissions.
+
+Guests cannot publish an import that adds categories, tags, or other family-wide settings, even if the file would otherwise be valid.
+
 If a revert fails, the import's status changes to **Revert failed**. A **Try again** button appears on the import detail page — click it to retry the revert without needing to navigate back to the imports list.
+
+## Ownership of accounts created by imports
+
+When an import creates a new account (because a name in the file did not match any existing account), the account is owned by the person who published the import. This means your next import will find and reuse that account when the same name appears again.
+
+New accounts created this way also follow the family's default sharing setting — if the family shares all accounts by default, the new account is shared automatically.
 
 ## Import process
 
@@ -207,9 +217,10 @@ Split categories are shown separately on the Select step so you can choose which
 
 A QIF file exported from Quicken can contain multiple accounts in a single file (identified by `!Account` sections). When Sure detects account metadata in the file:
 
-- Each account in the QIF file is matched to an existing Sure account by name, or created automatically if no match is found.
+- Each account in the QIF file is matched to an existing Sure account by name, using only accounts the publisher can see. A name that matches a hidden account is treated the same as an unknown name — a new account is created with that name.
 - Opening balances declared in the file are applied to the corresponding accounts.
 - You do not need to assign a single target account before publishing — Sure routes each transaction to the correct account automatically.
+- If the same name matches more than one account the publisher can see, the import stops and asks you to rename one of them before continuing.
 
 When the QIF file does not contain account metadata, you must select a target account before publishing, as with a standard single-account import.
 
