@@ -110,7 +110,15 @@ These tools are designed for agents that maintain a document-backed record of a 
 
 Sure serves MCP over JSON-RPC 2.0 at the URL displayed in **Settings > MCP Server**. The endpoint supports `initialize`, `tools/list`, and `tools/call` over HTTP `POST` requests. MCP-compatible clients use this URL and handle browser-based sign-in and authorization with Sure.
 
-Sure authenticates each MCP request with an active OAuth access token that has the `read_write` scope. The token's resource owner determines the Sure user and family available to the tools. Sure creates a fresh transient session for that user for the request so an existing browser or impersonation session is not reused.
+Sure authenticates each MCP request with an active OAuth access token that has the `mcp:read_write` scope. The token's resource owner determines the Sure user and family available to the tools. Sure creates a fresh transient session for that user for the request so an existing browser or impersonation session is not reused.
+
+<Note>
+**MCP OAuth scope migration.** A recent update changed the required scope for `/mcp` from `read_write` to `mcp:read_write`. New clients registered through dynamic client registration already receive this scope automatically.
+
+If you connected an MCP client before this update, reconnect it within 90 days of the upgrade migration: remove the existing connector in your AI client and re-add it using the URL in **Settings > MCP Server**. After the grace period ends, `/mcp` rejects tokens that carry only the old broad `read_write` scope, and the token refresh endpoint will no longer renew them for MCP use.
+
+Sure Mobile, standard JSON API clients, and deployments using the `MCP_API_TOKEN` environment variable are not affected.
+</Note>
 
 ### Dynamic client registration redirect URIs
 
