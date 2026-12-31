@@ -26,7 +26,7 @@ API access requires a Redbark Developer or Professional plan. It is not availabl
 </Note>
 
 1. Sign up at [app.redbark.com](https://app.redbark.com) and connect your bank accounts
-2. In Redbark, go to **Settings > API Keys** and create a new key (it is only shown once)
+2. In Redbark, go to **Settings > API Keys** and create a new key (it is only shown once). Sure needs the `data:read` and `connections:read` scopes. A key created before Redbark added scopes already has them.
 3. In Sure, go to **Settings > Providers**, find the **Redbark** panel, and paste the key
 4. Link each bank account to an existing Sure account or create a new one from it
 
@@ -76,6 +76,16 @@ REDBARK_INCLUDE_PENDING=true
 
 When a pending transaction settles, the posted version replaces it automatically.
 
+### API version
+
+Sure uses Redbark API v2 by default. Redbark retires v1 at the end of 31 January 2027 (Sydney time), after which it returns `410 Gone`. Existing keys, accounts, and transactions carry over with no setup.
+
+If a sync goes wrong after the v2 switch, you can fall back to v1 until that date:
+
+```
+REDBARK_API_VERSION=v1
+```
+
 ## Limitations
 
 - Banking accounts only; brokerage accounts connected to Redbark are not imported
@@ -87,6 +97,8 @@ When a pending transaction settles, the posted version replaces it automatically
 **Connection requires update**: your API key was revoked or expired. Create a new key in Redbark and update it in the Sure provider panel.
 
 **An account is missing**: check the account's consent is still active in Redbark under **Settings > Consents**, and note that brokerage accounts are not synced.
+
+**"Redbark returned none of the accounts this connection already has"**: Sure checks this once, on the first sync with a new API version, and changes nothing when it fails. If you replaced all your banks in Redbark, remove the connection in Sure and add it again.
 
 **Sync errors**: Provider sync failures are captured in Sure's debug log. Super admins can find them at **Settings > Debug**, including counts of skipped and failed rows.
 
