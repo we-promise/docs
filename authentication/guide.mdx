@@ -103,7 +103,53 @@ Each provider must have a unique `name` field, which determines the callback URL
 
 ## OAuth2 configuration
 
-Use OAuth2 for providers without OIDC support (GitHub, GitLab, Discord, Slack).
+Use OAuth2 for providers without OIDC support (GitHub, GitLab, Discord, Slack). Sure also ships a native Google OAuth2 strategy that uses dedicated env vars instead of the generic OAuth2 flow.
+
+### Google OAuth2
+
+Sure includes built-in support for Google sign-in via the `google_oauth2` strategy. This is distinct from configuring Google Workspace as an OIDC provider — it uses a dedicated Google OAuth2 integration with its own env vars.
+
+<Steps>
+  <Step title="Create OAuth2 credentials">
+    1. Go to [Google Cloud Console](https://console.cloud.google.com)
+    2. Select your project or create a new one
+    3. Navigate to APIs & Services → Credentials
+    4. Click **Create Credentials** → **OAuth client ID**
+    5. Select **Web application** as the application type
+  </Step>
+
+  <Step title="Configure the redirect URI">
+    Add the callback URL for your instance:
+    ```
+    https://your-domain.com/auth/google_oauth2/callback
+    ```
+  </Step>
+
+  <Step title="Copy credentials">
+    Save the Client ID and Client Secret shown after creation.
+  </Step>
+
+  <Step title="Set environment variables">
+    ```bash
+    GOOGLE_OAUTH_CLIENT_ID=your-client-id.apps.googleusercontent.com
+    GOOGLE_OAUTH_CLIENT_SECRET=your-client-secret
+    ```
+
+    Optionally customise the button label and icon:
+    ```bash
+    GOOGLE_BUTTON_LABEL="Sign in with Google"
+    GOOGLE_BUTTON_ICON=google
+    ```
+  </Step>
+
+  <Step title="Restart the application">
+    Restart to pick up the new env vars. The Google sign-in button appears on the login page once both credentials are set.
+  </Step>
+</Steps>
+
+<Note>
+If you use `AUTH_PROVIDERS_SOURCE=db`, add a Google OAuth2 provider through Admin → SSO Providers instead of env vars. Set the strategy to **Google OAuth2** and enter the client credentials there.
+</Note>
 
 ### GitHub example
 
