@@ -10361,7 +10361,10 @@ paths:
                         type: string
                         format: uuid
                       description: Array of tag IDs to assign. Omit to preserve existing
-                        tags; use [] to clear all tags.
+                        tags. Use [] to clear all tags; if the transaction previously
+                        had tags, clearing them locks the tag_ids field so automatic
+                        rules cannot re-add tags. Sending [] for a transaction that
+                        already has no tags leaves the lock unset.
                     user_modified:
                       type: boolean
                       description: Whether provider syncs should preserve user-supplied
