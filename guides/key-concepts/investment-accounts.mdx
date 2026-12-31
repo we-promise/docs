@@ -627,3 +627,61 @@ Excluded transactions cannot be converted, including originals excluded by an ea
 5. Click **Create Account**
 
 After creating the account, you can add holdings manually or connect a provider to sync them automatically.
+
+## Equity grants (stock plan accounts)
+
+Stock plan accounts (RSUs and options) have an **Equity grants** tab. It shows your unvested value, what vests in the next 12 months, and your next vest date, then lists upcoming vests, all grants, and past vests.
+
+Equity grants are tracked alongside the account as a separate record — vests do not create holdings or change the account's balance or net worth.
+
+> [!NOTE]
+> Units are not adjusted for stock splits. The tab says so when this is relevant.
+
+### Summary figures
+
+| Figure | What it shows |
+| --- | --- |
+| Unvested value | Total value of units not yet vested, using the latest stored price. Grants with no price, no strike, or a missing exchange rate are counted but not valued; the figure says how many are unvalued. |
+| Vests in the next 12 months | Estimated value of upcoming vests in the next 12 months. Unvalued vests are counted separately. |
+| Next vest | Date of the next upcoming vest and its estimated value. |
+
+### Adding a grant
+
+1. Open a stock plan account and go to the **Equity grants** tab.
+2. Click **Add grant**.
+3. Fill in the ticker, grant type (RSU or option), grant date, total units, and optionally a strike price, identifier, and notes.
+4. Click **Save**.
+
+### Adding vests
+
+1. On the **Equity grants** tab, click **Add vests**.
+2. Select which grant the vests belong to.
+3. Choose **Single vest** to record one date and unit count, or **Repeating schedule** to generate up to 120 monthly vests at once.
+4. Click **Save**. Repeating schedules skip dates that already have a vest and report how many were added and how many were skipped.
+
+Vest entry rejects decimal unit counts, dates that do not exist, and dates after a grant's forfeiture date.
+
+### Editing a grant
+
+1. In the **Grants** table, click the pencil icon on the grant you want to change.
+2. Edit the fields you need. Only the fields you change are saved — fields you leave alone are not overwritten even if someone else changed them while the form was open.
+3. Click **Save**.
+
+You can also clear or change a forfeit date from the edit form.
+
+### Forfeiting a grant
+
+Forfeiting ends a grant as of today, for example when leaving a company. Vests scheduled after the forfeit date stop counting.
+
+1. In the **Grants** table, click the forfeit icon (circle with a line through it) on the grant.
+2. Confirm the action.
+
+To undo or change the date, edit the grant and update or clear the forfeit date field.
+
+### Deleting a grant
+
+Deleting a grant removes all its vests as well. The confirmation dialog warns you before proceeding.
+
+### Read-only access
+
+When an account is shared with view-only access, all add, edit, forfeit, and delete actions on the Equity grants tab are hidden.
