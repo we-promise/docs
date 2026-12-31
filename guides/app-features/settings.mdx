@@ -375,6 +375,24 @@ Sure allows you to export your financial data for backup or analysis purposes. W
 
 Only family admins can create and download exports. The web export feature redirects non-admins, while the API returns 403. Direct export-attachment requests without admin access to the owning family return 404.
 
+### What is included in an export
+
+A family export includes all of your financial data as an NDJSON file (`all.ndjson`), plus CSV files for accounts, transactions, trades, categories, merchants, and rules. The NDJSON file captures the full detail of every record type, including:
+
+- Accounts, balances, and account settings
+- Transactions, transfers, and splits
+- Trades and holdings
+- **Equity grants** — each grant on a stock plan account is exported with its full vesting schedule and the security it was priced from. This means a family backup preserves all RSU and option grants so they can be fully restored on import.
+- Valuations, budgets, rules, and recurring transactions
+
+### Import behavior for equity grants
+
+When you import a family backup that contains equity grants:
+
+- Each grant and its vests are restored together as a single atomic operation. If a grant has an invalid date or value, that grant is skipped and counted in the import summary, while the remaining grants still import.
+- Importing the same grant a second time (for example, across multiple import chunks or sessions) updates the existing grant rather than creating a duplicate.
+- A grant with no security re-looks up its ticker after import. An unlisted security is never matched to a listed company that happens to share the same ticker.
+
 ### Export status tracking
 
 The export list page automatically polls for updates when exports are in progress:
