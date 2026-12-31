@@ -1183,6 +1183,24 @@ Sure caches AI-generated results to avoid redundant API calls and costs. Once a 
 
 </AccordionGroup>
 
+## Stock plan grant shows no value after enabling a price provider
+
+A stock plan grant (RSU or option) added while every market data price provider was disabled could remain unvalued indefinitely, even after a provider was turned on later.
+
+<AccordionGroup>
+  <Accordion title="What caused this issue?">
+    When a grant's ticker was looked up with no provider available, Sure had no one to ask for the security. It stored the ticker as an offline listing and linked the grant to it. The nightly retry that resolves unvalued grants only processes grants that have no security listing at all, so this grant — already linked to the offline listing — was skipped on every subsequent nightly run.
+  </Accordion>
+
+  <Accordion title="How was it fixed?">
+    When no provider is on and there is no existing listing for the ticker already stored, the grant is now left without a listing instead of being linked to an offline one. The first nightly import after a provider is enabled looks it up and resolves the grant automatically.
+
+    A grant that was already linked to an offline listing before this fix is not repaired automatically. To resolve one of these grants, edit the grant's ticker (changing it and changing it back is enough to trigger a fresh lookup), or wait for a nightly import after re-saving the grant.
+
+    Upgrade to a build containing [Sure PR #7102](https://github.com/we-promise/sure/pull/7102). No configuration change is required.
+  </Accordion>
+</AccordionGroup>
+
 ## Drawer close button missing on mobile, or two Customize buttons visible on the dashboard
 
 On mobile, certain drawers (transactions, trades, transfers, holdings, and valuations) showed no close button because the responsive close button was configured to appear only at large screen widths. On the dashboard, the desktop Customize button appeared alongside the mobile button because `hidden` was not overriding the component's `inline-flex` display.
