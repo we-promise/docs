@@ -8,6 +8,7 @@ This guide shows you how to set up, update, and maintain a self-hosted Sure appl
 ## Prerequisites
 
 - Docker Engine installed and running
+- PostgreSQL 12 or later (required for stored generated columns used in the schema; PostgreSQL 19+ recommended)
 - Basic familiarity with the command line
 
 ## Installation
@@ -1133,6 +1134,7 @@ The official image ships with the memory tuning that makes 512 MB viable, so no 
 - **jemalloc** preloaded to reduce memory fragmentation
 - **YJIT** (Ruby's JIT) enabled
 - **Puma constrained to 1 worker × 3 threads** (`WEB_CONCURRENCY=1`, `RAILS_MAX_THREADS=3`)
+- **PostgreSQL JIT disabled for app connections** — Sure sets `jit = off` on every new database connection (web, Sidekiq, console). This prevents Postgres 12–18 from spending per-execution compile time on queries whose estimated cost crosses the JIT threshold but which read few rows. Other users and tools connecting to the same Postgres server keep their own JIT setting. On Postgres 19+, which already defaults to JIT off, this has no effect.
 
 If you run your own process supervisor instead of the official image, set those same values.
 
