@@ -51,6 +51,8 @@ You can enable multiple securities providers at the same time. When searching fo
 
 If you disable a provider that has securities assigned to it, those securities are marked offline until the provider is re-enabled.
 
+**Stock plan grants added while all providers are off** are left without a security listing rather than being linked to an offline one. The first nightly import after you enable a provider looks up the ticker and resolves the grant automatically. A stored listing for the ticker is used regardless of whether any provider is currently on.
+
 ## Provider details
 
 ### Yahoo Finance
