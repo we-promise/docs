@@ -110,7 +110,17 @@ These tools are designed for agents that maintain a document-backed record of a 
 
 Sure serves MCP over JSON-RPC 2.0 at the URL displayed in **Settings > MCP Server**. The endpoint supports `initialize`, `tools/list`, and `tools/call` over HTTP `POST` requests. MCP-compatible clients use this URL and handle browser-based sign-in and authorization with Sure.
 
-Sure authenticates each MCP request with an active OAuth access token that has the `read_write` scope. The token's resource owner determines the Sure user and family available to the tools. Sure creates a fresh transient session for that user for the request so an existing browser or impersonation session is not reused.
+Sure authenticates each MCP request with an active OAuth access token that has the `mcp:read_write` scope. Dynamically registered MCP clients receive only this scope, which grants MCP access without also granting broad JSON API write access. The token's resource owner determines the Sure user and family available to the tools. Sure creates a fresh transient session for that user for the request so an existing browser or impersonation session is not reused.
+
+<Warning>
+**Existing MCP clients must reconnect within 90 days of an upgrade.** When a self-hosted instance upgrades to a version that includes the MCP scope migration, the upgrade records its start date in the database. Existing OAuth clients that were registered before the migration and use the broad `read_write` scope can still access `/mcp` during the 90-day window. After the window closes, `/mcp` returns HTTP 403 `insufficient_scope` for tokens that do not carry `mcp:read_write`.
+
+To migrate an existing client:
+1. Reauthorize in Claude.ai or your MCP client. New authorizations issue a token with `mcp:read_write` automatically.
+2. If the client's registered application does not support the new scope (for example, if it predates dynamic registration), remove and re-add the connector so a new client registration is created.
+
+Revoking old authorizations separately retires broad credentials that are no longer needed. `MCP_API_TOKEN` static tokens, Sure Mobile, and ordinary JSON API clients are not affected by this change.
+</Warning>
 
 ### Dynamic client registration redirect URIs
 
