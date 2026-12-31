@@ -627,3 +627,55 @@ Excluded transactions cannot be converted, including originals excluded by an ea
 5. Click **Create Account**
 
 After creating the account, you can add holdings manually or connect a provider to sync them automatically.
+
+## Stock plan accounts and equity grants
+
+A **Stock plan** investment account holds employer equity — RSUs (restricted stock units) and stock options — with their full vesting schedules. Grants are tracked alongside the account rather than as holdings, so they do not affect the account balance or net worth until shares actually vest and are sold.
+
+### Grant types
+
+| Type | Description |
+| --- | --- |
+| **RSU** | Restricted stock unit — a promise of shares that vest on a schedule |
+| **Option** | The right to buy shares at a fixed strike price |
+
+### What a grant tracks
+
+Each equity grant records:
+
+- **Ticker** — the stock symbol of the underlying security
+- **Grant identifier** — an optional internal reference (for example, your employer's grant ID)
+- **Grant date** — when the grant was awarded
+- **Grant type** — RSU or option
+- **Total units** — the full number of units in the grant
+- **Strike price** — for options, the price at which you can buy shares
+- **Vesting schedule** — a list of vest dates and unit counts
+- **Forfeited on** — if you left the company, the date vests after this point stop counting
+
+### Vested and unvested units
+
+Sure calculates vested units as of today by counting all vest dates that have passed and have not been forfeited. Unvested units include both scheduled future vests and any units granted but not yet appearing on a schedule (the difference between total units and vested units, when total units is set).
+
+If the vesting schedule adds up to more than the grant's total units, the grant is marked as overscheduled. Both numbers are kept — no data is discarded — and the grant display notes the discrepancy.
+
+### Unit value
+
+For RSUs, the unit value is the current market price of the underlying security. For options, it is the amount by which the current price exceeds the strike price (never negative — an out-of-the-money option shows a value of zero). An option without a strike price, or one quoted in multiple currencies, has no calculable value.
+
+### Security resolution
+
+When you enter a ticker, Sure looks up the matching listed security in the background so it can fetch current prices. The lookup runs after save to avoid blocking the form. A nightly job retries any grants whose lookup did not complete.
+
+If a grant has no security attached yet, its value cannot be shown. The grant still records all other fields correctly — the security resolves automatically once the lookup succeeds.
+
+### Forfeiting a grant
+
+If you leave the company or otherwise forfeit a grant, you can mark it as forfeited with an effective date. Vest dates on or before the forfeit date still count; vest dates after it do not. A grant already forfeited keeps its date.
+
+### Grants in family exports and imports
+
+Equity grants are included in full when you export your family data. Each grant is exported with its vesting schedule and the security it was priced from, so a restore brings back the complete picture.
+
+On import, each grant and its vests are saved together or skipped together. A grant with a bad date or value is counted in the import summary and skipped, while the rest still import. Importing the same grant again (for example, in a later chunk of a multi-part import session) updates the existing grant instead of creating a duplicate.
+
+See [Data exports](/guides/app-features/settings#data-exports) for more on how family exports work.
