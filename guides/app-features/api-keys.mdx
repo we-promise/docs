@@ -96,6 +96,35 @@ The export includes a monthly category breakdown for the selected period, with s
 Anyone with the CSV URL can read your transaction data. Treat the URL like a secret — do not share it or commit it to version control. If the URL is exposed, revoke the API key immediately and create a new one.
 </Warning>
 
+## Pagination
+
+List endpoints accept two query parameters to page through results:
+
+| Parameter | Type | Default | Maximum |
+| --- | --- | --- | --- |
+| `page` | integer | `1` | — |
+| `per_page` | integer | `25` | `100` |
+
+```bash
+curl https://your-sure-instance.com/api/v1/transactions?page=2&per_page=50 \
+  -H "X-Api-Key: your-key-here"
+```
+
+Paginated responses include a `pagination` object:
+
+```json
+{
+  "pagination": {
+    "page": 2,
+    "per_page": 50,
+    "total_count": 312,
+    "total_pages": 7
+  }
+}
+```
+
+Both parameters must be plain integers. If a non-integer value is sent — for example, an array such as `?page[]=1` — the API ignores the parameter and falls back to the default value instead of returning an error.
+
 ## Revoking a key
 
 To revoke a key, go to **Settings → API Keys**, find the key, and click **Revoke**. Revocation takes effect immediately. Any request using a revoked key receives an `unauthorized` response.
