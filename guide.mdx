@@ -372,6 +372,24 @@ You can select a custom date range directly on the net worth chart or on any acc
 - Drag-select is a mouse-only interaction. On touch devices, swiping the chart scrolls the page as usual.
 - After drag-selecting, the period picker shows the selected dates (for example, "Aug 15 – Sep 5") instead of a generic "Custom" label. Choosing a preset period from the picker clears the custom range.
 
+### Net worth pace
+
+The dashboard shows two small figures beside the net worth chart for the selected period: **velocity** and **momentum**.
+
+- **Velocity** — the change in net worth per month over the selected period.
+- **Momentum** — the velocity for the selected period minus the velocity for the equally long period just before it. A positive number means the pace is picking up; a negative number means it is slowing down.
+
+Each figure is hidden when the data would be misleading:
+
+- **Short periods.** Both figures require at least 28 days (the shortest calendar month). Month presets of 28 days or longer qualify — for example, Last month, 30D, 90D, and 1Y. Week-to-date, 7D, and month-to-date before the 28th day do not show figures.
+- **Running months with a custom month start.** For families with a custom month start date, the current period is measured to today rather than to the end of the month, and the comparison period is matched to the same length.
+- **Accounts closed mid-window.** When an account is closed inside the period and carried a non-zero balance on its closing day, the velocity is hidden to avoid showing a large apparent drop. An account that was empty when it closed is left out of the figure without hiding it.
+- **New accounts.** When an account's first real balance falls inside the period, both figures are hidden. Sure cannot trace where the opening funds came from, so it shows nothing rather than a guess. This includes accounts that only carried a balance from the current period onward (for example, a card always paid off the same day but recently left with an outstanding balance).
+
+Momentum is omitted on its own when the period just before the selection is not fully covered by account history, while velocity is still shown.
+
+Both figures follow your account visibility settings and blur in privacy mode.
+
 ### Customizing the dashboard
 
 You can show, hide, and reorder individual dashboard widgets to keep the dashboard focused on what matters to you.
