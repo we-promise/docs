@@ -1183,6 +1183,22 @@ Sure caches AI-generated results to avoid redundant API calls and costs. Once a 
 
 </AccordionGroup>
 
+## Accounts page returns a 500 error for non-HTML requests
+
+Visiting `/accounts` from a browser extension or HTTP client that sends an `Accept: application/json` header triggered an unhandled `ActionView::MissingTemplate` exception, returning a 500 error instead of a proper status code.
+
+<AccordionGroup>
+  <Accordion title="What caused this issue?">
+    `AccountsController#index` called `render layout: "settings"` without restricting the response format. When Rails received a request negotiating JSON, it looked for an `accounts/index.json` view, found none, and raised `ActionView::MissingTemplate`. Because the error was unhandled, the response was a 500 instead of an informative client error.
+  </Accordion>
+
+  <Accordion title="How was it fixed?">
+    The render call is now wrapped in a `respond_to` block that declares only `format.html`. Requests for any other format — including `application/json` from browser extensions or API clients — now receive a `406 Not Acceptable` response rather than a 500.
+
+    Upgrade to a build containing [Sure PR #7127](https://github.com/we-promise/sure/pull/7127). No configuration change is required.
+  </Accordion>
+</AccordionGroup>
+
 ## Drawer close button missing on mobile, or two Customize buttons visible on the dashboard
 
 On mobile, certain drawers (transactions, trades, transfers, holdings, and valuations) showed no close button because the responsive close button was configured to appear only at large screen widths. On the dashboard, the desktop Customize button appeared alongside the mobile button because `hidden` was not overriding the component's `inline-flex` display.
