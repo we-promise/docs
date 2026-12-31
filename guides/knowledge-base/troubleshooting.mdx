@@ -765,6 +765,26 @@ If a budget still shows spending from a transaction that was already deleted, th
 
 Some strict OpenAI-compatible providers (not OpenAI itself) reject chat requests with a schema validation error when a family has no accounts, categories, merchants, tags, or tickers yet.
 
+## Rule run shows more modified transactions than expected
+
+When a rule applies multiple actions to the same transaction — for example, setting both a category and a tag in one run — older versions counted each action's change separately. A rule that categorized and tagged two transactions would report four modifications instead of two.
+
+AI processing (Bayes categorization and merchant detection) runs in background jobs and could also overlap with the rule's synchronous actions, causing the same transaction to be counted more than once across both.
+
+<AccordionGroup>
+  <Accordion title="What caused this issue?">
+    The rule run tracked modification counts as running totals from each action independently. When two actions changed the same transaction, both increments were added together. The same double-counting could occur when a synchronous action changed a transaction that an AI job later processed, because the jobs added their own count on top of the synchronous total.
+  </Accordion>
+
+  <Accordion title="How was it fixed?">
+    Synchronous actions now report the IDs of the transactions they changed. The rule run records each unique transaction ID in a `rule_run_modifications` table and counts the union of those IDs. Each transaction is counted once regardless of how many actions changed it.
+
+    AI jobs (Bayes categorization and similar-merchant matching) still report counts only, so their changes can still overlap with another action's count in the same run. That remaining gap is tracked separately.
+
+    Upgrade to a build containing [Sure PR #5496](https://github.com/we-promise/sure/pull/5496). No configuration change is required.
+  </Accordion>
+</AccordionGroup>
+
 ## Rule runs fail silently
 
 If auto-categorization or merchant detection rules appear to do nothing, the background job may have failed without surfacing an error in the UI.
