@@ -589,6 +589,24 @@ When you delete an account, Sure marks it as pending deletion and then runs a ba
   </Accordion>
 </AccordionGroup>
 
+## Dashboard re-renders many times after concurrent syncs
+
+On a small self-hosted server, the dashboard could be rendered repeatedly — sometimes 10 or more times in under a minute — when several bank connections finished syncing close together. Each finished sync sent a sync toast, and each toast immediately reloaded the page. If a previous reload was still in flight when the next toast fired, the browser dropped the first response but the server kept rendering it. With enough syncs finishing in a short window, renders stacked up and the server spent most of its time re-generating the same page.
+
+<AccordionGroup>
+  <Accordion title="What caused this issue?">
+    Every finished sync dispatched a sync toast notification. The toast's auto-refresh logic did not check whether a page visit was already in progress. If the browser was still loading a reload triggered by an earlier toast, the new toast started another reload on top of it. The browser (via Turbo) discarded the in-flight response, but the server continued rendering it. On a small single-core host, 13 renders in 70 seconds for a single user were observed, each taking 16–34 seconds.
+  </Accordion>
+
+  <Accordion title="How was it fixed?">
+    The sync toast now checks whether a page visit is already in progress before starting a reload. When a toast fires while the page is loading, it waits for that visit to finish instead of starting another one. If the visit was requested before the sync finished and may therefore lack the new data, the toast carries over into the incoming page and reloads it once from there. Same-page anchor visits and downloads (non-HTML responses) are not held back.
+
+    Form submissions of the page are also protected: the toast stops its automatic refresh when a form is submitted, so the submission is not interrupted and its response is preserved.
+
+    Upgrade to a build containing [Sure PR #7064](https://github.com/we-promise/sure/pull/7064). No configuration change is required.
+  </Accordion>
+</AccordionGroup>
+
 ## Dashboard loads slowly with many accounts
 
 When a user has access to many accounts (through family sharing or account groups), earlier versions issued a separate database query to load accessible accounts on each access during a single request. This caused the dashboard to slow down noticeably as the account count grew.
