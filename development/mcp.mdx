@@ -112,6 +112,16 @@ Sure serves MCP over JSON-RPC 2.0 at the URL displayed in **Settings > MCP Serve
 
 Sure authenticates each MCP request with an active OAuth access token that has the `read_write` scope. The token's resource owner determines the Sure user and family available to the tools. Sure creates a fresh transient session for that user for the request so an existing browser or impersonation session is not reused.
 
+### JSON-RPC error codes
+
+The MCP endpoint returns standard JSON-RPC 2.0 error responses for malformed or invalid requests. All error responses use HTTP 200 unless noted otherwise.
+
+| Code | Meaning | Trigger |
+| --- | --- | --- |
+| `-32700` | Parse error | The request body is not valid JSON. |
+| `-32600` | Invalid Request | The request body is valid JSON but is not a JSON object (for example, an array, a string, or a number), or it is missing the required `jsonrpc`, `method`, or `id` fields. The response `id` is `null` when the request had no parseable object to extract an id from. |
+| `-32601` | Method not found | The `method` field names an endpoint Sure does not support. |
+
 ### Dynamic client registration redirect URIs
 
 Sure registers MCP clients dynamically via `POST /register`. The `redirect_uris` field must contain at least one URI that matches one of the following schemes:
