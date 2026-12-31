@@ -617,6 +617,10 @@ Sure filters sensitive values from request logs so they never appear in log outp
 
 These are configured in `config/initializers/filter_parameter_logging.rb`.
 
+### Password reset token validation
+
+Sure validates that the `token` parameter in password reset requests is a plain string before looking up the user. If the token is passed as an array or hash (for example, `GET /password_reset/edit?token[]=x`), the controller treats it as an invalid token and redirects to the new-password-reset page with an `invalid_token` alert rather than attempting to process it. This prevents a `NoMethodError` that would otherwise result in a 500 response from Rails calling `valid_encoding?` on a non-string value.
+
 ### Rate limiting
 
 Sure uses Rack::Attack to throttle credential-checking endpoints in production and staging. Rate limiting is disabled in development and test environments to avoid flakiness.
