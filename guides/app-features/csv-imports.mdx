@@ -31,6 +31,7 @@ You can import the following types of data via CSV:
 - **Trades**: Import investment trades
 - **Categories**: Set up your category structure
 - **Rules**: Import transaction rules
+- **Equity grants and vests**: Import vesting schedules for stock plans in bulk
 
 ## Importing accounts
 
@@ -134,6 +135,64 @@ Bookstore,,
 ### How duplicate names are handled
 
 If a merchant with the same name already exists in your family, that row is skipped. The import reports the count of created merchants and the count of skipped rows separately.
+
+## Importing equity grants and vests
+
+The grants tab on a stock plan investment account has an **Import CSV** button. Use it to add or update vesting schedules in bulk. You can also download a CSV template from that button.
+
+### CSV format
+
+Each row represents one vest event. Every row must include a grant ID, which ties it to its grant. Multiple rows with the same grant ID all belong to the same grant.
+
+| Column | Required | Description | Example |
+|--------|----------|-------------|---------|
+| `grant_id` | Yes | Identifies the grant. Rows with the same ID belong to the same grant. | `GRANT-001` |
+| `ticker` | For new grants | Stock ticker symbol. Required when creating a new grant; ignored on rows for an existing grant. | `ACME` |
+| `grant_type` | For new grants with a strike | `rsu` or `option`. Required when `strike_price` is set and the grant does not yet exist. | `option` |
+| `grant_date` | No | Date the grant was awarded. | `2025-03-01` |
+| `total_units` | No | Total units in the grant. | `240` |
+| `strike_price` | No | Exercise price per unit (options only). Do not include a currency symbol. | `12.50` |
+| `vest_date` | Yes | Date this vest occurs. | `2026-03-15` |
+| `units` | Yes | Units vesting on this date. | `60` |
+| `units_withheld` | No | Units withheld for taxes. | `25` |
+| `net_proceeds` | No | Cash proceeds after withholding. | `8500.00` |
+
+### Example CSV
+
+```csv
+grant_id,ticker,grant_type,grant_date,total_units,strike_price,vest_date,units,units_withheld,net_proceeds
+GRANT-001,ACME,rsu,2025-03-01,240,,2026-03-15,60,25,
+GRANT-001,ACME,rsu,2025-03-01,240,,2026-06-15,60,,8500.00
+GRANT-002,ACME,option,2025-03-01,100,12.50,2027-03-15,25,,
+```
+
+### How reimporting works
+
+Uploading the same file again updates existing vests. A value in the file replaces what is stored; an empty cell leaves the stored value unchanged. A grant's ticker, type, and grant date are properties of the grant itself and cannot be changed row-by-row.
+
+### What gets reported instead of imported
+
+Sure reports a row rather than importing it when:
+
+- The grant ID is missing.
+- The row is for a new grant with a strike price but no grant type.
+- A number can be read two ways (for example, `1,234` could mean 1,234 or 1.234).
+- A strike price includes a currency symbol (the currency is not known until the stock has a market price).
+- Net proceeds include a currency symbol from a different currency than the account.
+- A date, number, or grant type cannot be parsed.
+- Two columns in the same row disagree.
+- Two rows about the same grant disagree on its ticker, type, date, total units, or strike price.
+- Two rows describe the same vest date for the same grant.
+- A row could match an existing grant that has no ID (to avoid double-counting).
+- A new vest date falls after the grant was forfeited.
+
+Reported rows change nothing. All other rows in the file still import.
+
+### Limits
+
+- Maximum 5,000 rows per file.
+- Maximum 2 MB file size.
+- Excel "CSV UTF-8" files (with a UTF-8 BOM) are supported.
 
 ## Permissions required to publish or revert
 
