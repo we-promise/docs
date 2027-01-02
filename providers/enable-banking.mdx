@@ -115,6 +115,14 @@ You can disable pending transaction imports in your sync settings by toggling "I
 Disable this option if your bank provides unreliable pending transaction data.
 </Note>
 
+#### Booked charges after pending-entry takeover
+
+When two charges of the same amount occur close together, one booked charge may claim the pending entry of the other by amount and date. If the second charge then books under its own transaction ID, Sure detects that its pending entry was taken by a different movement and imports it as a new booked entry rather than skipping it.
+
+A charge is treated as a copy of the one that took its pending entry — and not re-imported — only when it shares that charge's `entry_reference`, or shares the same content when the bank assigned no transaction ID.
+
+If a charge went missing before this fix was applied, it comes back on the next sync as long as its booked row is still returned by the bank.
+
 ### Card authorization holds
 
 Some banks (ASPSPs) return unfinalized card authorization holds with a `BOOK` status while omitting the `transaction_id`, `entry_reference`, and creditor information. The remittance field contains a masked card descriptor instead of a merchant name (for example `474836xxxxxx6879 003015315475`), and the credit/debit indicator may be set to `CRDT` even though the hold is an outgoing expense.
