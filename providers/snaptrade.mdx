@@ -97,6 +97,8 @@ After authorization, Sure separates discovered SnapTrade accounts into:
 
 This makes it easier to avoid duplicates when you reconnect a brokerage or add another account later.
 
+If account setup and manual linking run at the same time for the same SnapTrade account, Sure serializes the two requests with a database row lock so the first committed link wins. The second request detects the existing link and skips creation rather than reassigning or duplicating it. The sync start date is only updated when linking succeeds, so a failed link leaves the account's sync date unchanged.
+
 ### Activity type coverage
 
 Sure maps the full range of SnapTrade activity types to trades or cash entries:
