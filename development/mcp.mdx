@@ -133,6 +133,10 @@ The `client_name` field in a `POST /register` request is optional; Sure defaults
 
 Both rules return HTTP 400 with `error: "invalid_client_metadata"`.
 
+### Request params validation
+
+The `params` field in a JSON-RPC request must be either absent (`null`) or a JSON object. If a client sends `params` as a string or array, Sure returns a `-32602 Invalid params` error with the original request `id` preserved, instead of forwarding the value to the method handler. This matches the JSON-RPC 2.0 specification, which restricts `params` to an object or array of named arguments; Sure further restricts it to object-only to match MCP method signatures.
+
 ### Protocol version and transport
 
 Sure supports protocol versions `2025-03-26` and `2025-06-18`. The current default is `2025-06-18`, which introduces the Streamable HTTP transport used by clients such as Bifrost v1.6.3 and later.
