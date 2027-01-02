@@ -1031,6 +1031,26 @@ When a fresh family is created, Sure seeds it with a default set of categories. 
   </Accordion>
 </AccordionGroup>
 
+## Account "Exclude from all reports" setting lost after a backup restore
+
+If you set an account to **Exclude from all reports** and then export and restore your data using **Import from Sure**, the account appeared included in reports again in earlier versions. Net worth, spending totals, and budget actuals counted the account as if the exclusion had never been set.
+
+<AccordionGroup>
+  <Accordion title="What caused this issue?">
+    The export already wrote each account's `exclude_from_reports` flag to `all.ndjson`. However, the importer never read it back. When the account was recreated during the import, it defaulted to included in reports, discarding the original setting.
+  </Accordion>
+
+  <Accordion title="How was it fixed?">
+    The importer now reads the `exclude_from_reports` field from the export file and applies it to each account. The value is applied only when the file contains a JSON `true` or `false`. Any other value — a missing key, `null`, blank, or a string — leaves the account's own setting unchanged. This means accounts created from older export files that predate the field stay included in reports by default, matching the prior behavior.
+
+    The export format is unchanged. This is fixed in builds containing [Sure PR #7170](https://github.com/we-promise/sure/pull/7170). No configuration change is required.
+  </Accordion>
+
+  <Accordion title="What should I do if I already restored from a backup?">
+    Open each affected account, go to its settings, and re-enable **Exclude from all reports**. Net worth, spending, and budget figures will update to reflect the exclusion once you save.
+  </Accordion>
+</AccordionGroup>
+
 ## Balance anchor dated away from provider holdings
 
 When Sure syncs an investment or crypto account, it compares the date of the balance anchor (the recorded current balance) with the date of the newest holding that the provider reported. If the two dates differ, Sure writes a warning to the debug log so you can investigate possible date-related cash artifacts in balance calculations.
