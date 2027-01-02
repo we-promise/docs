@@ -520,7 +520,7 @@ kubectl delete pvc -n sure <sure-pvc-name>
 - **Forward proxy** (port 8888): Applies destination, SSRF, rate, budget, CONNECT-header DLP, and receipt controls to HTTPS tunnels from clients that honor the proxy variables. The chart does not configure TLS interception, so encrypted bodies stay opaque.
 - **MCP reverse proxy** (port 8889): Scans inbound MCP traffic from external AI assistants.
 
-The chart pins Pipelock 3.4.0 by tag and multi-architecture image digest. Read the [Pipelock release notes](https://github.com/luckyPipewrench/pipelock/releases/tag/v3.4.0) before overriding that pin.
+The chart pins Pipelock 3.10.0 by tag and multi-architecture image digest. Read the [Pipelock release notes](https://github.com/pipelab-org/pipelock/releases/tag/v3.10.0) before overriding that pin.
 
 ### Enabling Pipelock
 
@@ -528,7 +528,7 @@ The chart pins Pipelock 3.4.0 by tag and multi-architecture image digest. Read t
 pipelock:
   enabled: true
   image:
-    tag: "3.4.0@sha256:2e6caa43967a5ef19cacbce00188d829c1b5de1eb0ad304a51d2085f32c5694c"
+    tag: "3.10.0@sha256:0504fbea32749f91f299c0034fbd4f7e52deecb9ac24818ae81504343260c744"
   mode: balanced   # strict, balanced, or audit
 ```
 
@@ -548,6 +548,17 @@ pipelock:
     maxBodyBytes: 5242880 # 5 MB; fail-closed above this
     scanHeaders: true
     headerMode: sensitive # "sensitive" or "all"
+```
+
+With `action: warn`, outbound prompt-injection wording matches are logged and forwarded. To refuse those requests, set `action: block` with enforcement enabled.
+
+Prompt-injection detection is enabled by default in the chart. An explicit `pipelock.extraConfig.prompt_injection_detection` section in your values replaces the chart's built-in wording rules. If you want to disable built-in wording checks entirely, pass:
+
+```yaml
+pipelock:
+  extraConfig:
+    prompt_injection_detection:
+      enabled: false
 ```
 
 ### Health watchdog
@@ -579,7 +590,7 @@ kubectl create secret generic sure-pipelock-receipts \
 If you do not have the `pipelock` binary installed, generate the key with the pinned image:
 
 ```bash
-docker run --rm -v "$PWD:/out" ghcr.io/luckypipewrench/pipelock:3.4.0@sha256:2e6caa43967a5ef19cacbce00188d829c1b5de1eb0ad304a51d2085f32c5694c \
+docker run --rm -v "$PWD:/out" ghcr.io/pipelab-org/pipelock:3.10.0@sha256:0504fbea32749f91f299c0034fbd4f7e52deecb9ac24818ae81504343260c744 \
   signing key generate --purpose receipt-signing --out /out/flight-recorder-signing.key --id sure-k8s
 ```
 
@@ -611,6 +622,8 @@ pipelock:
 ```
 
 Keep `requireReceipts: false` until you confirm receipts are being written. When set to `true`, allow-path requests are blocked if Pipelock cannot sign or write the receipt.
+
+If you share receipt storage across multiple Pipelock replicas, back up your evidence directory and scale the Pipelock Deployment to 0 replicas before upgrading. Wait for all Pipelock pods to terminate before scaling back up so the new release seals the receipt chain cleanly.
 
 ### Validating your config
 
