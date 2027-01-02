@@ -1183,6 +1183,33 @@ Sure caches AI-generated results to avoid redundant API calls and costs. Once a 
 
 </AccordionGroup>
 
+## Transactions page crashes or redirects in a loop with an invalid page number
+
+Visiting `/transactions?page=0`, `/transactions?page=-1`, or any URL where `page` is a non-numeric value caused an unhandled `Pagy::VariableError` and a 500 response. If a session had previously stored the invalid page value, every subsequent visit to `/transactions` without a query string redirected back to `?page=0`, trapping the user in a crash loop.
+
+<AccordionGroup>
+  <Accordion title="What caused it?">
+    `TransactionsController#index` passed `params[:page]` directly to Pagy without validation. Pagy requires `page >= 1` and raises an error for zero or negative values.
+
+    The controller's `store_params!` method also saved the raw `params[:page]` string into the session under `prev_transaction_page_params`. On later visits with no query string, the stored page was restored via `stored_params["page"].presence || 1`. Because `"0".presence` evaluates to `"0"`, the controller redirected back to `?page=0`, creating a loop on every plain `/transactions` navigation.
+  </Accordion>
+
+  <Accordion title="How was it fixed?">
+    A `safe_page` helper was added to the `SafePagination` concern. It converts the page parameter to an integer and returns 1 if the result is not positive:
+
+    ```ruby
+    def safe_page
+      page = params[:page].to_i
+      page.positive? ? page : 1
+    end
+    ```
+
+    `TransactionsController#index` now passes `page: safe_page` to Pagy. The session store sanitizes the saved page with `params[:page].presence && safe_page`, so only valid page numbers are persisted. On session restore, the redirect uses `[stored_params["page"].to_i, 1].max` to self-heal sessions that stored an invalid value before this fix.
+
+    Upgrade to a build containing [Sure PR #7153](https://github.com/we-promise/sure/pull/7153). No configuration change is required.
+  </Accordion>
+</AccordionGroup>
+
 ## Drawer close button missing on mobile, or two Customize buttons visible on the dashboard
 
 On mobile, certain drawers (transactions, trades, transfers, holdings, and valuations) showed no close button because the responsive close button was configured to appear only at large screen widths. On the dashboard, the desktop Customize button appeared alongside the mobile button because `hidden` was not overriding the component's `inline-flex` display.
