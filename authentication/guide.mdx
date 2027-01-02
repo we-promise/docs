@@ -322,6 +322,16 @@ The mobile API enforces the same login restrictions as the web interface:
 
 Previously these checks applied only to web sessions; the mobile API now honours them as well.
 
+### Device parameter validation
+
+Both `POST /api/v1/auth/signup` and `POST /api/v1/auth/login` require a `device` field that is a JSON object. Passing any other type — an array, a string, a number, or `null` — returns HTTP 400:
+
+```json
+{ "error": "Device information is required" }
+```
+
+The required fields inside the object are `device_id`, `device_name`, `device_type`, `os_version`, and `app_version`. Missing or blank fields, or an invalid `device_type` value (must be `ios`, `android`, or `web`), produce the same HTTP 400 response.
+
 ### Emergency admin override
 
 Allow super admins to log in locally during IdP outages:
